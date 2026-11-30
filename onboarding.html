@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="strict-origin">
 <title>Account setup | Triple Maintenance Group</title>
 <link rel="stylesheet" href="base.css">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -42,6 +42,15 @@ body { background: var(--concrete); }
 .modal .sheet { background:var(--paper); max-width:600px; margin:0 auto; padding:26px 28px; border:1px solid var(--border); }
 .sum p { margin:4px 0; } .sum h3 { font-size:17px; margin:18px 0 4px; }
 .done-box { text-align:center; padding:40px 20px; }
+.map { height:340px; border:1px solid var(--border); margin:10px 0 6px; background:#e9e7e1; }
+.upl { border:2px dashed #9a9890; background:#fbfaf7; padding:16px 18px; margin:12px 0 6px; }
+.ptab { width:100%; border-collapse:collapse; font-size:14px; }
+.ptab th { text-align:left; font-size:12px; color:var(--steel); padding:4px; position:sticky; top:0; background:#fff; }
+.ptab td { padding:3px 4px; border-top:1px solid var(--border); vertical-align:top; }
+.ptab input { padding:6px !important; font-size:14px !important; }
+.ptab tr.bad td { background:#fff4f4; }
+.ptab .why { color:var(--red); font-size:12px; }
+.pwrap { max-height:460px; overflow:auto; border:1px solid var(--border); margin:10px 0; }
 .done-box h1 { font-size:30px; }
 </style>
 </head>
@@ -164,11 +173,97 @@ body { background: var(--concrete); }
     body.appendChild(bar);
   }
 
+  // ---- map (Leaflet + OpenStreetMap), loaded only when needed ----
+  function escH(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var leaf = null;
+  function loadLeaflet() {
+    if (leaf) return leaf;
+    leaf = new Promise(function (res, rej) {
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; sc.onload = res; sc.onerror = function () { leaf = null; rej(new Error('map')); }; document.head.appendChild(sc);
+    });
+    return leaf;
+  }
+  async function drawMap(box, saved, pend) {
+    var pts = saved.filter(function (w) { return w.lat != null; }).map(function (w) { return { lat: w.lat, lng: w.lng, label: '#' + w.siteNumber + ' ' + w.name, c: '#15803d' }; })
+      .concat((pend || []).filter(function (w) { return w.lat != null; }).map(function (w) { return { lat: w.lat, lng: w.lng, label: (w.name || w.address1) + ' (not added yet)', c: '#4a4a48' }; }));
+    if (!pts.length) { box.hidden = true; return; }
+    box.hidden = false;
+    try { await loadLeaflet(); } catch (e) { box.hidden = true; return; }
+    if (box._map) box._map.remove();
+    var m = L.map(box, { scrollWheelZoom: false }); box._map = m;
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(m);
+    var groups = {};
+    pts.forEach(function (p) { var k = p.lat.toFixed(3) + ',' + p.lng.toFixed(3); (groups[k] = groups[k] || { lat: p.lat, lng: p.lng, items: [] }).items.push(p); });
+    Object.keys(groups).forEach(function (k) {
+      var g = groups[k], n = g.items.length, col = g.items.some(function (p) { return p.c === '#15803d'; }) ? '#15803d' : '#4a4a48';
+      var tip = g.items.slice(0, 15).map(function (p) { return escH(p.label); }).join('<br>') + (n > 15 ? '<br>…and ' + (n - 15) + ' more' : '');
+      var mk = n === 1 ? L.circleMarker([g.lat, g.lng], { radius: 7, color: '#fff', weight: 2, fillColor: col, fillOpacity: 0.95 })
+        : L.marker([g.lat, g.lng], { icon: L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: '<div style="width:30px;height:30px;border-radius:50%;background:' + col + ';border:2px solid #fff;color:#fff;font:700 13px Arial,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.4)">' + n + '</div>' }) });
+      mk.bindTooltip(tip).addTo(m);
+    });
+    m.fitBounds(L.latLngBounds(pts.map(function (p) { return [p.lat, p.lng]; })).pad(0.25), { maxZoom: 11 });
+  }
+
+  var pending = null;
   function locations(body, msg) {
     body.appendChild(el('h2', null, 'Locations'));
-    body.appendChild(el('p', 'small', 'Add each property where you want TMG service. Site numbers are optional: leave it blank and we number them for you.'));
+    body.appendChild(el('p', 'small', 'Add every property where you want TMG service. Upload your list and A.R.C.H., our assistant, fills them in for you, or add them one at a time below.'));
+    var mapBox = el('div', 'map'); mapBox.hidden = true; body.appendChild(mapBox);
+    var cnt = el('p', 'small', D.locations.length ? D.locations.length + ' location' + (D.locations.length === 1 ? '' : 's') + ' added. Each green dot is one of your locations.' : ''); body.appendChild(cnt);
+
+    if (pending) {
+      var okN = pending.filter(function (r) { return r.use; }).length;
+      body.appendChild(el('h3', null, 'Check your locations')); body.lastChild.style.cssText = 'font-size:18px;margin:14px 0 4px';
+      body.appendChild(el('p', 'small', 'A.R.C.H. found ' + pending.length + ' location' + (pending.length === 1 ? '' : 's') + '. Fix anything marked in red, untick any you don’t want, then add them.'));
+      var wrap = el('div', 'pwrap'), t = el('table', 'ptab'), hr = el('tr');
+      ['', 'Site #', 'Name', 'Street address', 'City', 'State', 'ZIP'].forEach(function (h) { hr.appendChild(el('th', null, h)); });
+      var th = el('thead'); th.appendChild(hr); t.appendChild(th); var tb = el('tbody');
+      pending.forEach(function (r, i) {
+        var tr = el('tr', r.ok ? '' : 'bad'), c0 = el('td'), ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = r.use; ck.style.width = 'auto';
+        ck.onchange = function () { r.use = ck.checked; addBtn.textContent = 'Add ' + pending.filter(function (x) { return x.use; }).length + ' locations'; }; c0.appendChild(ck); tr.appendChild(c0);
+        [['siteNumber', 6], ['name', 14], ['address1', 20], ['city', 12], ['state', 3], ['zip', 7]].forEach(function (f) {
+          var cell = el('td'), inp = document.createElement('input'); inp.value = r[f[0]] || ''; inp.size = f[1]; inp.setAttribute('aria-label', f[0] + ' row ' + (i + 1));
+          inp.oninput = function () { r[f[0]] = f[0] === 'state' ? inp.value.toUpperCase() : inp.value; }; cell.appendChild(inp);
+          if (f[0] === 'address1' && r.problem) cell.appendChild(el('div', 'why', r.problem)); tr.appendChild(cell);
+        });
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); wrap.appendChild(t); body.appendChild(wrap);
+      var pb = el('div', 'bar');
+      pb.appendChild(btn('Cancel', 'gray', function () { pending = null; render(); }));
+      var addBtn = btn('Add ' + okN + ' locations', 'green', async function () {
+        var rows = pending.filter(function (x) { return x.use; }); if (!rows.length) return flash(msg, 'Tick at least one location.', false);
+        addBtn.disabled = true; addBtn.textContent = 'Adding...';
+        try {
+          var r = await api('/locations/bulk', 'POST', { sites: rows });
+          D = await api(''); pending = r.failed.length ? r.failed.map(function (f) { var x = f.row; x.use = true; x.ok = false; x.problem = f.problem; return x; }) : null;
+          render();
+          var m2 = document.querySelector('.msg');
+          flash(m2, r.added + ' location' + (r.added === 1 ? '' : 's') + ' added.' + (r.duplicates ? ' ' + r.duplicates + ' already on your list were skipped.' : '') + (r.failed.length ? ' ' + r.failed.length + ' still need fixing below.' : ''), !r.failed.length);
+        } catch (e) { flash(msg, e.message, false); addBtn.disabled = false; addBtn.textContent = 'Add ' + rows.length + ' locations'; }
+      });
+      pb.appendChild(addBtn); body.appendChild(pb);
+      drawMap(mapBox, D.locations, pending);
+      return;
+    }
+
+    var up = el('div', 'upl');
+    up.appendChild(el('b', null, 'Upload your location list'));
+    up.appendChild(el('p', 'small', 'Excel (.xlsx), CSV, PDF, or a clear photo of a printed list. Any layout works. You will check everything before it is saved.'));
+    var fi = document.createElement('input'); fi.type = 'file'; fi.accept = '.xlsx,.xlsm,.csv,.txt,.pdf,image/png,image/jpeg,image/webp'; up.appendChild(fi);
+    var rd = btn('Read my list', 'teal', async function () {
+      var f = fi.files && fi.files[0]; if (!f) return flash(msg, 'Choose your list first.', false);
+      if (f.size > 10 * 1024 * 1024) return flash(msg, 'That file is over 10 MB. Please split it or upload a smaller copy.', false);
+      rd.disabled = true; rd.textContent = 'A.R.C.H. is reading your list...';
+      try {
+        var r = await api('/locations/extract', 'POST', { filename: f.name, dataBase64: await readPdf(f) });
+        pending = r.rows.map(function (x) { x.use = x.ok; return x; }); render();
+      } catch (e) { flash(msg, e.message, false); rd.disabled = false; rd.textContent = 'Read my list'; }
+    });
+    rd.style.marginTop = '10px'; up.appendChild(el('br')); up.appendChild(rd); body.appendChild(up);
+
     var list = el('div');
-    if (!D.locations.length) list.appendChild(el('p', 'small', 'No locations yet.'));
     D.locations.forEach(function (w) {
       var row = el('div', 'site'), left = el('div');
       left.appendChild(el('b', null, '#' + w.siteNumber + ' ' + w.name));
@@ -177,9 +272,10 @@ body { background: var(--concrete); }
       if (w.canDelete) { var x = el('button', 'linkbtn', 'Remove'); x.type = 'button'; x.onclick = async function () { if (!confirm('Remove ' + w.name + '?')) return; try { var r = await api('/locations/' + w.id + '/delete', 'POST', {}); D.locations = r.locations; render(); } catch (e) { flash(msg, e.message, false); } }; row.appendChild(x); }
       list.appendChild(row);
     });
+    if (D.locations.length) { var lh = el('h3', null, 'Your locations'); lh.style.cssText = 'font-size:17px;margin:18px 0 4px'; body.appendChild(lh); }
     body.appendChild(list);
     var add = el('div'); add.style.cssText = 'border:1px solid var(--border);padding:4px 16px 16px;margin-top:16px;background:#fbfaf7';
-    add.appendChild(el('h3', null, 'Add a location')); add.lastChild.style.cssText = 'font-size:17px;margin:12px 0 0';
+    add.appendChild(el('h3', null, 'Add one location')); add.lastChild.style.cssText = 'font-size:17px;margin:12px 0 0';
     var g = el('div', 'grid');
     g.appendChild(input('Site number (optional)', 'sNum', '', { maxlength: 50 }));
     g.appendChild(input('Location name (optional)', 'sName', '', { maxlength: 200, placeholder: 'Store 112, Main office' }));
@@ -194,7 +290,7 @@ body { background: var(--concrete); }
     ab.appendChild(btn('Add location', 'teal', async function () {
       var b = this; b.disabled = true;
       try {
-        var r = await api('/locations', 'POST', { siteNumber: v('sNum'), name: v('sName'), address1: v('sA1'), address2: v('sA2'), city: v('sCity'), state: v('sState'), zip: v('sZip'), contactName: v('sCn'), contactPhone: v('sCp') });
+        await api('/locations', 'POST', { siteNumber: v('sNum'), name: v('sName'), address1: v('sA1'), address2: v('sA2'), city: v('sCity'), state: v('sState'), zip: v('sZip'), contactName: v('sCn'), contactPhone: v('sCp') });
         var keepState = v('sState'); D = await api(''); render(); if ($('sState')) $('sState').value = keepState; flash(document.querySelector('.msg'), 'Location added. Add another, or continue.', true);
       } catch (e) { flash(msg, e.message, false); }
       b.disabled = false;
@@ -204,6 +300,7 @@ body { background: var(--concrete); }
     bar.appendChild(btn('Back', 'gray', function () { go('company'); }));
     bar.appendChild(btn('Continue', 'green', function () { if (!D.locations.length) return flash(msg, 'Add at least one location.', false); go('billing'); }));
     body.appendChild(bar);
+    drawMap(mapBox, D.locations, null);
   }
 
   function billing(body, msg) {

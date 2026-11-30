@@ -2204,6 +2204,33 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     } catch (e) { flash(e.message, false); }
   };
   function onbLine(label, value) { var p = mk('p', 'small'); var b = mk('b', null, label + ': '); p.appendChild(b); p.appendChild(document.createTextNode(value == null || value === '' ? '—' : String(value))); return p; }
+  var leafP = null;
+  function loadLeaflet() {
+    if (leafP) return leafP;
+    leafP = new Promise(function (res, rej) {
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; sc.onload = res; sc.onerror = function () { leafP = null; rej(new Error('map')); }; document.head.appendChild(sc);
+    });
+    return leafP;
+  }
+  async function onbMap(box, locs) {
+    var pts = locs.filter(function (w) { return w.lat != null; });
+    if (!pts.length) return;
+    try { await loadLeaflet(); } catch (e) { return; }
+    box.hidden = false;
+    var m = L.map(box, { scrollWheelZoom: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(m);
+    var groups = {}, esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    pts.forEach(function (w) { var k = w.lat.toFixed(3) + ',' + w.lng.toFixed(3); (groups[k] = groups[k] || { lat: w.lat, lng: w.lng, items: [] }).items.push(w); });
+    Object.keys(groups).forEach(function (k) {
+      var g = groups[k], n = g.items.length;
+      var tip = g.items.slice(0, 15).map(function (w) { return esc('#' + w.site_number + ' ' + (w.name || w.address1)); }).join('<br>') + (n > 15 ? '<br>…and ' + (n - 15) + ' more' : '');
+      var mkr = n === 1 ? L.circleMarker([g.lat, g.lng], { radius: 7, color: '#fff', weight: 2, fillColor: '#219591', fillOpacity: 0.95 })
+        : L.marker([g.lat, g.lng], { icon: L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: '<div style="width:30px;height:30px;border-radius:50%;background:#219591;border:2px solid #fff;color:#fff;font:700 13px Arial,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.4)">' + n + '</div>' }) });
+      mkr.bindTooltip(tip).addTo(m);
+    });
+    m.fitBounds(L.latLngBounds(pts.map(function (w) { return [w.lat, w.lng]; })).pad(0.25), { maxZoom: 11 });
+  }
   async function openOnboarding(id) {
     var o; try { o = await api('/staff/onboarding/' + id); } catch (e) { return flash(e.message, false); }
     var nodes = [], close;
@@ -2247,6 +2274,8 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       nodes.push(onbLine('Invoices go to', bi.invoiceEmail)); nodes.push(onbLine('PO required', bi.poRequired ? 'Yes' + (bi.poNotes ? ' (' + bi.poNotes + ')' : '') : 'No'));
     }
     nodes.push(mk('h4', null, 'Locations (' + (o.locations || []).length + ')'));
+    var mapBox = mk('div'); mapBox.style.cssText = 'height:300px;border:1px solid #ddd;margin:6px 0 8px;background:#eee'; mapBox.hidden = true; nodes.push(mapBox);
+    setTimeout(function () { onbMap(mapBox, o.locations || []); }, 50);
     if (!(o.locations || []).length) nodes.push(mk('p', 'small', 'None yet.'));
     (o.locations || []).slice(0, 200).forEach(function (w) { nodes.push(mk('p', 'small', (w.site_number ? '#' + w.site_number + ' ' : '') + (w.name ? w.name + ': ' : '') + [w.address1, w.city, w.state, w.zip].filter(Boolean).join(', '))); });
     var pay = o.progress && o.progress.payment;
