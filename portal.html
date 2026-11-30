@@ -194,7 +194,9 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
 .ntebox b { font-size:22px; display:block; }
 .invtable { width:100%; border-collapse:collapse; font-size:15px; } .invtable td { padding:8px 0; border-bottom:1px solid var(--border); } .invtable td.amt { text-align:right; white-space:nowrap; }
 .invtable .invtotal td { font-weight:800; font-size:19px; border-bottom:0; padding-top:14px; }
-@media print { body * { visibility:hidden; } .invoice, .invoice * { visibility:visible; } .invoice { position:absolute; left:0; top:0; width:100%; border:0; } }
+@media print { body * { visibility:hidden; } .invoice, .invoice * { visibility:visible; } .invoice { position:absolute; left:0; top:0; width:100%; border:0; } .invph { grid-template-columns:repeat(4,1fr) !important; } .invph img { break-inside:avoid; } }
+.invph { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:8px; margin:8px 0 4px; }
+.invph img { width:100%; aspect-ratio:1; object-fit:cover; cursor:pointer; border:1px solid var(--border); background:#eee; }
 .action { background:#fff7ed; border:2px solid #c2410c; padding:14px 16px; margin-bottom:14px; }
 .cph { display:flex; gap:8px; flex-wrap:wrap; } .cph img { width:96px; height:72px; object-fit:cover; border:1px solid var(--border); cursor:pointer; }
 .cmsg { padding:10px 14px; margin-bottom:10px; max-width:82%; font-size:14px; white-space:pre-wrap; }
@@ -1677,6 +1679,17 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
           var pr2 = el('tr', 'invtotal'); pr2.appendChild(el('td', '', 'Balance due')); pr2.appendChild(el('td', 'amt', money(iv.balance))); tb.appendChild(pr2);
         }
         ip.appendChild(tb);
+        // Photos from the technician and TMG that staff shared: part of the invoice, so they print with it (Rich, Nov 30 2026).
+        if (j.workPhotos && j.workPhotos.length) {
+          var ph2 = el('div'); ph2.appendChild(el('h3', '', 'Photos from this job (' + j.workPhotos.length + ')')); ph2.lastChild.style.cssText = 'font-size:17px;margin:16px 0 2px';
+          ph2.appendChild(el('p', 'meta', 'From the technician\'s completion report and TMG. Tap a photo to enlarge.'));
+          var grid = el('div', 'invph'); ph2.appendChild(grid); ip.appendChild(ph2);
+          j.workPhotos.forEach(function (pid, k) {
+            var im = new Image(); im.alt = 'Job photo ' + (k + 1); grid.appendChild(im);
+            im.onclick = function () { openLightbox(j.workPhotos, k, '/customer/photos/'); };
+            photoUrl(pid, '/customer/photos/').then(function (u) { im.src = u; }).catch(function () { im.remove(); });
+          });
+        }
         ip.appendChild(el('p', 'meta', 'Invoice date ' + when(iv.date).split(',')[0]));
         box.appendChild(ip);
         if (iv.balance > 0.004 && iv.decision !== 'disputed') {
