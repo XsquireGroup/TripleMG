@@ -1049,6 +1049,13 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     renderBillStrip();
     return cBilling;
   }
+  // What is owed on the account besides invoices: late interest and fees (each listed), and any retainer.
+  function owedText() {
+    var parts = (cBilling.feeLines || []).map(function (f) { return f.reason + ': ' + money(f.amount); });
+    if (!parts.length && cBilling.feesOwed > 0) parts.push('Fees: ' + money(cBilling.feesOwed));
+    if (cBilling.depositOwed > 0) parts.push('Retainer: ' + money(cBilling.depositOwed));
+    return parts.join('. ') + '. ' + (cBilling.ready ? 'Total due: ' + money(cBilling.owedNow) + '.' : 'This is due before new requests.');
+  }
   function renderBillStrip() {
     var b = $('cBill'); b.textContent = '';
     if (!cBilling || !cBilling.enabled) { b.hidden = true; return; }
@@ -1073,7 +1080,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     } else {
       var c = cBilling.card, bk = cBilling.bank;
       left.appendChild(el('strong', '', bk ? 'Bank ending ' + (bk.last4 || '----') : (c.brand || 'Card') + ' ending ' + (c.last4 || '----') + (c.expMonth ? '  (exp ' + c.expMonth + '/' + String(c.expYear).slice(-2) + ')' : '')));
-      if (cBilling.owedNow > 0) { left.appendChild(el('br')); left.appendChild(el('span', '', (cBilling.feesOwed > 0 ? 'A returned bank payment fee of ' + money(cBilling.feesOwed) + (cBilling.depositOwed > 0 ? ' and a retainer of ' + money(cBilling.depositOwed) : '') : 'A retainer of ' + money(cBilling.owedNow)) + ' is due before new requests.')); }
+      if (cBilling.owedNow > 0) { left.appendChild(el('br')); left.appendChild(el('span', '', owedText())); }
       if (cBilling.creditBalance > 0) { left.appendChild(el('br')); left.appendChild(el('span', '', 'Account credit: ' + money(cBilling.creditBalance) + ' (applied to your invoices first)')); }
     }
     row.appendChild(left);
@@ -1111,7 +1118,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       if (cardExpired(c)) m.appendChild(el('small', '', 'This card has expired. Please change it.'));
     }
     if (cBilling.creditBalance > 0) m.appendChild(el('small', '', 'Account credit: ' + money(cBilling.creditBalance) + ' (applied to your invoices first)'));
-    if (cBilling.owedNow > 0) m.appendChild(el('small', '', (cBilling.feesOwed > 0 ? 'A returned bank payment fee of ' + money(cBilling.feesOwed) + (cBilling.depositOwed > 0 ? ' and a retainer of ' + money(cBilling.depositOwed) : '') : 'A retainer of ' + money(cBilling.owedNow)) + ' is due before new requests.'));
+    if (cBilling.owedNow > 0) m.appendChild(el('small', '', owedText()));
     row.appendChild(m);
     var sb = el('div', 'sb'), b = el('button', 'sbtn', !cBilling.card && !cBilling.bank ? 'Add payment method' : cBilling.owedNow > 0 ? 'Pay ' + money(cBilling.owedNow) : 'Change payment methods'); b.type = 'button'; b.onclick = function () { cardFromSettings = true; openCard(null); };
     sb.appendChild(b); row.appendChild(sb); box.appendChild(row);
@@ -1451,7 +1458,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     var haveCard = !!cBilling.card, haveBank = !!cBilling.bank, owed = cBilling.owedNow;
     $('cardTitle').textContent = 'Payment method';
     $('cardIntro').textContent = reason || (haveCard || haveBank
-      ? (owed > 0 ? (cBilling.feesOwed > 0 ? 'A bank payment was returned, so a ' + money(cBilling.feesOwed) + ' fee is due' + (cBilling.depositOwed > 0 ? ', plus a retainer of ' + money(cBilling.depositOwed) : '') + '.' : 'TMG requires a retainer on your account. It stays on your account as credit and is applied to your invoices.') : 'You can link a bank account or replace your card. Nothing is charged when you change them.')
+      ? (owed > 0 ? (cBilling.feesOwed > 0 ? owedText() : 'TMG requires a retainer on your account. It stays on your account as credit and is applied to your invoices.') : 'You can link a bank account or replace your card. Nothing is charged when you change them.')
       : 'TMG requires a bank account or card on file. A bank account is preferred. We charge ' + money(cBilling.requiredTotal) + ' now to confirm it works. It is not a fee: it stays on your account as credit and is applied to your invoices first.');
     $('bankCur').textContent = haveBank ? 'Bank on file: ' + (cBilling.bank.bankName || 'Bank') + ' ending ' + (cBilling.bank.last4 || '----') + '. It is used first for your invoices.' : '';
     $('bankCur').hidden = !haveBank;
