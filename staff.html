@@ -3374,7 +3374,8 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       var d = await api('/staff/customers/' + id + '/card-billing');
       var c = d.card;
       var bk = d.bank;
-      if (bk) info.appendChild(mk('p', null, 'Bank on file (used first): ' + (bk.bankName || 'Bank') + ' ending ' + (bk.last4 || '----') + (bk.autoPay ? ' \u00b7 day-28 auto-pay on' : ' \u00b7 customer approves each bank payment')));
+      if (d.onHold) { var oh = mk('p', null, 'ACCOUNT ON HOLD: ' + money(d.pastDueTotal) + ' more than 15 days past due (' + d.pastDue.map(function (x) { return x.jobNumber; }).join(', ') + '). New requests are blocked until paid.'); oh.style.cssText = 'color:#950606;font-weight:700'; info.appendChild(oh); }
+      if (bk) info.appendChild(mk('p', null, 'Bank on file (used first): ' + (bk.bankName || 'Bank') + ' ending ' + (bk.last4 || '----') + (bk.autoPay ? ' \u00b7 auto-pay on (day 15)' : ' \u00b7 customer approves each bank payment')));
       info.appendChild(mk('p', null, c ? 'Card on file: ' + (c.brand || 'Card') + ' ending ' + (c.last4 || '----') + (c.expMonth ? ' (exp ' + c.expMonth + '/' + String(c.expYear).slice(-2) + ')' : '') : bk ? 'No card on file.' : 'No bank account or card on file yet. This customer cannot request service until one is added.'));
       info.appendChild(mk('p', null, 'Account credit: ' + money2(d.creditBalance) + (d.owedNow > 0 ? '  \u00b7  still owed before new requests: ' + money2(d.owedNow) + (d.feesOwed > 0 ? ' (includes ' + money2(d.feesOwed) + ' returned-payment fee)' : '') : '')));
       $('cRetAmt').value = d.retainerAmount != null ? d.retainerAmount : ''; $('cRetReq').checked = !!d.retainerRequired;
