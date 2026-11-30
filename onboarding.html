@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Account setup | Triple Maintenance Group</title>
+<link rel="stylesheet" href="base.css">
+<link rel="icon" href="favicon.ico" sizes="any">
+<style>
+body { background: var(--concrete); }
+.top { background: var(--paper); border-bottom: 1px solid var(--border); }
+.top .wrap { display:flex; align-items:center; justify-content:space-between; padding-top:14px; padding-bottom:14px; }
+.top img { height:56px; width:auto; }
+.ob { max-width:860px; margin:28px auto 60px; padding:0 14px; }
+.panel { background:var(--paper); border:1px solid var(--border); padding:26px 28px; }
+.panel h1 { font-size:28px; margin:0 0 6px; }
+.panel h2 { font-size:22px; margin:0 0 6px; }
+.lead { color:var(--steel); margin:0 0 18px; }
+.steps { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 18px; padding:0; list-style:none; }
+.steps li { font-size:13px; padding:6px 12px; background:#eceae4; color:#4a4a48; cursor:pointer; border:1px solid transparent; }
+.steps li.done { background:#e3f1e6; color:#1e5a2b; }
+.steps li.cur { border-color:#131413; font-weight:700; }
+.steps li.skip { background:#e0f2f1; color:#0f5e5b; }
+.f label { display:block; font-weight:600; font-size:14px; margin:14px 0 4px; }
+.f input, .f select, .f textarea { width:100%; box-sizing:border-box; padding:11px; border:1px solid #9a9890; font:inherit; font-size:16px; background:#fff; }
+.f label.ck { display:flex; gap:10px; align-items:flex-start; font-weight:400; font-size:15px; }
+.f label.ck input { width:auto; margin-top:4px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:0 14px; }
+.bar { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:22px; }
+.bigbtn { cursor:pointer; background:var(--red); color:#fff; border:0; font-family:'Oswald',sans-serif; letter-spacing:.05em; text-transform:uppercase; font-weight:600; font-size:16px; padding:13px 22px; min-height:48px; }
+.bigbtn.green { background:#15803d; } .bigbtn.gray { background:#4a4a48; } .bigbtn.teal { background:#219591; }
+.bigbtn[disabled] { opacity:.6; cursor:default; }
+.msg { margin:0 0 14px; padding:10px 14px; font-weight:600; } .msg.ok { background:#e8f3ea; color:#1e5a2b; } .msg.bad { background:#fbeaea; color:var(--red); }
+.note { background:#fff7e0; border-left:4px solid #b45309; padding:10px 14px; margin:0 0 16px; }
+.site { display:flex; justify-content:space-between; gap:10px; align-items:center; border-top:1px solid var(--border); padding:10px 0; }
+.site b { display:block; }
+.small { font-size:13px; color:var(--steel); }
+.linkbtn { background:none; border:0; color:var(--steel); text-decoration:underline; cursor:pointer; font-size:14px; padding:0; }
+.modal { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:50; overflow:auto; padding:24px 12px; }
+.modal .sheet { background:var(--paper); max-width:600px; margin:0 auto; padding:26px 28px; border:1px solid var(--border); }
+.sum p { margin:4px 0; } .sum h3 { font-size:17px; margin:18px 0 4px; }
+.done-box { text-align:center; padding:40px 20px; }
+.done-box h1 { font-size:30px; }
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group"></div></div>
+<div class="ob">
+  <div class="panel" id="app"><p class="lead">Loading your account setup…</p></div>
+</div>
+
+<div class="modal" id="bankModal" hidden><div class="sheet f">
+  <h2>Pay by bank account</h2>
+  <div id="msgB" class="msg" hidden></div>
+  <p>Link your business bank account securely through your bank's own login. TMG never sees your login or account number.</p>
+  <label for="bankHolder">Name on the bank account</label><input id="bankHolder" autocomplete="name">
+  <label class="ck" style="margin:14px 0 16px"><input type="checkbox" id="bankConsent"><span id="bankConsentText"></span></label>
+  <div class="bar"><button class="bigbtn gray" type="button" data-close="bankModal">Cancel</button><button class="bigbtn green" id="bankLinkBtn" type="button">Link bank account</button></div>
+</div></div>
+<div class="modal" id="cardModal" hidden><div class="sheet f">
+  <h2>Place card on file</h2>
+  <div id="msgC" class="msg" hidden></div>
+  <div id="cardBox" style="min-height:96px;margin:6px 0 12px"></div>
+  <label class="ck" style="margin:6px 0 16px"><input type="checkbox" id="cardConsent"><span id="cardConsentText"></span></label>
+  <div class="bar"><button class="bigbtn gray" type="button" data-close="cardModal">Cancel</button><button class="bigbtn green" id="cardSave" type="button">Place card on file</button></div>
+</div></div>
+
+<script>
+(function () {
+  'use strict';
+  var API = 'https://tmg-api-04b7d1.azurewebsites.net/api';
+  var TOKEN = new URLSearchParams(location.search).get('t') || '';
+  var STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+  var D = null, cur = 'company';
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function money(n) { return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  async function api(path, method, body) {
+    var r = await fetch(API + '/onboarding/' + TOKEN + path, { method: method || 'GET', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+    var j = {}; try { j = await r.json(); } catch (e) { /* none */ }
+    if (!r.ok) throw new Error((j.errors && j.errors.join(' ')) || j.error || 'Something went wrong. Please try again.');
+    return j;
+  }
+  var app = $('app');
+  function flash(box, text, ok) { box.textContent = text; box.className = 'msg ' + (ok ? 'ok' : 'bad'); box.hidden = false; box.scrollIntoView({ block: 'nearest' }); }
+  function input(label, id, val, attrs) {
+    var w = el('div'); var l = el('label', null, label); l.htmlFor = id; w.appendChild(l);
+    var i = document.createElement('input'); i.id = id; i.value = val == null ? '' : val; Object.keys(attrs || {}).forEach(function (k) { i.setAttribute(k, attrs[k]); }); w.appendChild(i); return w;
+  }
+  function stateSel(id, val) {
+    var w = el('div'); var l = el('label', null, 'State'); l.htmlFor = id; w.appendChild(l);
+    var s = document.createElement('select'); s.id = id; s.appendChild(new Option('Choose…', ''));
+    STATES.forEach(function (x) { s.appendChild(new Option(x, x)); }); s.value = val || ''; w.appendChild(s); return w;
+  }
+  function check(label, id, on) { var l = el('label', 'ck'); var i = document.createElement('input'); i.type = 'checkbox'; i.id = id; i.checked = !!on; l.appendChild(i); l.appendChild(el('span', null, label)); return l; }
+  function v(id) { var e = $(id); return e ? e.value.trim() : ''; }
+  function btn(text, cls, fn) { var b = el('button', 'bigbtn ' + (cls || ''), text); b.type = 'button'; b.onclick = fn; return b; }
+  function readPdf(file) { return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(',')[1]); }; fr.onerror = function () { rej(new Error('The file could not be read.')); }; fr.readAsDataURL(file); }); }
+
+  var ORDER = ['company', 'locations', 'billing', 'payment', 'msa', 'review'];
+  function stepDone(k) { var s = D.steps.find(function (x) { return x.key === k; }); return s && (s.done || s.skipped); }
+  function go(k) { cur = k; render(); window.scrollTo(0, 0); }
+  function next() { var i = ORDER.indexOf(cur); go(ORDER[Math.min(i + 1, ORDER.length - 1)]); }
+  async function reload(k) { D = await api(''); if (k) cur = k; render(); }
+
+  function header() {
+    var f = document.createDocumentFragment();
+    f.appendChild(el('h1', null, 'Welcome, ' + D.company));
+    f.appendChild(el('p', 'lead', 'Set up your account with Triple Maintenance Group. Your answers save as you go, so you can stop and come back with this same link.'));
+    if (D.sendbackNote) { var n = el('div', 'note'); n.appendChild(el('b', null, 'A few updates needed: ')); n.appendChild(document.createTextNode(D.sendbackNote)); f.appendChild(n); }
+    var ul = el('ul', 'steps');
+    D.steps.forEach(function (s, i) {
+      var li = el('li', (s.skipped ? 'skip' : s.done ? 'done' : '') + (s.key === cur ? ' cur' : ''), (i + 1) + '. ' + s.label + (s.done || s.skipped ? ' ✓' : ''));
+      li.onclick = function () { go(s.key); }; ul.appendChild(li);
+    });
+    f.appendChild(ul);
+    return f;
+  }
+  function render() {
+    app.textContent = '';
+    if (D.submitted) {
+      var box = el('div', 'done-box'); box.appendChild(el('h1', null, 'Thank you'));
+      box.appendChild(el('p', 'lead', 'Thank you for your submission. Your TMG representative will be in touch soon.'));
+      box.appendChild(el('p', 'small', 'Questions in the meantime? Call 513-346-0894.')); app.appendChild(box); return;
+    }
+    app.appendChild(header());
+    var msg = el('div', 'msg'); msg.hidden = true; app.appendChild(msg);
+    var body = el('div', 'f'); app.appendChild(body);
+    ({ company: company, locations: locations, billing: billing, payment: payment, msa: msa, review: review })[cur](body, msg);
+  }
+
+  function company(body, msg) {
+    var c = (D.answers && D.answers.company) || {};
+    body.appendChild(el('h2', null, 'Company info'));
+    body.appendChild(el('p', 'small', 'The legal company name and billing address for your account and invoices.'));
+    var g = el('div', 'grid');
+    g.appendChild(input('Legal company name', 'cLegal', c.legalName || D.company, { maxlength: 200, autocomplete: 'organization' }));
+    g.appendChild(input('Doing business as (optional)', 'cDba', c.dba, { maxlength: 200 }));
+    g.appendChild(input('Main phone (optional)', 'cPhone', c.phone, { maxlength: 30, type: 'tel', autocomplete: 'tel' }));
+    body.appendChild(g);
+    var g2 = el('div', 'grid');
+    g2.appendChild(input('Billing street address', 'cA1', c.address1, { maxlength: 200, autocomplete: 'address-line1' }));
+    g2.appendChild(input('Suite, floor (optional)', 'cA2', c.address2, { maxlength: 200, autocomplete: 'address-line2' }));
+    g2.appendChild(input('City', 'cCity', c.city, { maxlength: 100, autocomplete: 'address-level2' }));
+    g2.appendChild(stateSel('cState', c.state)); g2.appendChild(input('ZIP code', 'cZip', c.zip, { maxlength: 10, inputmode: 'numeric', autocomplete: 'postal-code' }));
+    body.appendChild(g2);
+    var tx = check('We are tax-exempt', 'cTax', c.taxExempt); tx.style.marginTop = '16px'; body.appendChild(tx);
+    var txBox = el('div'); txBox.style.cssText = 'margin:8px 0 0 28px';
+    txBox.appendChild(el('p', 'small', D.taxDoc ? 'Certificate on file: ' + D.taxDoc + '. You can upload a new one.' : 'Upload your tax-exempt certificate (PDF).'));
+    var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'application/pdf,.pdf'; txBox.appendChild(fi);
+    var sync = function () { txBox.hidden = !$('cTax').checked; }; $('cTax').onchange = sync; body.appendChild(txBox); sync();
+    var bar = el('div', 'bar'); bar.appendChild(el('span'));
+    bar.appendChild(btn('Save and continue', 'green', async function () {
+      var b = this; b.disabled = true;
+      try {
+        await api('/save', 'POST', { step: 'company', data: { legalName: v('cLegal'), dba: v('cDba'), phone: v('cPhone'), address1: v('cA1'), address2: v('cA2'), city: v('cCity'), state: v('cState'), zip: v('cZip'), taxExempt: $('cTax').checked } });
+        if ($('cTax').checked && fi.files && fi.files[0]) await api('/tax-doc', 'POST', { filename: fi.files[0].name, dataBase64: await readPdf(fi.files[0]) });
+        await reload('locations'); window.scrollTo(0, 0);
+      } catch (e) { flash(msg, e.message, false); }
+      b.disabled = false;
+    }));
+    body.appendChild(bar);
+  }
+
+  function locations(body, msg) {
+    body.appendChild(el('h2', null, 'Locations'));
+    body.appendChild(el('p', 'small', 'Add each property where you want TMG service. Site numbers are optional: leave it blank and we number them for you.'));
+    var list = el('div');
+    if (!D.locations.length) list.appendChild(el('p', 'small', 'No locations yet.'));
+    D.locations.forEach(function (w) {
+      var row = el('div', 'site'), left = el('div');
+      left.appendChild(el('b', null, '#' + w.siteNumber + ' ' + w.name));
+      left.appendChild(el('span', 'small', [w.address1, w.address2, w.city, w.state, w.zip].filter(Boolean).join(', ') + (w.contactName ? ' · On-site: ' + w.contactName + (w.contactPhone ? ' ' + w.contactPhone : '') : '')));
+      row.appendChild(left);
+      if (w.canDelete) { var x = el('button', 'linkbtn', 'Remove'); x.type = 'button'; x.onclick = async function () { if (!confirm('Remove ' + w.name + '?')) return; try { var r = await api('/locations/' + w.id + '/delete', 'POST', {}); D.locations = r.locations; render(); } catch (e) { flash(msg, e.message, false); } }; row.appendChild(x); }
+      list.appendChild(row);
+    });
+    body.appendChild(list);
+    var add = el('div'); add.style.cssText = 'border:1px solid var(--border);padding:4px 16px 16px;margin-top:16px;background:#fbfaf7';
+    add.appendChild(el('h3', null, 'Add a location')); add.lastChild.style.cssText = 'font-size:17px;margin:12px 0 0';
+    var g = el('div', 'grid');
+    g.appendChild(input('Site number (optional)', 'sNum', '', { maxlength: 50 }));
+    g.appendChild(input('Location name (optional)', 'sName', '', { maxlength: 200, placeholder: 'Store 112, Main office' }));
+    g.appendChild(input('Street address', 'sA1', '', { maxlength: 200 }));
+    g.appendChild(input('Suite, unit (optional)', 'sA2', '', { maxlength: 200 }));
+    g.appendChild(input('City', 'sCity', '', { maxlength: 100 }));
+    g.appendChild(stateSel('sState', '')); g.appendChild(input('ZIP code', 'sZip', '', { maxlength: 10, inputmode: 'numeric' }));
+    g.appendChild(input('On-site contact (optional)', 'sCn', '', { maxlength: 150 }));
+    g.appendChild(input('On-site phone (optional)', 'sCp', '', { maxlength: 30, type: 'tel' }));
+    add.appendChild(g);
+    var ab = el('div', 'bar'); ab.appendChild(el('span'));
+    ab.appendChild(btn('Add location', 'teal', async function () {
+      var b = this; b.disabled = true;
+      try {
+        var r = await api('/locations', 'POST', { siteNumber: v('sNum'), name: v('sName'), address1: v('sA1'), address2: v('sA2'), city: v('sCity'), state: v('sState'), zip: v('sZip'), contactName: v('sCn'), contactPhone: v('sCp') });
+        var keepState = v('sState'); D = await api(''); render(); if ($('sState')) $('sState').value = keepState; flash(document.querySelector('.msg'), 'Location added. Add another, or continue.', true);
+      } catch (e) { flash(msg, e.message, false); }
+      b.disabled = false;
+    }));
+    add.appendChild(ab); body.appendChild(add);
+    var bar = el('div', 'bar');
+    bar.appendChild(btn('Back', 'gray', function () { go('company'); }));
+    bar.appendChild(btn('Continue', 'green', function () { if (!D.locations.length) return flash(msg, 'Add at least one location.', false); go('billing'); }));
+    body.appendChild(bar);
+  }
+
+  function billing(body, msg) {
+    var c = (D.answers && D.answers.billing) || {};
+    body.appendChild(el('h2', null, 'Billing contacts'));
+    body.appendChild(el('p', 'small', 'Who handles invoices and payments on your side.'));
+    var g = el('div', 'grid');
+    g.appendChild(input('Accounts payable contact', 'bName', c.apName, { maxlength: 150 }));
+    g.appendChild(input('Accounts payable email', 'bEmail', c.apEmail, { maxlength: 200, type: 'email' }));
+    g.appendChild(input('Accounts payable phone (optional)', 'bPhone', c.apPhone, { maxlength: 30, type: 'tel' }));
+    g.appendChild(input('Send invoices to (email)', 'bInv', c.invoiceEmail || c.apEmail || D.contactEmail, { maxlength: 200, type: 'email' }));
+    body.appendChild(g);
+    var po = check('We require a purchase order (PO) number on invoices', 'bPo', c.poRequired); po.style.marginTop = '16px'; body.appendChild(po);
+    var pn = input('PO instructions (optional)', 'bPoN', c.poNotes, { maxlength: 500, placeholder: 'One PO per location, request from our facilities team' }); body.appendChild(pn);
+    var sync = function () { pn.hidden = !$('bPo').checked; }; $('bPo').onchange = sync; sync();
+    var bar = el('div', 'bar');
+    bar.appendChild(btn('Back', 'gray', function () { go('locations'); }));
+    bar.appendChild(btn('Save and continue', 'green', async function () {
+      var b = this; b.disabled = true;
+      try { await api('/save', 'POST', { step: 'billing', data: { apName: v('bName'), apEmail: v('bEmail'), apPhone: v('bPhone'), invoiceEmail: v('bInv'), poRequired: $('bPo').checked, poNotes: v('bPoN') } }); await reload('payment'); window.scrollTo(0, 0); }
+      catch (e) { flash(msg, e.message, false); }
+      b.disabled = false;
+    }));
+    body.appendChild(bar);
+  }
+
+  // ---- payment: the same Square card and bank setup as the portal ----
+  var sqLoaded = null, sqPay = null, sqCard = null, sqAch = null, payMsg = null;
+  function loadSquareSdk(url) {
+    if (sqLoaded) return sqLoaded;
+    sqLoaded = new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = url; sc.onload = res; sc.onerror = function () { sqLoaded = null; rej(new Error('Could not load the secure payment form. Please try again.')); }; document.head.appendChild(sc); });
+    return sqLoaded;
+  }
+  function sqPayments() { if (!sqPay) sqPay = window.Square.payments(D.payment.square.appId, D.payment.square.locationId); return sqPay; }
+  async function achReady() {
+    await loadSquareSdk(D.payment.square.sdkUrl);
+    if (!window.Square) throw new Error('The secure bank form did not load. Please try again.');
+    if (!sqAch) sqAch = await sqPayments().ach({ transactionId: 'tmg-' + Date.now(), redirectURI: location.origin + location.pathname });
+    return sqAch;
+  }
+  function achTokenize(opts) {
+    return new Promise(async function (resolve, reject) {
+      var a; try { a = await achReady(); } catch (e) { return reject(e); }
+      var done = false;
+      var h = function (ev) {
+        if (done) return; done = true; a.removeEventListener('ontokenization', h);
+        var d = (ev && ev.detail) || {};
+        if (d.error) return reject(new Error(d.error.message || 'The bank step did not finish. Please try again.'));
+        if (d.tokenResult && d.tokenResult.status === 'OK') return resolve(d.tokenResult.token);
+        reject(new Error('The bank step was closed before it finished.'));
+      };
+      a.addEventListener('ontokenization', h);
+      try { await a.tokenize(opts); } catch (e) { if (!done) { done = true; a.removeEventListener('ontokenization', h); reject(e); } }
+    });
+  }
+  document.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { $(b.getAttribute('data-close')).hidden = true; }; });
+  ['bankModal', 'cardModal'].forEach(function (id) { $(id).addEventListener('click', function (e) { if (e.target === $(id)) $(id).hidden = true; }); });
+  $('bankLinkBtn').onclick = async function () {
+    var name = $('bankHolder').value.trim();
+    if (name.length < 2) return flash($('msgB'), 'Enter the name on the bank account.', false);
+    if (!$('bankConsent').checked) return flash($('msgB'), 'Please tick the box to authorize bank payments.', false);
+    var bt = $('bankLinkBtn'), old = bt.textContent; bt.disabled = true; bt.textContent = 'Opening your bank...';
+    try {
+      var bnon = await achTokenize({ accountHolderName: name, intent: 'STORE' });
+      bt.textContent = 'Saving...';
+      var link = await api('/bank/link', 'POST', { token: bnon, holderName: name });
+      var rec = null, one = null, today = new Date().toLocaleDateString('en-CA');
+      try { rec = await achTokenize({ intent: 'RECURRING_CHARGE', bankAccountId: link.bankAccountId, variableAmount: true, startDate: today, frequency: { weekly: { occurrence: 1, daysOfWeek: ['TUESDAY'] } } }); } catch (e) { rec = null; }
+      if (link.owedNow > 0 && !rec) one = await achTokenize({ intent: 'CHARGE', bankAccountId: link.bankAccountId, amount: link.owedNow.toFixed(2), currency: 'USD' });
+      bt.textContent = 'Finishing...';
+      await api('/bank/activate', 'POST', { bankId: link.bankId, recurringAuth: rec, oneTimeAuth: one, consent: true });
+      $('bankModal').hidden = true; await reload('payment');
+      flash(document.querySelector('.msg'), 'Your bank account is linked' + (link.owedNow > 0 ? ' and the payment has started (bank payments take a few business days to clear)' : '') + '.', true);
+    } catch (e) { flash($('msgB'), e.message, false); }
+    bt.disabled = false; bt.textContent = old;
+  };
+  $('cardSave').onclick = async function () {
+    if (!$('cardConsent').checked) return flash($('msgC'), 'Please tick the box to authorize the charge.', false);
+    if (!sqCard) return flash($('msgC'), 'The secure card form is not ready yet.', false);
+    var bt = $('cardSave'); bt.disabled = true; var old = bt.textContent; bt.textContent = 'Saving...';
+    try {
+      var r = await sqCard.tokenize();
+      if (r.status !== 'OK') throw new Error((r.errors && r.errors[0] && r.errors[0].message) || 'Please check the card details and try again.');
+      await api('/card', 'POST', { token: r.token, consent: true });
+      $('cardModal').hidden = true; await reload('payment'); flash(document.querySelector('.msg'), 'Your card is saved. Thank you.', true);
+    } catch (e) { flash($('msgC'), e.message, false); }
+    bt.disabled = false; bt.textContent = old;
+  };
+  function payment(body, msg) {
+    var p = D.payment;
+    body.appendChild(el('h2', null, 'Payment method'));
+    if (p.bank || p.card) {
+      var have = el('p'); have.style.fontWeight = '700';
+      have.textContent = p.bank ? 'Bank on file: ' + (p.bank.bankName || 'Bank') + ' ending ' + (p.bank.last4 || '----') + '.' : 'Card on file: ' + (p.card.brand || 'Card') + ' ending ' + (p.card.last4 || '----') + '.';
+      body.appendChild(have);
+    }
+    body.appendChild(el('p', null, p.bank || p.card ? 'You are all set here. You can link a different bank account or card if you need to.'
+      : 'TMG requires a bank account or card on file. A bank account is preferred. We charge ' + money(p.requiredTotal) + ' now to confirm it works. It is not a fee: it stays on your account as credit and is applied to your invoices first.'));
+    if (!p.enabled) { body.appendChild(el('p', 'small', 'Online payment setup is not available right now. Please call TMG at 513-346-0894.')); }
+    else {
+      var col = el('div'); col.style.cssText = 'display:flex;flex-direction:column;gap:12px;max-width:520px;margin:10px 0 6px';
+      col.appendChild(btn(p.bank ? 'Link a different bank account' : 'Link bank account (preferred)', 'green', function () { $('msgB').hidden = true; $('bankConsentText').textContent = p.bankConsentText; $('bankConsent').checked = false; $('bankModal').hidden = false; $('bankHolder').focus(); }));
+      col.appendChild(btn(p.card ? 'Replace card' : 'Place card on file', 'gray', async function () {
+        $('msgC').hidden = true; $('cardConsentText').textContent = p.consentText; $('cardConsent').checked = false; $('cardModal').hidden = false;
+        try {
+          await loadSquareSdk(p.square.sdkUrl); if (!window.Square) throw new Error('The secure card form did not load.');
+          if (sqCard) { try { await sqCard.destroy(); } catch (e) { /* ignore */ } sqCard = null; }
+          $('cardBox').textContent = ''; sqCard = await sqPayments().card(); await sqCard.attach('#cardBox');
+        } catch (e) { flash($('msgC'), e.message || 'The secure card form did not load.', false); }
+      }));
+      Array.prototype.forEach.call(col.children, function (b) { b.style.fontSize = '18px'; b.style.padding = '18px'; });
+      body.appendChild(col);
+    }
+    var bar = el('div', 'bar');
+    bar.appendChild(btn('Back', 'gray', function () { go('billing'); }));
+    bar.appendChild(btn('Continue', 'green', function () { if (!(p.bank || p.card)) return flash(msg, 'Add a bank account or card to continue.', false); go(D.msa.mode === 'executed' ? 'review' : 'msa'); }));
+    body.appendChild(bar);
+  }
+
+  function msa(body, msg) {
+    var m = D.msa;
+    body.appendChild(el('h2', null, 'Master service agreement'));
+    if (m.mode === 'executed') {
+      body.appendChild(el('p', null, 'Your signed agreement with TMG is already on file. Nothing to do here.'));
+    } else if (m.signedAt) {
+      body.appendChild(el('p', null, 'Signed by ' + m.signedName + (m.signedTitle ? ', ' + m.signedTitle : '') + ' on ' + new Date(m.signedAt).toLocaleString() + '. Thank you.'));
+      var dl = el('a', null, 'Download the agreement'); dl.href = API + '/onboarding/' + TOKEN + '/msa?download=1'; body.appendChild(dl);
+    } else if (!m.file) {
+      body.appendChild(el('p', null, 'Your agreement is not ready yet. Please call TMG at 513-346-0894.'));
+    } else {
+      body.appendChild(el('p', null, 'This is the agreement prepared for ' + D.company + '. Please read it before signing.'));
+      var url = API + '/onboarding/' + TOKEN + '/msa';
+      var fr = document.createElement('iframe'); fr.src = url; fr.title = 'Master service agreement'; fr.style.cssText = 'width:100%;height:520px;border:1px solid var(--border);background:#fff'; body.appendChild(fr);
+      var links = el('p', 'small'); var o1 = el('a', null, 'Open the agreement in a new tab'); o1.href = url; o1.target = '_blank'; o1.rel = 'noopener';
+      var o2 = el('a', null, 'Download PDF'); o2.href = url + '?download=1'; links.appendChild(o1); links.appendChild(document.createTextNode('  ·  ')); links.appendChild(o2); body.appendChild(links);
+      var g = el('div', 'grid');
+      g.appendChild(input('Your full name', 'mName', D.contactName, { maxlength: 150, autocomplete: 'name' }));
+      g.appendChild(input('Your title', 'mTitle', '', { maxlength: 150, autocomplete: 'organization-title' }));
+      body.appendChild(g);
+      var ag = check('I have authority to sign for ' + D.company + ' and agree to this Master Service Agreement.', 'mAgree', false); ag.style.marginTop = '16px'; body.appendChild(ag);
+    }
+    var bar = el('div', 'bar');
+    bar.appendChild(btn('Back', 'gray', function () { go('payment'); }));
+    if (m.mode === 'sign' && !m.signedAt && m.file) bar.appendChild(btn('Sign and continue', 'green', async function () {
+      var b = this; b.disabled = true;
+      try { await api('/msa-sign', 'POST', { name: v('mName'), title: v('mTitle'), agree: $('mAgree').checked }); await reload('review'); window.scrollTo(0, 0); }
+      catch (e) { flash(msg, e.message, false); }
+      b.disabled = false;
+    }));
+    else bar.appendChild(btn('Continue', 'green', function () { go('review'); }));
+    body.appendChild(bar);
+  }
+
+  function review(body, msg) {
+    var a = D.answers || {}, c = a.company || {}, b = a.billing || {}, p = D.payment, m = D.msa;
+    body.appendChild(el('h2', null, 'Review and submit'));
+    body.appendChild(el('p', 'small', 'Check everything below. Tap any step at the top to change it.'));
+    var s = el('div', 'sum');
+    var line = function (t) { s.appendChild(el('p', null, t)); };
+    var sec = function (t, k) { var h = el('h3', null, t + (stepDone(k) ? '' : ' (not finished)')); if (!stepDone(k)) h.style.color = 'var(--red)'; s.appendChild(h); };
+    sec('Company', 'company'); if (a.company) { line(c.legalName + (c.dba ? ' (DBA ' + c.dba + ')' : '')); line([c.address1, c.address2, c.city, c.state, c.zip].filter(Boolean).join(', ')); if (c.taxExempt) line('Tax-exempt' + (D.taxDoc ? ': certificate uploaded' : ': no certificate uploaded yet')); }
+    sec('Locations (' + D.locations.length + ')', 'locations'); D.locations.slice(0, 12).forEach(function (w) { line('#' + w.siteNumber + ' ' + w.name); }); if (D.locations.length > 12) line('…and ' + (D.locations.length - 12) + ' more');
+    sec('Billing contacts', 'billing'); if (a.billing) { line('Accounts payable: ' + [b.apName, b.apEmail, b.apPhone].filter(Boolean).join(' · ')); line('Invoices go to: ' + b.invoiceEmail); line('PO required: ' + (b.poRequired ? 'Yes' : 'No')); }
+    sec('Payment method', 'payment'); if (p.bank) line('Bank ending ' + (p.bank.last4 || '----')); else if (p.card) line((p.card.brand || 'Card') + ' ending ' + (p.card.last4 || '----'));
+    sec('Agreement', 'msa'); line(m.mode === 'executed' ? 'Signed agreement on file' : m.signedAt ? 'Signed by ' + m.signedName : 'Not signed yet');
+    body.appendChild(s);
+    var bar = el('div', 'bar');
+    bar.appendChild(btn('Back', 'gray', function () { go(m.mode === 'executed' ? 'payment' : 'msa'); }));
+    bar.appendChild(btn('Submit', 'green', async function () {
+      var bt = this; bt.disabled = true;
+      try { await api('/submit', 'POST', {}); D.submitted = true; render(); window.scrollTo(0, 0); }
+      catch (e) { flash(msg, e.message, false); bt.disabled = false; }
+    }));
+    body.appendChild(bar);
+  }
+
+  (async function start() {
+    if (!/^[0-9a-f]{64}$/.test(TOKEN)) { app.textContent = ''; app.appendChild(el('h1', null, 'Link not valid')); app.appendChild(el('p', 'lead', 'Please use the link from your TMG email, or call 513-346-0894.')); return; }
+    try {
+      D = await api('');
+      var first = ORDER.find(function (k) { return k !== 'review' && !stepDone(k); }); cur = first || 'review';
+      render();
+    } catch (e) { app.textContent = ''; app.appendChild(el('h1', null, 'Link not available')); app.appendChild(el('p', 'lead', e.message)); }
+  })();
+})();
+</script>
+</body>
+</html>
