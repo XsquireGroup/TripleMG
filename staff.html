@@ -595,6 +595,19 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     </div>
 
     <div id="viewCustomers" hidden>
+      <div class="panel" id="onbPanel" hidden>
+        <h2>Customer onboarding</h2>
+        <p class="small">Create the customer, upload their MSA, and email them the setup link. When they submit, review it here and approve.</p>
+        <div style="overflow-x:auto"><table class="t" id="onbTable"><thead><tr><th>Company</th><th>Contact</th><th>Status</th><th>Progress</th></tr></thead><tbody></tbody></table></div>
+        <p class="small" id="onbEmpty" hidden>No onboardings yet.</p>
+        <form class="f" id="onbForm">
+          <div><label for="onbCo">Company</label><input id="onbCo" maxlength="200" required></div>
+          <div><label for="onbName">Contact name</label><input id="onbName" maxlength="150" required></div>
+          <div><label for="onbEmail">Contact email</label><input id="onbEmail" type="email" maxlength="200" required></div>
+          <div><label for="onbPhone">Contact phone</label><input id="onbPhone" maxlength="40"></div>
+          <div><button type="submit">Start onboarding</button></div>
+        </form>
+      </div>
       <div class="panel">
         <h2>Customers</h2>
         <table class="t" id="custTable"><thead><tr><th>Customer</th><th>Worksites</th><th>Approved logins</th></tr></thead><tbody></tbody></table>
@@ -2140,6 +2153,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   async function loadCustomers() {
     setHash('#customers');
     view('viewCustomers');
+    loadOnboardings();
     try {
       var d = await api('/staff/customers');
       var body = $('custTable').tBodies[0];
@@ -2153,6 +2167,124 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         body.appendChild(tr);
       });
     } catch (e) { flash(e.message, false); }
+  }
+
+  // ---- customer onboarding (Owner) ----
+  var ONB_STATUS = { draft: 'Not sent yet', sent: 'Link sent', in_progress: 'In progress', submitted: 'Ready for your review', sent_back: 'Sent back to customer', approved: 'Approved', canceled: 'Canceled' };
+  function onbChip(text, kind) {
+    var c = mk('span', null, text);
+    var col = kind === 'done' ? 'background:#dcfce7;color:#166534' : kind === 'skip' ? 'background:#e0f2f1;color:#0f5e5b' : kind === 'warn' ? 'background:#fef3c7;color:#92400e' : 'background:#f1f1f1;color:#555';
+    c.style.cssText = 'display:inline-block;padding:2px 9px;border-radius:6px;font-size:12px;margin:2px 4px 2px 0;' + col; return c;
+  }
+  function onbSteps(p) {
+    var box = mk('div'); (p.steps || []).forEach(function (st) { box.appendChild(onbChip(st.label + (st.key === 'locations' && p.siteCount ? ' (' + p.siteCount + ')' : '') + (st.skipped ? ': already signed' : ''), st.skipped ? 'skip' : st.done ? 'done' : '')); }); return box;
+  }
+  async function loadOnboardings() {
+    var panel = $('onbPanel'); if (!me || me.role !== 'owner') { panel.hidden = true; return; }
+    panel.hidden = false;
+    try {
+      var d = await api('/staff/onboarding'), body = $('onbTable').tBodies[0]; clear(body);
+      $('onbEmpty').hidden = d.onboardings.length > 0;
+      d.onboardings.forEach(function (o) {
+        var tr = document.createElement('tr'); tr.className = 'row';
+        tr.appendChild(td(o.company)); tr.appendChild(td(o.contactName + ' · ' + o.contactEmail));
+        var stc = document.createElement('td'); stc.appendChild(onbChip(ONB_STATUS[o.status] || o.status, o.status === 'submitted' ? 'warn' : o.status === 'approved' ? 'done' : '')); tr.appendChild(stc);
+        var pc = document.createElement('td'); pc.appendChild(onbSteps(o.progress)); tr.appendChild(pc);
+        tr.onclick = function () { openOnboarding(o.id); };
+        body.appendChild(tr);
+      });
+    } catch (e) { flash(e.message, false); }
+  }
+  $('onbForm').onsubmit = async function (ev) {
+    ev.preventDefault();
+    try {
+      var d = await api('/staff/onboarding', 'POST', { company: $('onbCo').value, contactName: $('onbName').value, contactEmail: $('onbEmail').value, contactPhone: $('onbPhone').value });
+      ['onbCo', 'onbName', 'onbEmail', 'onbPhone'].forEach(function (k) { $(k).value = ''; });
+      flash('Onboarding started. Upload the MSA, then send the link.', true); loadOnboardings(); openOnboarding(d.id);
+    } catch (e) { flash(e.message, false); }
+  };
+  function onbLine(label, value) { var p = mk('p', 'small'); var b = mk('b', null, label + ': '); p.appendChild(b); p.appendChild(document.createTextNode(value == null || value === '' ? '—' : String(value))); return p; }
+  async function openOnboarding(id) {
+    var o; try { o = await api('/staff/onboarding/' + id); } catch (e) { return flash(e.message, false); }
+    var nodes = [], close;
+    var refresh = function () { close(); loadOnboardings(); openOnboarding(id); };
+    nodes.push(onbChip(ONB_STATUS[o.status] || o.status, o.status === 'submitted' ? 'warn' : o.status === 'approved' ? 'done' : ''));
+    nodes.push(onbLine('Contact', o.contactName + ' · ' + o.contactEmail + (o.contactPhone ? ' · ' + o.contactPhone : '')));
+    if (o.sentAt) nodes.push(onbLine('Link last sent', new Date(o.sentAt).toLocaleString() + (o.linkExpires ? ' (works until ' + new Date(o.linkExpires).toLocaleDateString() + ')' : '')));
+    if (o.sendbackNote && o.status === 'sent_back') nodes.push(onbLine('Your note to them', o.sendbackNote));
+    nodes.push(mk('h4', null, 'Progress')); nodes.push(onbSteps(o.progress));
+
+    nodes.push(mk('h4', null, 'Master service agreement'));
+    if (o.msaFile) {
+      var ms = onbLine(o.msaMode === 'executed' ? 'Already signed (uploaded)' : 'For the customer to sign', o.msaFile); nodes.push(ms);
+      nodes.push(btn('Download MSA', async function () { try { await dlFile('/staff/onboarding/' + id + '/msa', o.msaFile); } catch (e) { flash(e.message, false); } }, 'ai-btn'));
+      if (o.msaSignedAt) nodes.push(onbLine('Signed in the portal', o.msaSignedName + (o.msaSignedTitle ? ', ' + o.msaSignedTitle : '') + ' on ' + new Date(o.msaSignedAt).toLocaleString()));
+    } else nodes.push(mk('p', 'small', 'No MSA uploaded yet. Upload it before sending the link.'));
+    var editable = !o.msaSignedAt && ['draft', 'sent', 'in_progress', 'sent_back'].indexOf(o.status) >= 0;
+    if (editable) {
+      var up = mk('div'); up.style.cssText = 'border:1px dashed #bbb;border-radius:8px;padding:10px;margin:8px 0';
+      var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'application/pdf,.pdf';
+      var exl = mk('label'); exl.style.cssText = 'display:block;margin:8px 0'; var ex = document.createElement('input'); ex.type = 'checkbox'; ex.style.width = 'auto'; ex.checked = o.msaMode === 'executed';
+      exl.appendChild(ex); exl.appendChild(document.createTextNode(' Already executed (signed outside the portal). The customer skips the signing step.'));
+      up.appendChild(mk('div', 'small', o.msaFile ? 'Replace the MSA:' : 'Upload the negotiated MSA (PDF):')); up.appendChild(fi); up.appendChild(exl);
+      up.appendChild(btn(o.msaFile ? 'Replace MSA' : 'Upload MSA', async function () {
+        var f = fi.files && fi.files[0]; if (!f) return flash('Choose the MSA PDF first.', false);
+        try {
+          var data = await new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(',')[1]); }; fr.onerror = function () { rej(new Error('The file could not be read.')); }; fr.readAsDataURL(f); });
+          await api('/staff/onboarding/' + id + '/msa', 'POST', { filename: f.name, dataBase64: data, executed: ex.checked }); flash('MSA uploaded.', true); refresh();
+        } catch (e) { flash(e.message, false); }
+      }, 'ai-btn'));
+      nodes.push(up);
+    }
+
+    var a = o.answers || {};
+    if (a.company || a.billing) {
+      nodes.push(mk('h4', null, 'Their answers'));
+      var co = a.company || {}, bi = a.billing || {};
+      nodes.push(onbLine('Legal name', co.legalName)); nodes.push(onbLine('Billing address', [co.address1, co.address2, co.city, co.state, co.zip].filter(Boolean).join(', ')));
+      nodes.push(onbLine('Tax-exempt', co.taxExempt ? 'Yes' : 'No'));
+      nodes.push(onbLine('Accounts payable', [bi.apName, bi.apEmail, bi.apPhone].filter(Boolean).join(' · ')));
+      nodes.push(onbLine('Invoices go to', bi.invoiceEmail)); nodes.push(onbLine('PO required', bi.poRequired ? 'Yes' + (bi.poNotes ? ' (' + bi.poNotes + ')' : '') : 'No'));
+    }
+    nodes.push(mk('h4', null, 'Locations (' + (o.locations || []).length + ')'));
+    if (!(o.locations || []).length) nodes.push(mk('p', 'small', 'None yet.'));
+    (o.locations || []).slice(0, 200).forEach(function (w) { nodes.push(mk('p', 'small', (w.site_number ? '#' + w.site_number + ' ' : '') + (w.name ? w.name + ': ' : '') + [w.address1, w.city, w.state, w.zip].filter(Boolean).join(', '))); });
+    var pay = o.progress && o.progress.payment;
+    nodes.push(mk('h4', null, 'Payment method'));
+    nodes.push(mk('p', 'small', pay && pay.bank ? 'Bank: ' + (pay.bank.bankName || 'Bank') + ' ending ' + (pay.bank.last4 || '----') : pay && pay.card ? 'Card: ' + (pay.card.brand || 'Card') + ' ending ' + (pay.card.last4 || '----') : 'None yet.'));
+
+    var acts = mk('div', 'acts');
+    if (o.status === 'submitted') {
+      acts.appendChild(mbtn('Approve and send welcome email', '', async function () {
+        if (!window.confirm('Approve ' + o.company + '? This creates their portal login for ' + o.contactEmail + ' and sends the welcome email.')) return;
+        try { var r = await api('/staff/onboarding/' + id + '/approve', 'POST', {}); close(); loadOnboardings(); loadCustomers();
+          flash('Approved.' + (r.login === 'email_in_use' ? ' That email already has a login on another account, so no new login was made.' : '') + (r.emailed ? '' : ' The welcome email did not send; add the login from the customer page to resend.'), r.emailed && r.login !== 'email_in_use'); }
+        catch (e) { flash(e.message, false); }
+      }));
+      acts.appendChild(mbtn('Send back with a note', '', function () {
+        var ta = document.createElement('textarea'); ta.maxLength = 2000; ta.placeholder = 'What should they fix? This goes in the email to them.';
+        var a2 = mk('div', 'acts'), c2;
+        a2.appendChild(mbtn('Send back', '', async function () { if (ta.value.trim().length < 5) return flash('Tell them what to fix.', false);
+          try { await api('/staff/onboarding/' + id + '/send-back', 'POST', { note: ta.value }); c2(); refresh(); flash('Sent back with a fresh link.', true); } catch (e) { flash(e.message, false); } }));
+        a2.appendChild(mbtn('Never mind', '', function () { c2(); }));
+        c2 = openModal('Send back to ' + o.company, [ta, a2]); ta.focus();
+      }));
+    }
+    if (['draft', 'sent', 'in_progress', 'sent_back'].indexOf(o.status) >= 0) acts.appendChild(mbtn(o.status === 'draft' ? 'Send setup link' : 'Resend link', '', async function () {
+      try { var r = await api('/staff/onboarding/' + id + '/send', 'POST', {}); flash(r.emailed ? 'Link emailed to ' + o.contactEmail + '.' : 'The email did not send. Try again.', r.emailed); refresh(); } catch (e) { flash(e.message, false); }
+    }));
+    if (o.status !== 'approved') acts.appendChild(mbtn('Preview welcome email', '', async function () {
+      try { var w = await api('/staff/onboarding/' + id + '/welcome'); var fr = document.createElement('div'); fr.style.cssText = 'border:1px solid #ddd;border-radius:8px;padding:12px;max-height:60vh;overflow:auto;background:#fff';
+        fr.innerHTML = w.html; var a3 = mk('div', 'acts'), c3; a3.appendChild(mbtn('Close', '', function () { c3(); })); c3 = openModal('Subject: ' + w.subject, [fr, a3]); } catch (e) { flash(e.message, false); }
+    }));
+    if (o.status !== 'approved') acts.appendChild(mbtn('Cancel onboarding', 'red', async function () {
+      if (!window.confirm('Cancel this onboarding? The setup link stops working. The customer record stays.')) return;
+      try { await api('/staff/onboarding/' + id + '/cancel', 'POST', {}); close(); loadOnboardings(); flash('Canceled.', true); } catch (e) { flash(e.message, false); }
+    }));
+    acts.appendChild(mbtn('Close', '', function () { close(); }));
+    nodes.push(acts);
+    var wrap = mk('div'); wrap.style.cssText = 'max-height:75vh;overflow:auto'; nodes.forEach(function (n) { wrap.appendChild(n); });
+    close = openModal(o.company, [wrap]);
   }
 
   $('custForm').onsubmit = async function (ev) {
