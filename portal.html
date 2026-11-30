@@ -1542,7 +1542,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       var link = await api('/customer/bank/link', 'POST', { token: bnon, holderName: name });
       // Ask once for permission to charge future invoices automatically. If Square can't set that up, each payment is approved on screen.
       var rec = null, one = null, today = new Date().toLocaleDateString('en-CA');
-      try { rec = await achTokenize({ intent: 'RECURRING_CHARGE', bankAccountId: link.bankAccountId, variableAmount: true, startDate: today, frequency: { monthly: { occurrence: 1, days: { daysOfMonth: [28], endOfMonth: false } } } }); } catch (e) { rec = null; }
+      try { rec = await achTokenize({ intent: 'RECURRING_CHARGE', bankAccountId: link.bankAccountId, variableAmount: true, startDate: today, frequency: { weekly: { occurrence: 1, daysOfWeek: ['TUESDAY'] } } }); } catch (e) { rec = null; }
       if (link.owedNow > 0 && !rec) one = await achTokenize({ intent: 'CHARGE', bankAccountId: link.bankAccountId, amount: link.owedNow.toFixed(2), currency: 'USD' });
       bt.textContent = 'Finishing...';
       await api('/customer/bank/activate', 'POST', { bankId: link.bankId, recurringAuth: rec, oneTimeAuth: one, consent: true });
