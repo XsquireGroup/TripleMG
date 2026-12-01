@@ -398,7 +398,7 @@ body { background: var(--concrete); }
       body.appendChild(have);
     }
     body.appendChild(el('p', null, p.bank || p.card ? 'You are all set here. You can link a different bank account or card if you need to.'
-      : 'TMG requires a bank account or card on file. A bank account is preferred. We charge ' + money(p.requiredTotal) + ' now to confirm it works. It is not a fee: it stays on your account as credit and is applied to your invoices first.'));
+      : (p.requiredTotal > 0 ? 'TMG requires a bank account or card on file. A bank account is preferred. We charge ' + money(p.requiredTotal) + ' now to confirm it works. It is not a fee: it stays on your account as credit and is applied to your invoices first.' : 'TMG requires a bank account or card on file. A bank account is preferred. Nothing is charged when you add it.')));
     if (!p.enabled) { body.appendChild(el('p', 'small', 'Online payment setup is not available right now. Please call TMG at 513-346-0894.')); }
     else {
       var col = el('div'); col.style.cssText = 'display:flex;flex-direction:column;gap:12px;max-width:520px;margin:10px 0 6px';

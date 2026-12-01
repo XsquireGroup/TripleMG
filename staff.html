@@ -605,6 +605,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
           <div><label for="onbName">Contact name</label><input id="onbName" maxlength="150" required></div>
           <div><label for="onbEmail">Contact email</label><input id="onbEmail" type="email" maxlength="200" required></div>
           <div><label for="onbPhone">Contact phone</label><input id="onbPhone" maxlength="40"></div>
+          <div><label for="onbWaive" style="display:flex;gap:8px;align-items:center"><input id="onbWaive" type="checkbox" style="width:auto"> Waive the $100 check and retainer (exception)</label></div>
           <div><button type="submit">Start onboarding</button></div>
         </form>
       </div>
@@ -729,6 +730,10 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
           <div><label for="cRetReq" style="display:flex;gap:8px;align-items:center"><input id="cRetReq" type="checkbox" style="width:auto"> Required before this customer can request service</label></div>
           <div><button type="submit" id="cRetSave">Save retainer</button></div>
         </form>
+        <div style="border:1px solid #e0c98a;background:#fff8e6;padding:10px 12px;margin:12px 0 4px">
+          <label for="cWaive" style="display:flex;gap:8px;align-items:flex-start;font-weight:600"><input id="cWaive" type="checkbox" style="width:auto;margin-top:3px"> Waive the $100 payment-method check and any retainer for this customer</label>
+          <div class="small" style="margin:4px 0 0 26px">Exception only. The customer still needs a bank account or card on file; nothing is charged when they add it. Saved right away and recorded in the audit log.</div>
+        </div>
         <h3 style="font-size:14px;margin:18px 0 6px;text-transform:uppercase">Refund account credit to the card</h3>
         <div class="relrow">
           <div><label for="cRefAmt">Amount ($)</label><input id="cRefAmt" type="number" min="0" step="0.01"></div>
@@ -2228,8 +2233,8 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   $('onbForm').onsubmit = async function (ev) {
     ev.preventDefault();
     try {
-      var d = await api('/staff/onboarding', 'POST', { company: $('onbCo').value, contactName: $('onbName').value, contactEmail: $('onbEmail').value, contactPhone: $('onbPhone').value });
-      ['onbCo', 'onbName', 'onbEmail', 'onbPhone'].forEach(function (k) { $(k).value = ''; });
+      var d = await api('/staff/onboarding', 'POST', { company: $('onbCo').value, contactName: $('onbName').value, contactEmail: $('onbEmail').value, contactPhone: $('onbPhone').value, waiveDeposit: $('onbWaive').checked });
+      ['onbCo', 'onbName', 'onbEmail', 'onbPhone'].forEach(function (k) { $(k).value = ''; }); $('onbWaive').checked = false;
       flash('Onboarding started. Upload the MSA, then send the link.', true); loadOnboardings(); openOnboarding(d.id);
     } catch (e) { flash(e.message, false); }
   };
@@ -3548,6 +3553,12 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       } catch (e) { flash(e.message, false); }
       b.disabled = false;
     };
+    $('cWaive').onchange = async function () {
+      var on = $('cWaive').checked;
+      if (!confirm(on ? 'Waive the $100 check and any retainer for this customer? This is meant as an exception.' : 'Remove the waiver? The customer will owe the $100 check (or their retainer) again before new requests.')) { $('cWaive').checked = !on; return; }
+      try { await api('/staff/customers/' + id + '/deposit-waiver', 'POST', { waived: on }); flash(on ? 'Waived for this customer.' : 'Waiver removed.', true); loadCustCard(id); }
+      catch (e) { $('cWaive').checked = !on; flash(e.message, false); }
+    };
     $('cRefGo').onclick = async function () {
       var amt = Number($('cRefAmt').value), note = $('cRefNote').value.trim();
       if (!(amt > 0)) return flash('Enter the amount to refund.', false);
@@ -3585,7 +3596,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
           info.appendChild(row);
         });
       }
-      $('cRetAmt').value = d.retainerAmount != null ? d.retainerAmount : ''; $('cRetReq').checked = !!d.retainerRequired;
+      $('cRetAmt').value = d.retainerAmount != null ? d.retainerAmount : ''; $('cRetReq').checked = !!d.retainerRequired; $('cWaive').checked = !!d.depositWaived;
       if (!d.ledger.length) list.appendChild(mk('p', 'small', 'No credit activity yet.'));
       d.ledger.forEach(function (x) {
         var row = mk('div', 'rq'), left = mk('div');

@@ -1461,7 +1461,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     $('cardTitle').textContent = 'Payment method';
     $('cardIntro').textContent = reason || (haveCard || haveBank
       ? (owed > 0 ? (cBilling.feesOwed > 0 ? owedText() : 'TMG requires a retainer on your account. It stays on your account as credit and is applied to your invoices.') : 'You can link a bank account or replace your card. Nothing is charged when you change them.')
-      : 'TMG requires a bank account or card on file. A bank account is preferred. We charge ' + money(cBilling.requiredTotal) + ' now to confirm it works. It is not a fee: it stays on your account as credit and is applied to your invoices first.');
+      : (cBilling.requiredTotal > 0 ? 'TMG requires a bank account or card on file. A bank account is preferred. We charge ' + money(cBilling.requiredTotal) + ' now to confirm it works. It is not a fee: it stays on your account as credit and is applied to your invoices first.' : 'TMG requires a bank account or card on file. A bank account is preferred. Nothing is charged when you add it.'));
     $('bankCur').textContent = haveBank ? 'Bank on file: ' + (cBilling.bank.bankName || 'Bank') + ' ending ' + (cBilling.bank.last4 || '----') + '. It is used first for your invoices.' : '';
     $('bankCur').hidden = !haveBank;
     $('bankModal').hidden = true; $('cardModal').hidden = true;
