@@ -654,6 +654,13 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         <p class="small">Optional. A rate here replaces the default above for that trade only. Leave a trade blank to use the default. Only the Owner can change these.</p>
         <table class="t" id="prTradeTbl"><thead><tr><th>Trade</th><th>Lead Tech $/hr</th><th>Helper $/hr</th></tr></thead><tbody></tbody></table>
       </div>
+      <div class="panel" id="stRatePanel">
+        <h2>Rates by state</h2>
+        <p class="small">A job uses the rates for the state its site is in. A blank rate falls back to the Labor rates above, and blank trip pay falls back to the customer's trip pay. When a provider adds a state, it starts at their lowest rates from their other states and you get an alert. Rates are posted to the provider's settings ("My rates") and take effect when saved. No email is sent. Only the Owner can change these.</p>
+        <div id="stRateAlert"></div>
+        <div id="stRateTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"></div>
+        <div id="stRateBody"></div>
+      </div>
       <div class="panel" id="provLicPanel" hidden>
         <h2>Trade licenses</h2>
         <p class="small">Jobs in licensed trades (Electrical, Plumbing, HVAC, Fire life safety, Roofing) only go to providers who claimed that license. Mark a license verified once you have seen a current copy under Documents.</p>
@@ -745,7 +752,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       </div>
       <div class="panel">
         <h2>Billing terms (client agreement)</h2>
-        <p class="small">Set from this client's Master Service Agreement. The flat initial trip is preloaded on every bill for this client. The provider is paid for the initial trip only, however many return visits it takes. Providers never see the trip charge. Only the Owner can change these terms.</p>
+        <p class="small">Set from this client's Master Service Agreement. The flat initial trip is preloaded on every bill for this client. The provider is paid for the initial trip only, however many return visits it takes. Providers never see the trip charge. A provider's own trip pay for the job's state (on the provider's page, Rates by state) replaces the trip pay here. Only the Owner can change these terms.</p>
         <form class="f" id="btForm">
           <div><label for="btCharge">Trip charge billed to customer ($)</label><input id="btCharge" type="number" min="0" step="0.01"></div>
           <div><label for="btPay">Trip pay to provider ($)</label><input id="btPay" type="number" min="0" step="0.01"></div>
@@ -772,6 +779,8 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
           <div><button type="submit">Add worksite</button></div>
         </form>
       </div>
+      <div class="panel" id="custAdminPanel"><h2>Account admin and login seats</h2><p class="small">The account admin adds and removes their company's logins, up to the seat limit. They can't hand the role off; only you change it here (for example, if someone leaves the company).</p><div id="custAdminBody"></div></div>
+      <div class="panel" id="custTeamPanel"><h2>Team contacts</h2><p class="small">Set by the customer. Each person gets an email when a ticket is created for a location they cover.</p><div id="custTeamBody"></div></div>
       <div class="panel" id="loginReqPanel" hidden><h2>Login requests</h2><p class="small">The customer asked for these logins. Approving creates the login right away.</p><div id="loginReqBody"></div></div>
       <div class="panel" id="loginPanel">
         <h2>Approved logins</h2>
@@ -1147,6 +1156,63 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       var ro = !(me && me.role === 'owner'); $('prRate').disabled = ro; $('prHelperRate').disabled = ro; $('prRateSave').hidden = ro;
       buildRateTable('prTradeTbl', 'pr', d.tradeRates, false, ro);
     } catch (er) { /* leave blank */ }
+    loadStateRates(id);
+  }
+  var stRates = null, stCur = null;
+  async function loadStateRates(id, keep) {
+    var d; try { d = await api('/staff/providers/' + id + '/state-rates'); } catch (e) { $('stRatePanel').hidden = true; return; }
+    if (currentProvider !== id) return;
+    stRates = d; $('stRatePanel').hidden = false;
+    var states = d.states.slice(); Object.keys(d.byState).forEach(function (x) { if (states.indexOf(x) < 0) states.push(x); });
+    if (!keep || states.indexOf(stCur) < 0) stCur = states[0] || null;
+    var al = $('stRateAlert'); clear(al);
+    var owner = me && me.role === 'owner';
+    (d.alerts || []).forEach(function (a) { var b = mk('div', 'tkal'); b.style.borderLeft = '5px solid #c2410c'; b.appendChild(mk('div', 'am', a.message)); al.appendChild(b); });
+    if (owner && (d.alerts || []).length) al.appendChild(btn('Mark reviewed', async function () { try { await api('/staff/providers/' + id + '/state-rates/reviewed', 'POST', {}); loadStateRates(id, true); loadCounts(true); } catch (e) { flash(e.message, false); } }, 'ai-btn'));
+    var tabs = $('stRateTabs'); clear(tabs);
+    if (!states.length) { tabs.appendChild(mk('p', 'small', 'This provider has no service states yet.')); clear($('stRateBody')); return; }
+    states.forEach(function (st) {
+      var b = mk('button', st === stCur ? 'ai-go' : 'ai-btn', st + (d.byState[st] ? '' : ' (not set)')); b.type = 'button';
+      b.onclick = function () { stCur = st; loadStateRates(id, true); }; tabs.appendChild(b);
+    });
+    drawStateRates(id, owner);
+  }
+  function drawStateRates(id, owner) {
+    var d = stRates, st = stCur, cur = d.byState[st] || { tripPay: null, hourly: null, helper: null, trades: {} };
+    var body = $('stRateBody'); clear(body);
+    var f = mk('div', 'f');
+    var fld = function (label, val, idn) { var w = mk('div'); var l = mk('label', null, label); l.htmlFor = idn; var i = document.createElement('input'); i.id = idn; i.type = 'number'; i.min = 0; i.step = '0.01'; i.value = val == null ? '' : val; i.disabled = !owner; w.appendChild(l); w.appendChild(i); return w; };
+    f.appendChild(fld('Trip pay in ' + st + ' ($ per visit)', cur.tripPay, 'stTrip'));
+    f.appendChild(fld('Lead Tech default in ' + st + ' ($/hr)', cur.hourly, 'stHr'));
+    f.appendChild(fld('Helper default in ' + st + ' ($/hr)', cur.helper, 'stHe'));
+    body.appendChild(f);
+    var t = mk('table', 't'); var th = mk('thead'); var hr = mk('tr'); ['Trade', 'Lead Tech $/hr', 'Helper $/hr'].forEach(function (x) { hr.appendChild(mk('th', null, x)); }); th.appendChild(hr); t.appendChild(th);
+    var tb = mk('tbody');
+    d.trades.forEach(function (tr) {
+      var r = mk('tr'); r.appendChild(mk('td', null, tr)); var v = cur.trades[tr] || {};
+      ['hourly', 'helper'].forEach(function (k) { var c = mk('td'), i = document.createElement('input'); i.type = 'number'; i.min = 0; i.step = '0.01'; i.style.width = '110px'; i.value = v[k] == null ? '' : v[k]; i.disabled = !owner; i.dataset.trade = tr; i.dataset.k = k; c.appendChild(i); r.appendChild(c); });
+      tb.appendChild(r);
+    });
+    t.appendChild(tb); body.appendChild(t);
+    if (!owner) return;
+    var bar = mk('div'); bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';
+    var others = Object.keys(d.byState).filter(function (x) { return x !== st; });
+    if (others.length) {
+      var cs = document.createElement('select'); cs.style.padding = '8px'; others.forEach(function (x) { var o = document.createElement('option'); o.value = x; o.textContent = 'Copy from ' + x; cs.appendChild(o); });
+      bar.appendChild(cs);
+      bar.appendChild(btn('Copy', function () {
+        var src = d.byState[cs.value]; if (!src) return;
+        $('stTrip').value = src.tripPay == null ? '' : src.tripPay; $('stHr').value = src.hourly == null ? '' : src.hourly; $('stHe').value = src.helper == null ? '' : src.helper;
+        tb.querySelectorAll('input').forEach(function (i) { var v = (src.trades[i.dataset.trade] || {})[i.dataset.k]; i.value = v == null ? '' : v; });
+        flash('Copied from ' + cs.value + '. Change what is different, then save.', true);
+      }, 'ai-btn'));
+    }
+    bar.appendChild(btn('Save ' + st + ' rates', async function () {
+      var rows = {}; tb.querySelectorAll('input').forEach(function (i) { (rows[i.dataset.trade] = rows[i.dataset.trade] || { trade: i.dataset.trade })[i.dataset.k === 'hourly' ? 'hourlyRate' : 'helperRate'] = i.value; });
+      try { await api('/staff/providers/' + id + '/state-rates', 'POST', { state: st, tripPay: $('stTrip').value, hourlyRate: $('stHr').value, helperRate: $('stHe').value, tradeRates: Object.keys(rows).map(function (k) { return rows[k]; }) }); flash(st + ' rates saved and posted to the provider.', true); loadStateRates(id, true); loadCounts(true); }
+      catch (e) { flash(e.message, false); }
+    }, 'ai-go'));
+    body.appendChild(bar);
   }
   $('rateForm').onsubmit = async function (e) {
     e.preventDefault();
@@ -2308,6 +2374,14 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       nodes.push(onbLine('Accounts payable', [bi.apName, bi.apEmail, bi.apPhone].filter(Boolean).join(' · ')));
       nodes.push(onbLine('Invoices go to', bi.invoiceEmail)); nodes.push(onbLine('PO required', bi.poRequired ? 'Yes' + (bi.poNotes ? ' (' + bi.poNotes + ')' : '') : 'No'));
     }
+    var tm = a.team;
+    nodes.push(mk('h4', null, 'Their team'));
+    if (!tm || !tm.admin) nodes.push(mk('p', 'small', 'Not filled in yet.'));
+    else {
+      nodes.push(onbLine('Account admin', tm.admin.name + ' · ' + tm.admin.email));
+      var sn = {}; (o.locations || []).forEach(function (w) { sn[String(w.id).toLowerCase()] = '#' + w.site_number; });
+      (tm.contacts || []).forEach(function (c) { nodes.push(onbLine(c.name + (c.title ? ', ' + c.title : ''), c.email + (c.phone ? ' · ' + c.phone : '') + ' · covers ' + (c.scope === 'all' ? 'all locations' : c.scope === 'sites' ? (c.values || []).map(function (v) { return sn[String(v).toLowerCase()] || v; }).join(', ') : (c.values || []).join(', ')))); });
+    }
     nodes.push(mk('h4', null, 'Locations (' + (o.locations || []).length + ')'));
     var mapBox = mk('div'); mapBox.style.cssText = 'height:300px;border:1px solid #ddd;margin:6px 0 8px;background:#eee'; mapBox.hidden = true; nodes.push(mapBox);
     setTimeout(function () { onbMap(mapBox, o.locations || []); }, 50);
@@ -2319,11 +2393,22 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
 
     var acts = mk('div', 'acts');
     if (o.status === 'submitted') {
-      acts.appendChild(mbtn('Approve and send welcome email', '', async function () {
-        if (!window.confirm('Approve ' + o.company + '? This creates their portal login for ' + o.contactEmail + ' and sends the welcome email.')) return;
-        try { var r = await api('/staff/onboarding/' + id + '/approve', 'POST', {}); close(); loadOnboardings(); loadCustomers();
-          flash('Approved.' + (r.login === 'email_in_use' ? ' That email already has a login on another account, so no new login was made.' : '') + (r.emailed ? '' : ' The welcome email did not send; add the login from the customer page to resend.'), r.emailed && r.login !== 'email_in_use'); }
-        catch (e) { flash(e.message, false); }
+      acts.appendChild(mbtn('Review welcome email and approve', '', async function () {
+        // Rich, Dec 2 2026: see and edit the welcome email (subject and text) before approving.
+        var w; try { w = await api('/staff/onboarding/' + id + '/welcome'); } catch (e) { return flash(e.message, false); }
+        var subj = document.createElement('input'); subj.value = w.subject; subj.maxLength = 200; subj.style.cssText = 'width:100%;padding:8px;margin:4px 0 10px';
+        var ed = document.createElement('div'); ed.contentEditable = 'true'; ed.innerHTML = w.html; ed.style.cssText = 'border:1px solid #bbb;border-radius:8px;padding:12px;max-height:50vh;overflow:auto;background:#fff;outline:none';
+        var orig = ed.innerHTML;
+        var a4 = mk('div', 'acts'), c4;
+        a4.appendChild(mbtn('Approve and send', '', async function () {
+          var body = {}; if (subj.value.trim() && subj.value !== w.subject) body.subject = subj.value.trim(); if (ed.innerHTML !== orig) body.html = ed.innerHTML;
+          if (!window.confirm('Approve ' + o.company + '? This creates the account admin login for ' + (w.to || o.contactEmail) + ' and sends this email.')) return;
+          try { var r = await api('/staff/onboarding/' + id + '/approve', 'POST', body); c4(); close(); loadOnboardings(); loadCustomers();
+            flash('Approved. Welcome email sent to ' + r.welcomeTo + '.' + (r.login === 'email_in_use' ? ' That email already has a login on another account, so no new login was made.' : '') + (r.emailed ? '' : ' The welcome email did not send; add the login from the customer page to resend.'), r.emailed && r.login !== 'email_in_use'); }
+          catch (e) { flash(e.message, false); }
+        }));
+        a4.appendChild(mbtn('Cancel', '', function () { c4(); }));
+        c4 = openModal('Welcome email to ' + (w.to || o.contactEmail), [mk('label', 'small', 'Subject'), subj, mk('p', 'small', 'Click into the email to edit it. Formatting is kept.'), ed, a4]);
       }));
       acts.appendChild(mbtn('Send back with a note', '', function () {
         var ta = document.createElement('textarea'); ta.maxLength = 2000; ta.placeholder = 'What should they fix? This goes in the email to them.';
@@ -2381,6 +2466,46 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       body.appendChild(row);
     });
   }
+  // Account admin and seats (Rich, Dec 2 2026). Only the Owner changes the admin or the seat count.
+  async function loadCustAdmin(id) {
+    var body = $('custAdminBody'); clear(body);
+    var d; try { d = await api('/staff/customers/' + id + '/account-admin'); } catch (e) { $('custAdminPanel').hidden = true; return; }
+    if (currentCustomer !== id) return;
+    $('custAdminPanel').hidden = false;
+    var owner = me && me.role === 'owner';
+    var act = d.logins.filter(function (l) { return l.active; }), adm = act.find(function (l) { return l.isAdmin; });
+    body.appendChild(mk('p', null, adm ? 'Account admin: ' + adm.name + ' (' + adm.email + ')' : 'No account admin is set.'));
+    body.appendChild(mk('p', 'small', d.used + ' of ' + d.seats + ' login seats in use.'));
+    if (!owner) return;
+    var row = mk('div'); row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0';
+    var sel = document.createElement('select'); sel.style.cssText = 'padding:8px;min-width:240px';
+    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'No account admin'; sel.appendChild(o0);
+    act.forEach(function (l) { var o = document.createElement('option'); o.value = l.email; o.textContent = l.name + ' (' + l.email + ')'; sel.appendChild(o); });
+    sel.value = adm ? adm.email : '';
+    row.appendChild(sel);
+    row.appendChild(btn('Save admin', async function () {
+      var to = sel.value;
+      if (!window.confirm(to ? 'Make ' + to + ' the account admin? Any current admin loses the role.' : 'Remove the account admin? Nobody at the company will be able to add or remove logins until you set one.')) return;
+      try { await api('/staff/customers/' + id + '/account-admin', 'POST', { email: to }); flash(to ? 'Account admin changed.' : 'Account admin removed.', true); loadCustAdmin(id); } catch (e) { flash(e.message, false); }
+    }, 'ai-go'));
+    body.appendChild(row);
+    var r2 = mk('div'); r2.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0';
+    var n = document.createElement('input'); n.type = 'number'; n.min = 1; n.max = 200; n.value = d.seats; n.style.cssText = 'width:90px;padding:8px';
+    r2.appendChild(mk('span', 'small', 'Login seats')); r2.appendChild(n);
+    r2.appendChild(btn('Save seats', async function () { try { await api('/staff/customers/' + id + '/seats', 'POST', { seats: Number(n.value) }); flash('Seats saved.', true); loadCustAdmin(id); } catch (e) { flash(e.message, false); } }, 'ai-btn'));
+    body.appendChild(r2);
+    body.appendChild(mk('p', 'small', 'To remove the admin\'s own access (for example, if they were let go), turn off their login in the Logins list below, then pick a new admin here.'));
+  }
+  async function loadCustTeam(id) {
+    var body = $('custTeamBody'); clear(body);
+    var d; try { d = await api('/staff/customers/' + id + '/contacts'); } catch (e) { return; }
+    if (currentCustomer !== id) return;
+    if (!d.contacts.length) { body.appendChild(mk('p', 'small', 'None yet.')); return; }
+    d.contacts.forEach(function (c) {
+      var cov = c.scope === 'all' ? 'All locations' : (c.scope === 'state' ? 'States: ' : c.scope === 'city' ? 'Cities: ' : 'Locations: ') + c.values.join(', ');
+      body.appendChild(mk('p', 'small', c.name + (c.title ? ', ' + c.title : '') + ' · ' + c.email + (c.phone ? ' · ' + c.phone : '') + ' · ' + cov));
+    });
+  }
   async function openCustomer(id) {
     setHash('#customer/' + id);
     currentCustomer = id;
@@ -2390,6 +2515,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       $('cName').textContent = d.customer.name;
       setupCustDocs(id);
       loadLoginRequests(id);
+      loadCustAdmin(id); loadCustTeam(id);
       setupCustCard(id);
       loadBillTerms(id);
 

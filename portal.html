@@ -215,6 +215,11 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
 .setrow .sb { display:flex; gap:8px; flex-wrap:wrap; }
 .sbtn { cursor:pointer; font:inherit; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.04em; padding:9px 14px; min-height:42px; background:#fff; border:2px solid var(--ink); color:var(--ink); }
 .sbtn.go { background:#15803d; border-color:#15803d; color:#fff; } .sbtn.no { border-color:#950606; color:#950606; }
+.onsite { margin:6px 0 4px; } .onsite .small { margin:4px 0 0; color:#4a4a48; font-size:14px; }
+.ongrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:0 12px; }
+.ckl { display:flex !important; gap:8px; align-items:center; font-weight:400 !important; margin:10px 0 0 !important; } .ckl input { width:auto !important; margin:0; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; } .chip { border:1px solid #9a9890; background:#fff; padding:7px 12px; font:inherit; font-size:14px; cursor:pointer; border-radius:16px; } .chip.on { background:#15803d; border-color:#15803d; color:#fff; }
+.star { background:none; border:0; font-size:24px; line-height:1; cursor:pointer; color:#9a9890; padding:0 10px 0 0; } .star.on { color:#b45309; }
 .sfgrid { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; } .sfgrid .full { grid-column:1 / -1; }
 @media (max-width:640px) { .sfgrid { grid-template-columns:1fr; } }
 .arch { color:var(--steel); font-size:12px; font-weight:700; text-transform:uppercase; }
@@ -319,6 +324,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     <div class="cpanel" id="setCard"></div>
     <div class="cpanel cform" id="setSites"></div>
     <div class="cpanel cform" id="setTeam"></div>
+    <div class="cpanel cform" id="setContacts"></div>
   </div>
 
   <div class="cwrap" id="provSettings" hidden>
@@ -326,6 +332,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     <div id="msg8" class="msg" hidden></div>
     <div class="cpanel"><h2>Settings</h2><p id="pSetWho" style="margin:0"></p></div>
     <div class="cpanel" id="pSetIns" hidden></div>
+    <div class="cpanel cform" id="pSetRates"></div>
     <div class="cpanel cform" id="pSetDocs"></div>
     <div class="cpanel cform" id="pSetProfile"></div>
     <div class="cpanel cform" id="pSetBank"></div>
@@ -368,15 +375,16 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       <h2>Request service</h2>
       <div id="msg5" class="msg" hidden></div>
       <label for="nSite">Site</label><select id="nSite"></select>
+      <div id="nOnsite" class="onsite"></div>
       <label for="nTrade">Type of work</label><select id="nTrade"></select>
       <label for="nTitle">Short title</label><input id="nTitle" maxlength="200" placeholder="Example: Leak in men's restroom">
       <label for="nDesc">What is happening?</label><textarea id="nDesc" maxlength="4000" placeholder="Where it is, what you see, anything we should know before we arrive."></textarea>
-      <div style="margin-top:8px"><button type="button" class="b b-blue" id="nArch" title="Automated Routing &amp; Cost Handler">A.R.C.H.</button></div><div id="nArchOut"></div>
+      <div style="margin-top:8px"><button type="button" class="b b-blue" id="nArch">A.R.C.H.</button></div><div id="nArchOut"></div>
       <label for="nPri">How urgent?</label>
       <select id="nPri"><option value="normal">Normal</option><option value="urgent">Urgent</option><option value="emergency">Emergency</option></select>
       <label for="nNte">Your not-to-exceed amount ($)</label><input id="nNte" inputmode="decimal" placeholder="Example: 850">
       <label>Photos (optional, up to 5)</label>
-      <input id="nFiles" type="file" accept="image/*" multiple>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input id="nFiles" type="file" accept="image/*" multiple style="flex:1;min-width:200px"><input id="nCam" type="file" accept="image/*" capture="environment" hidden><button type="button" class="b b-blue-o" id="nCamBtn">Take photos</button></div>
       <div class="strip" id="nPrev" style="margin-top:8px"></div><div class="small" id="nPrevNote" style="margin-top:4px"></div>
       <div class="crow"><span></span><button class="bigbtn green" id="nGo">Send request</button></div>
     </div>
@@ -826,8 +834,9 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
           f.appendChild(rm); cstrip.appendChild(f);
         });
       };
-      pick.onchange = async function () {
-        var files = Array.prototype.slice.call(pick.files); pick.value = '';
+      var cam = camInput();
+      pick.onchange = cam.onchange = async function () {
+        var src = this, files = Array.prototype.slice.call(src.files); src.value = '';
         for (var i = 0; i < files.length; i++) {
           if (chosen.length >= 10) { flash('Up to 10 photos.', false); break; }
           try { chosen.push(await shrink(files[i])); } catch (e) { flash(e.message, false); }
@@ -842,7 +851,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
           flash('Sent to TMG for review.', true); loadBoard();
         } catch (e) { flash(e.message, false); sub.disabled = false; sub.textContent = 'Submit completion'; }
       };
-      cf.appendChild(pick); cf.appendChild(cstrip); cf.appendChild(cnote); cf.appendChild(sub);
+      cf.appendChild(photoPickRow(pick, cam)); cf.appendChild(cstrip); cf.appendChild(cnote); cf.appendChild(sub);
       var cbtn = el('button', 'b b-green', 'Work complete'); cbtn.type = 'button'; cbtn.onclick = function () { toggle(cf); };
       R.appendChild(cbtn);
     }
@@ -1125,28 +1134,82 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     var sb = el('div', 'sb'), b = el('button', 'sbtn', !cBilling.card && !cBilling.bank ? 'Add payment method' : cBilling.owedNow > 0 ? 'Pay ' + money(cBilling.owedNow) : 'Change payment methods'); b.type = 'button'; b.onclick = function () { cardFromSettings = true; openCard(null); };
     sb.appendChild(b); row.appendChild(sb); box.appendChild(row);
   }
+  // Team logins (Rich, Dec 2 2026): the company's account admin adds and removes logins, up to the seat limit. Only TMG changes the admin.
   async function loadSetTeam() {
     var box = $('setTeam'); box.textContent = '';
     var d; try { d = await api('/customer/team'); } catch (e) { return; }
     box.appendChild(el('h2', '', 'Team logins'));
-    box.appendChild(el('p', 'small', 'People who can sign in to see your jobs and invoices. TMG approves every new login before it works.'));
-    d.logins.forEach(function (l) {
-      var row = el('div', 'setrow'), m = el('div', 'sm'); m.appendChild(el('strong', '', l.name)); m.appendChild(el('small', '', l.email + (l.active ? '' : ' · turned off'))); row.appendChild(m); box.appendChild(row);
+    var act = d.logins.filter(function (l) { return l.active; });
+    box.appendChild(el('p', 'small', d.isAdmin ? 'You are your company\'s account admin. You can have up to ' + d.seats + ' logins (' + d.used + ' in use). To change the account admin, call TMG at 513-346-0894.'
+      : 'People who can sign in to see your jobs and invoices.' + (d.admin ? ' Your account admin, ' + d.admin.name + ' (' + d.admin.email + '), adds and removes logins.' : ' Call TMG to add a login.')));
+    act.forEach(function (l) {
+      var row = el('div', 'setrow'), m = el('div', 'sm'); m.appendChild(el('strong', '', l.name + (l.isAdmin ? ' (account admin)' : ''))); m.appendChild(el('small', '', l.email)); row.appendChild(m);
+      if (d.isAdmin && !l.isAdmin) {
+        var sb = el('div', 'sb'), rm = el('button', 'sbtn no', 'Remove'); rm.type = 'button';
+        rm.onclick = async function () { if (!window.confirm('Remove ' + l.name + '\'s login? They will no longer be able to sign in.')) return; try { await api('/customer/team/users/remove', 'POST', { email: l.email }); cflash('msg7', 'Login removed.', true); loadSetTeam(); } catch (er) { cflash('msg7', er.message, false); } };
+        sb.appendChild(rm); row.appendChild(sb);
+      }
+      box.appendChild(row);
     });
-    d.requests.filter(function (r) { return r.status !== 'approved'; }).forEach(function (r) {
-      var row = el('div', 'setrow'), m = el('div', 'sm'); m.appendChild(el('strong', '', r.name)); m.appendChild(el('small', '', r.email + ' · ' + (r.status === 'pending' ? 'waiting for TMG approval' : 'not approved'))); row.appendChild(m); box.appendChild(row);
+    if (d.isAdmin) {
+      var fb = el('div'); box.appendChild(fb);
+      var open = el('button', 'sbtn go', act.length >= d.seats ? 'All ' + d.seats + ' logins are in use' : '+ Add a login'); open.type = 'button'; open.style.marginTop = '10px';
+      open.onclick = function () {
+        if (act.length >= d.seats) return cflash('msg7', 'All ' + d.seats + ' logins are in use. Remove one first, or call TMG to add more.', false);
+        open.hidden = true; fb.textContent = '';
+        var f = el('div'); f.style.cssText = 'margin:12px 0;padding:14px;border:1px solid var(--border, #d6d6d2);background:#fafaf8';
+        var l1 = el('label', '', 'Name'), n = el('input'); n.id = 'tm_name'; n.maxLength = 150; l1.htmlFor = 'tm_name';
+        var l2 = el('label', '', 'Email they will sign in with'), e = el('input'); e.id = 'tm_email'; e.type = 'email'; e.maxLength = 200; l2.htmlFor = 'tm_email';
+        f.appendChild(l1); f.appendChild(n); f.appendChild(l2); f.appendChild(e);
+        var bar = el('div', 'sb'); bar.style.marginTop = '12px';
+        var go = el('button', 'sbtn go', 'Add login'); go.type = 'button';
+        go.onclick = async function () { go.disabled = true; try { await api('/customer/team/users', 'POST', { displayName: n.value, email: e.value }); cflash('msg7', 'Login added. We emailed ' + e.value + ' how to sign in.', true); loadSetTeam(); } catch (er) { go.disabled = false; cflash('msg7', er.message, false); } };
+        var no = el('button', 'sbtn', 'Cancel'); no.type = 'button'; no.onclick = function () { fb.textContent = ''; open.hidden = false; };
+        bar.appendChild(go); bar.appendChild(no); f.appendChild(bar); fb.appendChild(f);
+      };
+      box.appendChild(open);
+    }
+    loadSetContacts(d.isAdmin);
+  }
+  // Team contacts: who gets an email when a request is created for a location they cover.
+  async function loadSetContacts(isAdmin) {
+    var box = $('setContacts'); box.textContent = '';
+    var d; try { d = await api('/customer/contacts'); } catch (e) { return; }
+    box.appendChild(el('h2', '', 'Team contacts'));
+    box.appendChild(el('p', 'small', 'Each person here gets an email when a service request is created for a location they cover, even if someone else put it in.' + (isAdmin ? '' : ' Your account admin can change this list.')));
+    var sites = setSites || [];
+    var siteName = function (id) { var x = sites.find(function (w) { return w.id === id; }); return x ? 'Site ' + x.site_number : 'a location'; };
+    var cover = function (c) { return c.scope === 'all' ? 'All locations' : c.scope === 'sites' ? c.values.map(siteName).join(', ') : c.values.join(', '); };
+    if (!d.contacts.length) box.appendChild(el('p', '', 'No team contacts yet.'));
+    d.contacts.forEach(function (c) {
+      var row = el('div', 'setrow'), m = el('div', 'sm'); m.appendChild(el('strong', '', c.name + (c.title ? ', ' + c.title : ''))); m.appendChild(el('small', '', [c.email, c.phone].filter(Boolean).join(' · '))); m.appendChild(el('small', '', 'Covers: ' + cover(c))); row.appendChild(m);
+      if (isAdmin) { var sb = el('div', 'sb'), rm = el('button', 'sbtn no', 'Remove'); rm.type = 'button'; rm.onclick = async function () { if (!window.confirm('Remove ' + c.name + ' from your team contacts?')) return; try { await api('/customer/contacts/' + c.id + '/remove', 'POST', {}); loadSetContacts(true); } catch (er) { cflash('msg7', er.message, false); } }; sb.appendChild(rm); row.appendChild(sb); }
+      box.appendChild(row);
     });
+    if (!isAdmin) return;
     var fb = el('div'); box.appendChild(fb);
-    var open = el('button', 'sbtn go', '+ Request a login'); open.type = 'button'; open.style.marginTop = '10px';
+    var open = el('button', 'sbtn go', '+ Add a team contact'); open.type = 'button'; open.style.marginTop = '10px';
     open.onclick = function () {
       open.hidden = true; fb.textContent = '';
       var f = el('div'); f.style.cssText = 'margin:12px 0;padding:14px;border:1px solid var(--border, #d6d6d2);background:#fafaf8';
-      var l1 = el('label', '', 'Name'), n = el('input'); n.id = 'tm_name'; n.maxLength = 150; l1.htmlFor = 'tm_name';
-      var l2 = el('label', '', 'Email they will sign in with'), e = el('input'); e.id = 'tm_email'; e.type = 'email'; e.maxLength = 200; l2.htmlFor = 'tm_email';
-      f.appendChild(l1); f.appendChild(n); f.appendChild(l2); f.appendChild(e);
+      var g = el('div', 'sfgrid'), inp = {};
+      [['name', 'Name', 150], ['title', 'Title (optional)', 150], ['email', 'Email', 200], ['phone', 'Phone (optional)', 30]].forEach(function (x) { var w = el('div'), l = el('label', '', x[1]), i = el('input'); i.id = 'tc_' + x[0]; i.maxLength = x[2]; l.htmlFor = i.id; inp[x[0]] = i; w.appendChild(l); w.appendChild(i); g.appendChild(w); });
+      f.appendChild(g);
+      var l3 = el('label', '', 'Covers'), sel = el('select'); sel.id = 'tc_scope'; l3.htmlFor = 'tc_scope';
+      [['all', 'All locations'], ['state', 'By state'], ['city', 'By city'], ['sites', 'Specific locations']].forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; sel.appendChild(op); });
+      f.appendChild(l3); f.appendChild(sel);
+      var chips = el('div', 'chips'), picked = []; f.appendChild(chips);
+      var act = sites.filter(function (w) { return w.active; });
+      var drawChips = function () {
+        chips.textContent = ''; picked = [];
+        var o = sel.value === 'state' ? act.map(function (w) { return w.state; }) : sel.value === 'city' ? act.map(function (w) { return w.city + ', ' + w.state; }) : sel.value === 'sites' ? act.map(function (w) { return w.id; }) : [];
+        o = o.filter(function (v, i) { return o.indexOf(v) === i; }).sort();
+        o.forEach(function (v) { var w = act.find(function (x) { return x.id === v; }); var ch = el('button', 'chip', w ? 'Site ' + w.site_number + ': ' + w.name : v); ch.type = 'button'; ch.onclick = function () { var k = picked.indexOf(v); if (k >= 0) picked.splice(k, 1); else picked.push(v); ch.classList.toggle('on'); }; chips.appendChild(ch); });
+      };
+      sel.onchange = drawChips;
       var bar = el('div', 'sb'); bar.style.marginTop = '12px';
-      var go = el('button', 'sbtn go', 'Send request'); go.type = 'button';
-      go.onclick = async function () { try { await api('/customer/team/requests', 'POST', { displayName: n.value, email: e.value }); cflash('msg7', 'Request sent. TMG will review it.', true); loadSetTeam(); } catch (er) { cflash('msg7', er.message, false); } };
+      var go = el('button', 'sbtn go', 'Add contact'); go.type = 'button';
+      go.onclick = async function () { try { await api('/customer/contacts', 'POST', { name: inp.name.value, title: inp.title.value, email: inp.email.value, phone: inp.phone.value, scope: sel.value, values: picked }); loadSetContacts(true); } catch (er) { cflash('msg7', er.message, false); } };
       var no = el('button', 'sbtn', 'Cancel'); no.type = 'button'; no.onclick = function () { fb.textContent = ''; open.hidden = false; };
       bar.appendChild(go); bar.appendChild(no); f.appendChild(bar); fb.appendChild(f);
     };
@@ -1166,12 +1229,13 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       var row = el('div', 'setrow'), m = el('div', 'sm');
       m.appendChild(el('strong', '', 'Site ' + s.site_number + ': ' + s.name));
       m.appendChild(el('small', '', [s.address1, s.address2, s.city + ', ' + s.state + ' ' + s.zip].filter(Boolean).join(', ')));
-      if (s.on_site_contact_name || s.on_site_contact_phone) m.appendChild(el('small', '', 'On-site contact: ' + [s.on_site_contact_name, s.on_site_contact_phone].filter(Boolean).join(' · ')));
+      if (s.on_site_contact_name || s.on_site_contact_phone) m.appendChild(el('small', '', 'Default on-site contact: ' + [s.on_site_contact_name, s.on_site_contact_phone].filter(Boolean).join(' · ')));
       if (!s.active) m.appendChild(el('span', 'arch', 'Archived (hidden from new requests)'));
       else if (s.open_jobs) m.appendChild(el('small', '', s.open_jobs + ' open job' + (s.open_jobs === 1 ? '' : 's')));
       row.appendChild(m);
       var sb = el('div', 'sb');
       var ed = el('button', 'sbtn', 'Edit'); ed.type = 'button'; ed.onclick = function () { siteForm(s); }; sb.appendChild(ed);
+      var ct = el('button', 'sbtn', 'Contacts'); ct.type = 'button'; ct.onclick = function () { siteContacts(s); }; sb.appendChild(ct);
       var ar = el('button', s.active ? 'sbtn no' : 'sbtn', s.active ? 'Archive' : 'Restore'); ar.type = 'button';
       ar.onclick = async function () {
         if (s.active && !window.confirm('Archive site ' + s.site_number + '? It will be hidden from new requests. Past jobs and invoices stay on file.')) return;
@@ -1185,10 +1249,10 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     var f = el('div', 'cform'); f.style.cssText = 'margin:12px 0;padding:14px;border:1px solid var(--border, #d6d6d2);background:#fafaf8';
     f.appendChild(el('h3', '', s ? 'Edit site ' + s.site_number : 'Add a site'));
     var g = el('div', 'sfgrid'), inputs = {};
-    [['name', 'Site name', 'full', 200], ['address1', 'Street address', 'full', 200], ['address2', 'Suite / unit (optional)', 'full', 200], ['city', 'City', '', 100], ['state', 'State (2 letters)', '', 2], ['zip', 'ZIP', '', 10], ['onSiteContactName', 'On-site contact (optional)', '', 150], ['onSiteContactPhone', 'On-site phone (optional)', '', 30]].forEach(function (x) {
+    [['name', 'Site name', 'full', 200], ['address1', 'Street address', 'full', 200], ['address2', 'Suite / unit (optional)', 'full', 200], ['city', 'City', '', 100], ['state', 'State (2 letters)', '', 2], ['zip', 'ZIP', '', 10]].concat(s ? [] : [['onSiteContactName', 'On-site contact (optional)', '', 150], ['onSiteContactPhone', 'On-site phone (optional)', '', 30]]).forEach(function (x) {
       var w = el('div', x[2]); var l = el('label', '', x[1]); var i = el('input'); i.maxLength = x[3]; i.id = 'sf_' + x[0]; l.htmlFor = i.id; inputs[x[0]] = i; w.appendChild(l); w.appendChild(i); g.appendChild(w);
     });
-    if (s) { inputs.name.value = s.name || ''; inputs.address1.value = s.address1 || ''; inputs.address2.value = s.address2 || ''; inputs.city.value = s.city || ''; inputs.state.value = s.state || ''; inputs.zip.value = s.zip || ''; inputs.onSiteContactName.value = s.on_site_contact_name || ''; inputs.onSiteContactPhone.value = s.on_site_contact_phone || ''; }
+    if (s) { inputs.name.value = s.name || ''; inputs.address1.value = s.address1 || ''; inputs.address2.value = s.address2 || ''; inputs.city.value = s.city || ''; inputs.state.value = s.state || ''; inputs.zip.value = s.zip || ''; }
     f.appendChild(g);
     var bar = el('div', 'sb'); bar.style.marginTop = '12px';
     var save = el('button', 'sbtn go', s ? 'Save changes' : 'Add site'); save.type = 'button';
@@ -1199,6 +1263,38 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     var cancel = el('button', 'sbtn', 'Cancel'); cancel.type = 'button'; cancel.onclick = function () { fb.textContent = ''; };
     bar.appendChild(save); bar.appendChild(cancel); f.appendChild(bar); fb.appendChild(f);
     inputs.name.focus();
+  }
+  // Saved on-site contacts for a site (Rich, Dec 2 2026). The starred one fills in on new requests.
+  async function siteContacts(s) {
+    var fb = $('siteFormBox'); fb.textContent = '';
+    var f = el('div'); f.style.cssText = 'margin:12px 0;padding:14px;border:1px solid var(--border, #d6d6d2);background:#fafaf8';
+    fb.appendChild(f);
+    var list;
+    try { list = (await api('/customer/my-sites/' + s.id + '/contacts')).contacts; } catch (e) { return cflash('msg7', e.message, false); }
+    var draw = function () {
+      f.textContent = '';
+      f.appendChild(el('h3', '', 'On-site contacts: site ' + s.site_number));
+      f.appendChild(el('p', 'small', 'Tap the star to choose who fills in on new requests for this site.'));
+      if (!list.length) f.appendChild(el('p', '', 'No saved contacts yet.'));
+      list.forEach(function (c) {
+        var row = el('div', 'setrow'), star = el('button', 'star' + (c.isDefault ? ' on' : ''), c.isDefault ? '\u2605' : '\u2606'); star.type = 'button'; star.setAttribute('aria-label', c.isDefault ? 'Default contact' : 'Make default');
+        star.onclick = async function () { if (c.isDefault) return; try { list = (await api('/customer/my-sites/' + s.id + '/contacts/' + c.id, 'POST', { makeDefault: true })).contacts; draw(); loadSetSites(); } catch (e) { cflash('msg7', e.message, false); } };
+        var m = el('div', 'sm'); m.appendChild(el('strong', '', c.name + (c.isDefault ? ' (default)' : ''))); m.appendChild(el('small', '', [c.title, c.phone, c.email].filter(Boolean).join(' · ')));
+        var sb = el('div', 'sb'), rm = el('button', 'sbtn no', 'Remove'); rm.type = 'button';
+        rm.onclick = async function () { if (!window.confirm('Remove ' + c.name + ' from this site?')) return; try { list = (await api('/customer/my-sites/' + s.id + '/contacts/' + c.id, 'POST', { remove: true })).contacts; draw(); loadSetSites(); } catch (e) { cflash('msg7', e.message, false); } };
+        sb.appendChild(rm); row.appendChild(star); row.appendChild(m); row.appendChild(sb); f.appendChild(row);
+      });
+      var g = el('div', 'sfgrid'), inp = {};
+      [['name', 'Name'], ['title', 'Title (optional)'], ['phone', 'Phone'], ['email', 'Email (optional)']].forEach(function (x) { var w = el('div'), l = el('label', '', x[1]), i = el('input'); i.id = 'scx_' + x[0]; i.maxLength = 150; l.htmlFor = i.id; inp[x[0]] = i; w.appendChild(l); w.appendChild(i); g.appendChild(w); });
+      f.appendChild(el('h3', '', 'Add a contact')); f.appendChild(g);
+      var dl = el('label', 'ckl'), dc = el('input'); dc.type = 'checkbox'; dl.appendChild(dc); dl.appendChild(el('span', '', 'Make default for this site')); f.appendChild(dl);
+      var bar = el('div', 'sb'); bar.style.marginTop = '12px';
+      var go = el('button', 'sbtn go', 'Add contact'); go.type = 'button';
+      go.onclick = async function () { try { list = (await api('/customer/my-sites/' + s.id + '/contacts', 'POST', { name: inp.name.value, title: inp.title.value, phone: inp.phone.value, email: inp.email.value, makeDefault: dc.checked })).contacts; draw(); loadSetSites(); } catch (e) { cflash('msg7', e.message, false); } };
+      var done = el('button', 'sbtn', 'Done'); done.type = 'button'; done.onclick = function () { fb.textContent = ''; };
+      bar.appendChild(go); bar.appendChild(done); f.appendChild(bar);
+    };
+    draw();
   }
   $('cGear').onclick = openSettings;
   $('cSetBack').onclick = function () { loadCustBoard(); };
@@ -1213,7 +1309,27 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
   async function loadProvSettings() {
     try { pSet = await api('/provider/settings'); } catch (e) { return cflash('msg8', e.message || 'Could not load settings.', false); }
     $('pSetWho').textContent = pSet.profile.business_name || '';
-    renderPIns(); renderPDocs(); renderPProfile(); renderPBank();
+    renderPIns(); renderPRates(); renderPDocs(); renderPProfile(); renderPBank();
+  }
+  // My rates (Rich, Dec 2 2026): rates are posted here and take effect when posted. One section per state in the PDF.
+  async function renderPRates() {
+    var box = $('pSetRates'); box.textContent = '';
+    box.appendChild(el('h2', '', 'My rates'));
+    box.appendChild(el('p', 'small', 'TMG posts your hourly rates and trip pay here, by state. Rates take effect when posted. Not-to-exceed amounts are set on each job.'));
+    var d = null; try { d = await api('/provider/settings/rates'); } catch (e) { /* show the button anyway */ }
+    if (d && d.postedAt) box.appendChild(el('p', '', 'Last posted ' + new Date(d.postedAt).toLocaleDateString()));
+    if (d && d.states) box.appendChild(el('p', '', d.states.length ? 'States: ' + d.states.map(function (x) { return x.state; }).join(', ') : 'No rates have been posted yet.'));
+    var b = el('button', 'sbtn go', 'View my rates (PDF)'); b.type = 'button';
+    b.onclick = async function () {
+      var w = window.open('', '_blank');
+      try {
+        var t = await token(false), r = await fetch(API + '/provider/settings/rates.pdf', { headers: { Authorization: 'Bearer ' + t } });
+        if (!r.ok) throw new Error('Your rates could not be opened. Please try again.');
+        var u = URL.createObjectURL(await r.blob());
+        if (w) w.location.href = u; else window.open(u, '_blank');
+      } catch (e) { if (w) w.close(); cflash('msg8', e.message, false); }
+    };
+    box.appendChild(b);
   }
   function renderPIns() {
     var b = $('pSetIns'), i = pSet.insurance; b.textContent = '';
@@ -1764,13 +1880,15 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
         var fi = el('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.multiple = true; fi.hidden = true;
         var ab = el('button', 'bigbtn gray', '+ Add photos'); ab.style.marginTop = '12px';
         ab.onclick = function () { fi.click(); };
-        fi.onchange = async function () {
-          if (!fi.files.length) return; ab.disabled = true; ab.textContent = 'Uploading…';
-          try { var arr = await Promise.all(Array.prototype.slice.call(fi.files, 0, 5).map(shrink));
+        var fc = camInput(), tb = el('button', 'bigbtn gray', 'Take photos'); tb.type = 'button'; tb.style.cssText = 'margin:12px 0 0 8px'; tb.onclick = function () { fc.click(); };
+        fi.onchange = fc.onchange = async function () {
+          var src = this;
+          if (!src.files.length) return; ab.disabled = true; ab.textContent = 'Uploading…';
+          try { var arr = await Promise.all(Array.prototype.slice.call(src.files, 0, 5).map(shrink));
             await api('/customer/jobs/' + id + '/photos', 'POST', { photos: arr.map(function (a) { return { filename: a.filename, dataBase64: a.dataBase64 }; }) });
             cflash('msg4', 'Photos added.', true); openCustJob(id); } catch (e) { cflash('msg4', e.message, false); ab.disabled = false; ab.textContent = '+ Add photos'; }
         };
-        ph.appendChild(fi); ph.appendChild(ab);
+        ph.appendChild(fi); ph.appendChild(fc); ph.appendChild(ab); ph.appendChild(tb);
       }
       box.appendChild(ph);
       var np = el('div', 'cpanel'); np.appendChild(el('h2', '', 'Notes & updates'));
@@ -1822,6 +1940,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       var s = $('nSite'); s.textContent = ''; d.sites.forEach(function (x) { var o = el('option', '', x.site_number + ' – ' + x.name + ' (' + x.city + ', ' + x.state + ')'); o.value = x.id; s.appendChild(o); });
       var t = $('nTrade'); t.textContent = ''; var p = el('option', '', 'Choose…'); p.value = ''; t.appendChild(p); d.trades.forEach(function (x) { var o = el('option', '', x); o.value = x; t.appendChild(o); });
       if (!d.sites.length) cflash('msg5', 'No sites are set up for your company yet. Please call TMG.', false);
+      loadOnsite();
     } catch (e) { cflash('msg5', e.message, false); }
   }
   $('cSearch').oninput = renderCust; $('cSite').onchange = renderCust;
@@ -1843,18 +1962,68 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     });
     $('nPrevNote').textContent = nPicked.length ? nPicked.length + ' of 5 photos' : '';
   }
-  $('nFiles').addEventListener('change', function () {
-    Array.prototype.slice.call($('nFiles').files).forEach(function (f) { if (nPicked.length < 5) nPicked.push(f); });
-    $('nFiles').value = ''; drawPrev();
+  ['nFiles', 'nCam'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      Array.prototype.slice.call($(id).files).forEach(function (f) { if (nPicked.length < 5) nPicked.push(f); });
+      $(id).value = ''; drawPrev();
+    });
   });
+  $('nCamBtn').onclick = function () { $('nCam').click(); };
+  // "Take photos" (Rich, Dec 2 2026): opens the phone's camera; on a computer it opens the normal file picker.
+  function camInput() { var c = el('input'); c.type = 'file'; c.accept = 'image/*'; c.setAttribute('capture', 'environment'); c.multiple = true; c.hidden = true; return c; }
+  function photoPickRow(pick, cam) {
+    var row = el('div'); row.style.cssText = 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0';
+    pick.style.flex = '1'; pick.style.minWidth = '200px';
+    var tb = el('button', 'b b-blue-o', 'Take photos'); tb.type = 'button'; tb.onclick = function () { cam.click(); };
+    row.appendChild(pick); row.appendChild(cam); row.appendChild(tb); return row;
+  }
+  // On-site contact for this visit (Rich, Dec 2 2026): the site's starred contact fills in; pick another saved one, or someone else.
+  var nOn = { contacts: [], pick: '' };
+  async function loadOnsite() {
+    var box = $('nOnsite'); box.textContent = ''; nOn = { contacts: [], pick: '' };
+    var sid = $('nSite').value; if (!sid) return;
+    try { nOn.contacts = (await api('/customer/my-sites/' + sid + '/contacts')).contacts; } catch (e) { nOn.contacts = []; }
+    var def = nOn.contacts.find(function (c) { return c.isDefault; });
+    nOn.pick = def ? def.id : (nOn.contacts[0] ? nOn.contacts[0].id : 'new');
+    drawOnsite();
+  }
+  function drawOnsite() {
+    var box = $('nOnsite'); box.textContent = '';
+    var l = el('label', '', 'On-site contact for this visit'); l.htmlFor = 'nOnPick'; box.appendChild(l);
+    var sel = el('select'); sel.id = 'nOnPick';
+    nOn.contacts.forEach(function (c) { var o = el('option', '', c.name + (c.isDefault ? ' (default)' : '')); o.value = c.id; sel.appendChild(o); });
+    var o2 = el('option', '', '+ Someone else'); o2.value = 'new'; sel.appendChild(o2);
+    var o3 = el('option', '', 'No on-site contact'); o3.value = 'none'; sel.appendChild(o3);
+    sel.value = nOn.pick; sel.onchange = function () { nOn.pick = sel.value; drawOnsite(); };
+    box.appendChild(sel);
+    var c = nOn.contacts.find(function (x) { return x.id === nOn.pick; });
+    if (c) box.appendChild(el('div', 'small', [c.title, c.phone, c.email].filter(Boolean).join(' · ') || 'No phone or email saved'));
+    if (nOn.pick === 'new') {
+      var g = el('div', 'ongrid');
+      [['nOnName', 'Name', 150, 'text'], ['nOnPhone', 'Phone', 30, 'tel'], ['nOnEmail', 'Email (optional)', 200, 'email']].forEach(function (f) {
+        var w = el('div'), lb = el('label', '', f[1]), i = el('input'); i.id = f[0]; i.maxLength = f[2]; i.type = f[3]; lb.htmlFor = i.id; w.appendChild(lb); w.appendChild(i); g.appendChild(w);
+      });
+      box.appendChild(g);
+      var s1 = el('label', 'ckl'), c1 = el('input'); c1.type = 'checkbox'; c1.id = 'nOnSave'; s1.appendChild(c1); s1.appendChild(el('span', '', 'Save to this site'));
+      var s2 = el('label', 'ckl'), c2 = el('input'); c2.type = 'checkbox'; c2.id = 'nOnDef'; s2.appendChild(c2); s2.appendChild(el('span', '', 'Make default for this site')); s2.style.marginLeft = '26px'; s2.hidden = true;
+      c1.onchange = function () { s2.hidden = !c1.checked; if (!c1.checked) c2.checked = false; };
+      box.appendChild(s1); box.appendChild(s2);
+    }
+  }
+  function onsiteBody() {
+    if (nOn.pick === 'none') return null;
+    if (nOn.pick === 'new') { var n = ($('nOnName') || {}).value || ''; if (!n.trim()) return null; return { name: n, phone: $('nOnPhone').value, email: $('nOnEmail').value, saveToSite: $('nOnSave').checked, makeDefault: $('nOnDef').checked }; }
+    var c = nOn.contacts.find(function (x) { return x.id === nOn.pick; }); return c ? { name: c.name, phone: c.phone || '', email: c.email || '' } : null;
+  }
+  $('nSite').addEventListener('change', loadOnsite);
   $('nGo').onclick = async function () {
     var b = $('nGo'); b.disabled = true; b.textContent = 'Sending…';
     try {
       var files = nPicked.slice(0, 5);
       var arr = await Promise.all(files.map(shrink));
       var r = await api('/customer/jobs', 'POST', { siteId: $('nSite').value, trade: $('nTrade').value, title: $('nTitle').value, description: $('nDesc').value,
-        priority: $('nPri').value, nte: $('nNte').value, photos: arr.map(function (a) { return { filename: a.filename, dataBase64: a.dataBase64 }; }) });
-      ['nTitle', 'nDesc', 'nNte', 'nFiles'].forEach(function (i) { $(i).value = ''; }); nPicked = []; drawPrev();
+        priority: $('nPri').value, nte: $('nNte').value, onsite: onsiteBody(), photos: arr.map(function (a) { return { filename: a.filename, dataBase64: a.dataBase64 }; }) });
+      ['nTitle', 'nDesc', 'nNte', 'nFiles'].forEach(function (i) { $(i).value = ''; }); nPicked = []; drawPrev(); loadOnsite();
       await loadCustBoard();
       cflash('msg3', 'Request ' + r.jobNumber + ' sent. TMG will review it and schedule a provider.' + (r.photosSaved < r.photosSent ? ' Some photos did not upload; add them from the job page.' : ''), true);
     } catch (e) { cflash('msg5', e.message, false); }

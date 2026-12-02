@@ -43,6 +43,11 @@ body { background: var(--concrete); }
 .sum p { margin:4px 0; } .sum h3 { font-size:17px; margin:18px 0 4px; }
 .done-box { text-align:center; padding:40px 20px; }
 .map { height:340px; border:1px solid var(--border); margin:10px 0 6px; background:#e9e7e1; }
+.tcard { border:1px solid #d6d4cc; background:#fff; padding:12px 14px; margin:12px 0; }
+.tgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:0 14px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 10px; }
+.chip { border:1px solid #9a9890; background:#fff; padding:8px 12px; font:inherit; font-size:15px; cursor:pointer; border-radius:18px; }
+.chip.on { background:#15803d; border-color:#15803d; color:#fff; }
 .upl { border:2px dashed #9a9890; background:#fbfaf7; padding:16px 18px; margin:12px 0 6px; }
 .ptab { width:100%; border-collapse:collapse; font-size:14px; }
 .ptab th { text-align:left; font-size:12px; color:var(--steel); padding:4px; position:sticky; top:0; background:#fff; }
@@ -108,7 +113,7 @@ body { background: var(--concrete); }
   function btn(text, cls, fn) { var b = el('button', 'bigbtn ' + (cls || ''), text); b.type = 'button'; b.onclick = fn; return b; }
   function readPdf(file) { return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(',')[1]); }; fr.onerror = function () { rej(new Error('The file could not be read.')); }; fr.readAsDataURL(file); }); }
 
-  var ORDER = ['company', 'locations', 'billing', 'payment', 'msa', 'review'];
+  var ORDER = ['company', 'locations', 'team', 'billing', 'payment', 'msa', 'review'];
   function stepDone(k) { var s = D.steps.find(function (x) { return x.key === k; }); return s && (s.done || s.skipped); }
   function go(k) { cur = k; render(); window.scrollTo(0, 0); }
   function next() { var i = ORDER.indexOf(cur); go(ORDER[Math.min(i + 1, ORDER.length - 1)]); }
@@ -137,7 +142,7 @@ body { background: var(--concrete); }
     app.appendChild(header());
     var msg = el('div', 'msg'); msg.hidden = true; app.appendChild(msg);
     var body = el('div', 'f'); app.appendChild(body);
-    ({ company: company, locations: locations, billing: billing, payment: payment, msa: msa, review: review })[cur](body, msg);
+    ({ company: company, locations: locations, team: team, billing: billing, payment: payment, msa: msa, review: review })[cur](body, msg);
   }
 
   function company(body, msg) {
@@ -249,17 +254,24 @@ body { background: var(--concrete); }
     }
 
     var up = el('div', 'upl');
-    up.appendChild(el('b', null, 'Upload your location list'));
-    up.appendChild(el('p', 'small', 'Excel (.xlsx), CSV, PDF, or a clear photo of a printed list. Any layout works. You will check everything before it is saved.'));
-    var fi = document.createElement('input'); fi.type = 'file'; fi.accept = '.xlsx,.xlsm,.csv,.txt,.pdf,image/png,image/jpeg,image/webp'; up.appendChild(fi);
-    var rd = btn('Read my list', 'teal', async function () {
-      var f = fi.files && fi.files[0]; if (!f) return flash(msg, 'Choose your list first.', false);
-      if (f.size > 10 * 1024 * 1024) return flash(msg, 'That file is over 10 MB. Please split it or upload a smaller copy.', false);
-      rd.disabled = true; rd.textContent = 'A.R.C.H. is reading your list...';
-      try {
-        var r = await api('/locations/extract', 'POST', { filename: f.name, dataBase64: await readPdf(f) });
-        pending = r.rows.map(function (x) { x.use = x.ok; return x; }); render();
-      } catch (e) { flash(msg, e.message, false); rd.disabled = false; rd.textContent = 'Read my list'; }
+    up.appendChild(el('b', null, 'Upload your location lists'));
+    up.appendChild(el('p', 'small', 'Excel (.xlsx), CSV, PDF, or a clear photo of a printed list. Any layout works. You can choose several files at once (up to 10). You will check everything before it is saved.'));
+    var fi = document.createElement('input'); fi.type = 'file'; fi.multiple = true; fi.accept = '.xlsx,.xlsm,.csv,.txt,.pdf,image/png,image/jpeg,image/webp'; up.appendChild(fi);
+    var rd = btn('Read my lists', 'teal', async function () {
+      var files = Array.prototype.slice.call(fi.files || []); if (!files.length) return flash(msg, 'Choose your list first.', false);
+      if (files.length > 10) return flash(msg, 'Choose up to 10 files at a time.', false);
+      var big = files.filter(function (f) { return f.size > 10 * 1024 * 1024; }); if (big.length) return flash(msg, big[0].name + ' is over 10 MB. Please split it or upload a smaller copy.', false);
+      rd.disabled = true; var rows = [], problems = [];
+      for (var i = 0; i < files.length; i++) {
+        rd.textContent = files.length > 1 ? 'A.R.C.H. is reading file ' + (i + 1) + ' of ' + files.length + '...' : 'A.R.C.H. is reading your list...';
+        try {
+          var r = await api('/locations/extract', 'POST', { filename: files[i].name, dataBase64: await readPdf(files[i]) });
+          rows = rows.concat(r.rows);
+        } catch (e) { problems.push(files[i].name + ': ' + e.message); }
+      }
+      if (!rows.length) { flash(msg, problems.join(' ') || 'No locations were found in those files.', false); rd.disabled = false; rd.textContent = 'Read my lists'; return; }
+      pending = rows.map(function (x) { x.use = x.ok; return x; }); render();
+      if (problems.length) flash(msg, 'Some files could not be read: ' + problems.join(' '), false);
     });
     rd.style.marginTop = '10px'; up.appendChild(el('br')); up.appendChild(rd); body.appendChild(up);
 
@@ -298,9 +310,68 @@ body { background: var(--concrete); }
     add.appendChild(ab); body.appendChild(add);
     var bar = el('div', 'bar');
     bar.appendChild(btn('Back', 'gray', function () { go('company'); }));
-    bar.appendChild(btn('Continue', 'green', function () { if (!D.locations.length) return flash(msg, 'Add at least one location.', false); go('billing'); }));
+    bar.appendChild(btn('Continue', 'green', function () { if (!D.locations.length) return flash(msg, 'Add at least one location.', false); go('team'); }));
     body.appendChild(bar);
     drawMap(mapBox, D.locations, null);
+  }
+
+  // "Your team" (Rich, Dec 2 2026): the account admin, and who handles work for which locations.
+  var teamDraft = null;
+  function team(body, msg) {
+    var a = (D.answers && D.answers.team) || {};
+    if (!teamDraft) teamDraft = { admin: a.admin || { name: D.contactName || '', email: D.contactEmail || '' }, contacts: (a.contacts || []).map(function (x) { return Object.assign({}, x, { values: (x.values || []).slice() }); }) };
+    var T = teamDraft;
+    body.appendChild(el('h2', null, 'Your team'));
+    body.appendChild(el('h3', null, 'Account admin'));
+    body.appendChild(el('p', 'small', 'This person manages your company\'s portal logins. They can add up to 5 people and remove them. To change the admin later, call TMG.'));
+    body.appendChild(input('Admin name', 'tAName', T.admin.name, { maxlength: 150, autocomplete: 'name' }));
+    body.appendChild(input('Admin email', 'tAEmail', T.admin.email, { maxlength: 200, type: 'email', autocomplete: 'email' }));
+    $('tAName').oninput = function () { T.admin.name = this.value; }; $('tAEmail').oninput = function () { T.admin.email = this.value; };
+    body.appendChild(el('h3', null, 'Who handles your service requests'));
+    body.appendChild(el('p', 'small', 'Optional. Add the people who look after your locations. Each one gets an email when a service request is created for a location they cover, even if someone else put it in.'));
+    var states = [], cities = [];
+    D.locations.forEach(function (w) { if (w.state && states.indexOf(w.state) < 0) states.push(w.state); var c = w.city + ', ' + w.state; if (w.city && cities.indexOf(c) < 0) cities.push(c); });
+    states.sort(); cities.sort();
+    var opts = function (scope) { return scope === 'state' ? states.map(function (x) { return { v: x, t: x }; }) : scope === 'city' ? cities.map(function (x) { return { v: x, t: x }; }) : scope === 'sites' ? D.locations.map(function (w) { return { v: w.id, t: '#' + w.siteNumber + ' ' + w.name }; }) : []; };
+    var list = el('div');
+    T.contacts.forEach(function (x, i) {
+      var card = el('div', 'tcard');
+      var top = el('div', 'tgrid');
+      [['name', 'Name', 150], ['title', 'Title (optional)', 150], ['email', 'Email', 200], ['phone', 'Phone (optional)', 30]].forEach(function (f) {
+        var w = el('div'); w.appendChild(el('label', null, f[1])); var inp = document.createElement('input'); inp.value = x[f[0]] || ''; inp.maxLength = f[2];
+        if (f[0] === 'email') inp.type = 'email'; if (f[0] === 'phone') inp.type = 'tel';
+        inp.oninput = function () { x[f[0]] = inp.value; }; w.appendChild(inp); top.appendChild(w);
+      });
+      card.appendChild(top);
+      var sw = el('div'); sw.appendChild(el('label', null, 'Covers'));
+      var sel = document.createElement('select'); sel.className = 'tscope';
+      [['all', 'All locations'], ['state', 'By state'], ['city', 'By city'], ['sites', 'Specific locations']].forEach(function (o) { sel.appendChild(new Option(o[1], o[0])); });
+      sel.value = x.scope || 'all'; sel.onchange = function () { x.scope = sel.value; x.values = []; render(); };
+      sw.appendChild(sel); card.appendChild(sw);
+      var o = opts(x.scope || 'all');
+      if (o.length) {
+        var chips = el('div', 'chips');
+        o.forEach(function (op) {
+          var on = x.values.indexOf(op.v) >= 0, ch = el('button', 'chip' + (on ? ' on' : ''), op.t); ch.type = 'button';
+          ch.onclick = function () { var k = x.values.indexOf(op.v); if (k >= 0) x.values.splice(k, 1); else x.values.push(op.v); ch.classList.toggle('on'); };
+          chips.appendChild(ch);
+        });
+        card.appendChild(el('p', 'small', 'Tap to choose:')); card.appendChild(chips);
+      }
+      var rm = el('button', 'linkbtn', 'Remove this person'); rm.type = 'button'; rm.onclick = function () { T.contacts.splice(i, 1); render(); };
+      card.appendChild(rm); list.appendChild(card);
+    });
+    body.appendChild(list);
+    var add = btn('+ Add a person', 'teal', function () { T.contacts.push({ name: '', title: '', email: '', phone: '', scope: 'all', values: [] }); render(); });
+    body.appendChild(add);
+    var bar = el('div', 'bar');
+    bar.appendChild(btn('Back', 'gray', function () { go('locations'); }));
+    bar.appendChild(btn('Save and continue', 'green', async function () {
+      var bt = this; bt.disabled = true;
+      try { await api('/save', 'POST', { step: 'team', data: { admin: { name: T.admin.name.trim(), email: T.admin.email.trim() }, contacts: T.contacts } }); teamDraft = null; await reload('billing'); window.scrollTo(0, 0); }
+      catch (e) { flash(msg, e.message, false); bt.disabled = false; }
+    }));
+    body.appendChild(bar);
   }
 
   function billing(body, msg) {
@@ -317,7 +388,7 @@ body { background: var(--concrete); }
     var pn = input('PO instructions (optional)', 'bPoN', c.poNotes, { maxlength: 500, placeholder: 'One PO per location, request from our facilities team' }); body.appendChild(pn);
     var sync = function () { pn.hidden = !$('bPo').checked; }; $('bPo').onchange = sync; sync();
     var bar = el('div', 'bar');
-    bar.appendChild(btn('Back', 'gray', function () { go('locations'); }));
+    bar.appendChild(btn('Back', 'gray', function () { go('team'); }));
     bar.appendChild(btn('Save and continue', 'green', async function () {
       var b = this; b.disabled = true;
       try { await api('/save', 'POST', { step: 'billing', data: { apName: v('bName'), apEmail: v('bEmail'), apPhone: v('bPhone'), invoiceEmail: v('bInv'), poRequired: $('bPo').checked, poNotes: v('bPoN') } }); await reload('payment'); window.scrollTo(0, 0); }
@@ -463,6 +534,8 @@ body { background: var(--concrete); }
     var sec = function (t, k) { var h = el('h3', null, t + (stepDone(k) ? '' : ' (not finished)')); if (!stepDone(k)) h.style.color = 'var(--red)'; s.appendChild(h); };
     sec('Company', 'company'); if (a.company) { line(c.legalName + (c.dba ? ' (DBA ' + c.dba + ')' : '')); line([c.address1, c.address2, c.city, c.state, c.zip].filter(Boolean).join(', ')); if (c.taxExempt) line('Tax-exempt' + (D.taxDoc ? ': certificate uploaded' : ': no certificate uploaded yet')); }
     sec('Locations (' + D.locations.length + ')', 'locations'); D.locations.slice(0, 12).forEach(function (w) { line('#' + w.siteNumber + ' ' + w.name); }); if (D.locations.length > 12) line('…and ' + (D.locations.length - 12) + ' more');
+    var tm = a.team || {};
+    sec('Your team', 'team'); if (tm.admin) { line('Account admin: ' + tm.admin.name + ' · ' + tm.admin.email); (tm.contacts || []).forEach(function (x) { var cov = x.scope === 'all' ? 'all locations' : x.scope === 'sites' ? (x.values || []).length + ' location' + ((x.values || []).length === 1 ? '' : 's') : (x.values || []).join(', '); line(x.name + ' · ' + x.email + ' · covers ' + cov); }); }
     sec('Billing contacts', 'billing'); if (a.billing) { line('Accounts payable: ' + [b.apName, b.apEmail, b.apPhone].filter(Boolean).join(' · ')); line('Invoices go to: ' + b.invoiceEmail); line('PO required: ' + (b.poRequired ? 'Yes' : 'No')); }
     sec('Payment method', 'payment'); if (p.bank) line('Bank ending ' + (p.bank.last4 || '----')); else if (p.card) line((p.card.brand || 'Card') + ' ending ' + (p.card.last4 || '----'));
     sec('Agreement', 'msa'); line(m.mode === 'executed' ? 'Signed agreement on file' : m.signedAt ? 'Signed by ' + m.signedName : 'Not signed yet');
