@@ -653,13 +653,9 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         <h3 style="font-size:14px;margin:18px 0 6px;text-transform:uppercase">Rates by trade</h3>
         <p class="small">Optional. A rate here replaces the default above for that trade only. Leave a trade blank to use the default. Only the Owner can change these.</p>
         <table class="t" id="prTradeTbl"><thead><tr><th>Trade</th><th>Lead Tech $/hr</th><th>Helper $/hr</th></tr></thead><tbody></tbody></table>
-      </div>
-      <div class="panel" id="stRatePanel">
-        <h2>Rates by state</h2>
-        <p class="small">A job uses the rates for the state its site is in. A blank rate falls back to the Labor rates above, and blank trip pay falls back to the customer's trip pay. When a provider adds a state, it starts at their lowest rates from their other states and you get an alert. Rates are posted to the provider's settings ("My rates") and take effect when saved. No email is sent. Only the Owner can change these.</p>
-        <div id="stRateAlert"></div>
-        <div id="stRateTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"></div>
-        <div id="stRateBody"></div>
+        <div id="stRateAlert" style="margin-top:14px"></div>
+        <div id="stRateSet" style="margin-top:10px;font-size:14px"></div>
+        <button type="button" id="stOpen" style="margin-top:10px">Change by state</button>
       </div>
       <div class="panel" id="provLicPanel" hidden>
         <h2>Trade licenses</h2>
@@ -1158,65 +1154,62 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     } catch (er) { /* leave blank */ }
     loadStateRates(id);
   }
-  var stRates = null, stCur = null;
-  async function loadStateRates(id, keep) {
-    var d; try { d = await api('/staff/providers/' + id + '/state-rates'); } catch (e) { $('stRatePanel').hidden = true; return; }
+  // Rates by state (Rich, Dec 3 2026): the labor rates above apply everywhere. "Change by state" opens tabs for each of the
+  // provider's states; a rate entered there is used for jobs in that state, and a blank one keeps the general rate.
+  var stRates = null;
+  async function loadStateRates(id) {
+    var d; try { d = await api('/staff/providers/' + id + '/state-rates'); } catch (e) { $('stOpen').hidden = true; return; }
     if (currentProvider !== id) return;
-    stRates = d; $('stRatePanel').hidden = false;
-    var states = d.states.slice(); Object.keys(d.byState).forEach(function (x) { if (states.indexOf(x) < 0) states.push(x); });
-    if (!keep || states.indexOf(stCur) < 0) stCur = states[0] || null;
+    stRates = d; $('stOpen').hidden = false;
     var al = $('stRateAlert'); clear(al);
     var owner = me && me.role === 'owner';
     (d.alerts || []).forEach(function (a) { var b = mk('div', 'tkal'); b.style.borderLeft = '5px solid #c2410c'; b.appendChild(mk('div', 'am', a.message)); al.appendChild(b); });
-    if (owner && (d.alerts || []).length) al.appendChild(btn('Mark reviewed', async function () { try { await api('/staff/providers/' + id + '/state-rates/reviewed', 'POST', {}); loadStateRates(id, true); loadCounts(true); } catch (e) { flash(e.message, false); } }, 'ai-btn'));
-    var tabs = $('stRateTabs'); clear(tabs);
-    if (!states.length) { tabs.appendChild(mk('p', 'small', 'This provider has no service states yet.')); clear($('stRateBody')); return; }
-    states.forEach(function (st) {
-      var b = mk('button', st === stCur ? 'ai-go' : 'ai-btn', st + (d.byState[st] ? '' : ' (not set)')); b.type = 'button';
-      b.onclick = function () { stCur = st; loadStateRates(id, true); }; tabs.appendChild(b);
-    });
-    drawStateRates(id, owner);
+    if (owner && (d.alerts || []).length) al.appendChild(btn('Mark reviewed', async function () { try { await api('/staff/providers/' + id + '/state-rates/reviewed', 'POST', {}); loadStateRates(id); loadCounts(true); } catch (e) { flash(e.message, false); } }, 'ai-btn'));
+    var set = Object.keys(d.byState).filter(function (st) { var x = d.byState[st]; return x.hourly != null || x.helper != null || x.tripPay != null || Object.keys(x.trades).length; });
+    $('stRateSet').textContent = set.length ? 'Changed by state: ' + set.join(', ') : '';
   }
-  function drawStateRates(id, owner) {
-    var d = stRates, st = stCur, cur = d.byState[st] || { tripPay: null, hourly: null, helper: null, trades: {} };
-    var body = $('stRateBody'); clear(body);
-    var f = mk('div', 'f');
-    var fld = function (label, val, idn) { var w = mk('div'); var l = mk('label', null, label); l.htmlFor = idn; var i = document.createElement('input'); i.id = idn; i.type = 'number'; i.min = 0; i.step = '0.01'; i.value = val == null ? '' : val; i.disabled = !owner; w.appendChild(l); w.appendChild(i); return w; };
-    f.appendChild(fld('Trip pay in ' + st + ' ($ per visit)', cur.tripPay, 'stTrip'));
-    f.appendChild(fld('Lead Tech default in ' + st + ' ($/hr)', cur.hourly, 'stHr'));
-    f.appendChild(fld('Helper default in ' + st + ' ($/hr)', cur.helper, 'stHe'));
-    body.appendChild(f);
-    var t = mk('table', 't'); var th = mk('thead'); var hr = mk('tr'); ['Trade', 'Lead Tech $/hr', 'Helper $/hr'].forEach(function (x) { hr.appendChild(mk('th', null, x)); }); th.appendChild(hr); t.appendChild(th);
-    var tb = mk('tbody');
-    d.trades.forEach(function (tr) {
-      var r = mk('tr'); r.appendChild(mk('td', null, tr)); var v = cur.trades[tr] || {};
-      ['hourly', 'helper'].forEach(function (k) { var c = mk('td'), i = document.createElement('input'); i.type = 'number'; i.min = 0; i.step = '0.01'; i.style.width = '110px'; i.value = v[k] == null ? '' : v[k]; i.disabled = !owner; i.dataset.trade = tr; i.dataset.k = k; c.appendChild(i); r.appendChild(c); });
-      tb.appendChild(r);
-    });
-    t.appendChild(tb); body.appendChild(t);
-    if (!owner) return;
-    var bar = mk('div'); bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';
-    var others = Object.keys(d.byState).filter(function (x) { return x !== st; });
-    if (others.length) {
-      var cs = document.createElement('select'); cs.style.padding = '8px'; others.forEach(function (x) { var o = document.createElement('option'); o.value = x; o.textContent = 'Copy from ' + x; cs.appendChild(o); });
-      bar.appendChild(cs);
-      bar.appendChild(btn('Copy', function () {
-        var src = d.byState[cs.value]; if (!src) return;
-        $('stTrip').value = src.tripPay == null ? '' : src.tripPay; $('stHr').value = src.hourly == null ? '' : src.hourly; $('stHe').value = src.helper == null ? '' : src.helper;
-        tb.querySelectorAll('input').forEach(function (i) { var v = (src.trades[i.dataset.trade] || {})[i.dataset.k]; i.value = v == null ? '' : v; });
-        flash('Copied from ' + cs.value + '. Change what is different, then save.', true);
-      }, 'ai-btn'));
-    }
-    bar.appendChild(btn('Save ' + st + ' rates', async function () {
-      var rows = {}; tb.querySelectorAll('input').forEach(function (i) { (rows[i.dataset.trade] = rows[i.dataset.trade] || { trade: i.dataset.trade })[i.dataset.k === 'hourly' ? 'hourlyRate' : 'helperRate'] = i.value; });
-      try { await api('/staff/providers/' + id + '/state-rates', 'POST', { state: st, tripPay: $('stTrip').value, hourlyRate: $('stHr').value, helperRate: $('stHe').value, tradeRates: Object.keys(rows).map(function (k) { return rows[k]; }) }); flash(st + ' rates saved and posted to the provider.', true); loadStateRates(id, true); loadCounts(true); }
-      catch (e) { flash(e.message, false); }
-    }, 'ai-go'));
-    body.appendChild(bar);
+  $('stOpen').onclick = function () { if (stRates) openStateRates(currentProvider); };
+  function openStateRates(id, start) {
+    var d = stRates, owner = me && me.role === 'owner';
+    var states = d.states.slice(); Object.keys(d.byState).forEach(function (x) { if (states.indexOf(x) < 0) states.push(x); });
+    if (!states.length) return flash('This provider has no service states yet.', false);
+    var cur = start && states.indexOf(start) >= 0 ? start : states[0];
+    var tabs = mk('div'); tabs.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px';
+    var body = mk('div'), acts = mk('div', 'acts'), close;
+    var gen = function (trade, k) { var t = trade && d.tradeRates[trade]; var v = t && t[k] != null ? t[k] : d.base[k]; return v == null ? 'not set' : '$' + Number(v).toFixed(2); };
+    var num = function (val, ph) { var i = document.createElement('input'); i.type = 'number'; i.min = 0; i.step = '0.01'; i.value = val == null ? '' : val; i.placeholder = ph; i.disabled = !owner; i.style.width = '120px'; return i; };
+    var draw = function () {
+      clear(tabs); clear(body); clear(acts);
+      states.forEach(function (st) { var x = d.byState[st]; var b = mbtn(st + (x ? ' *' : ''), st === cur ? 'ai-go' : 'ai-btn', function () { cur = st; draw(); }); tabs.appendChild(b); });
+      var c = d.byState[cur] || { tripPay: null, hourly: null, helper: null, trades: {} };
+      var t = mk('table', 't'), th = mk('thead'), hr = mk('tr'); ['', 'Lead Tech $/hr', 'Helper $/hr'].forEach(function (x) { hr.appendChild(mk('th', null, x)); }); th.appendChild(hr); t.appendChild(th);
+      var tb = mk('tbody'), rows = [];
+      var r0 = mk('tr'); r0.appendChild(mk('td', null, 'Default')); var h0 = num(c.hourly, gen(null, 'hourly')), e0 = num(c.helper, gen(null, 'helper')); [h0, e0].forEach(function (i) { var td = mk('td'); td.appendChild(i); r0.appendChild(td); }); tb.appendChild(r0);
+      d.trades.forEach(function (tr) {
+        var v = c.trades[tr] || {}, r = mk('tr'); r.appendChild(mk('td', null, tr));
+        var h = num(v.hourly, gen(tr, 'hourly')), e = num(v.helper, gen(tr, 'helper')); [h, e].forEach(function (i) { var td = mk('td'); td.appendChild(i); r.appendChild(td); });
+        rows.push({ trade: tr, h: h, e: e }); tb.appendChild(r);
+      });
+      t.appendChild(tb);
+      var tp = mk('div'); tp.style.cssText = 'display:flex;gap:10px;align-items:center;margin-bottom:12px'; tp.appendChild(mk('label', null, 'Trip pay in ' + cur + ' ($ per visit)')); var tpi = num(c.tripPay, "customer's trip pay"); tp.appendChild(tpi);
+      body.appendChild(tp); body.appendChild(t);
+      if (owner) {
+        acts.appendChild(mbtn('Save ' + cur, '', async function () {
+          try {
+            await api('/staff/providers/' + id + '/state-rates', 'POST', { state: cur, tripPay: tpi.value, hourlyRate: h0.value, helperRate: e0.value, tradeRates: rows.map(function (x) { return { trade: x.trade, hourlyRate: x.h.value, helperRate: x.e.value }; }) });
+            await loadStateRates(id); d = stRates; flash(cur + ' rates saved.', true); loadCounts(true); draw();
+          } catch (er) { flash(er.message, false); }
+        }));
+      }
+      acts.appendChild(mbtn('Close', '', function () { close(); }));
+    };
+    draw();
+    close = openModal('Change by state', [tabs, body, acts]);
   }
+
   $('rateForm').onsubmit = async function (e) {
     e.preventDefault();
-    try { await api('/staff/providers/' + currentProvider + '/rate', 'POST', { hourlyRate: $('prRate').value, helperRate: $('prHelperRate').value, tradeRates: readRateTable('pr') }); flash('Labor rates saved.', true); }
+    try { await api('/staff/providers/' + currentProvider + '/rate', 'POST', { hourlyRate: $('prRate').value, helperRate: $('prHelperRate').value, tradeRates: readRateTable('pr') }); flash('Labor rates saved.', true); loadStateRates(currentProvider); }
     catch (er) { flash(er.message, false); }
   };
 
