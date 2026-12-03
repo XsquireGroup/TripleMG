@@ -48,6 +48,10 @@ body { background: var(--concrete); }
 .chips { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 10px; }
 .chip { border:1px solid #9a9890; background:#fff; padding:8px 12px; font:inherit; font-size:15px; cursor:pointer; border-radius:18px; }
 .chip.on { background:#15803d; border-color:#15803d; color:#fff; }
+.team h3 { margin:28px 0 8px; } .team h3 + p.small { margin:0 0 14px; }
+.flist { list-style:none; padding:0; margin:10px 0 4px; } .flist li { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 10px; border:1px solid #d6d4cc; background:#fff; margin-bottom:6px; font-size:15px; }
+.flist button { border:0; background:none; color:#991b1b; font:inherit; font-size:14px; cursor:pointer; text-decoration:underline; }
+.tnote { color:#92400e; font-size:14px; margin:6px 0 0; }
 .upl { border:2px dashed #9a9890; background:#fbfaf7; padding:16px 18px; margin:12px 0 6px; }
 .ptab { width:100%; border-collapse:collapse; font-size:14px; }
 .ptab th { text-align:left; font-size:12px; color:var(--steel); padding:4px; position:sticky; top:0; background:#fff; }
@@ -256,20 +260,13 @@ body { background: var(--concrete); }
     var up = el('div', 'upl');
     up.appendChild(el('b', null, 'Upload your location lists'));
     up.appendChild(el('p', 'small', 'Excel (.xlsx), CSV, PDF, or a clear photo of a printed list. Any layout works. You can choose several files at once (up to 10). You will check everything before it is saved.'));
-    var fi = document.createElement('input'); fi.type = 'file'; fi.multiple = true; fi.accept = '.xlsx,.xlsm,.csv,.txt,.pdf,image/png,image/jpeg,image/webp'; up.appendChild(fi);
+    var fp = filePicker(up, '.xlsx,.xlsm,.csv,.txt,.pdf,image/png,image/jpeg,image/webp', 10);
     var rd = btn('Read my lists', 'teal', async function () {
-      var files = Array.prototype.slice.call(fi.files || []); if (!files.length) return flash(msg, 'Choose your list first.', false);
-      if (files.length > 10) return flash(msg, 'Choose up to 10 files at a time.', false);
+      var files = fp.files(); if (!files.length) return flash(msg, 'Choose your list first.', false);
       var big = files.filter(function (f) { return f.size > 10 * 1024 * 1024; }); if (big.length) return flash(msg, big[0].name + ' is over 10 MB. Please split it or upload a smaller copy.', false);
-      rd.disabled = true; var rows = [], problems = [];
-      for (var i = 0; i < files.length; i++) {
-        rd.textContent = files.length > 1 ? 'A.R.C.H. is reading file ' + (i + 1) + ' of ' + files.length + '...' : 'A.R.C.H. is reading your list...';
-        try {
-          var r = await api('/locations/extract', 'POST', { filename: files[i].name, dataBase64: await readPdf(files[i]) });
-          rows = rows.concat(r.rows);
-        } catch (e) { problems.push(files[i].name + ': ' + e.message); }
-      }
-      if (!rows.length) { flash(msg, problems.join(' ') || 'No locations were found in those files.', false); rd.disabled = false; rd.textContent = 'Read my lists'; return; }
+      rd.disabled = true;
+      var got = await readFiles(files, '/locations/extract', rd, 'Read my lists'), rows = got.rows, problems = got.problems;
+      if (!rows.length) { flash(msg, problems.join(' ') || 'No locations were found in those files.', false); rd.disabled = false; return; }
       pending = rows.map(function (x) { x.use = x.ok; return x; }); render();
       if (problems.length) flash(msg, 'Some files could not be read: ' + problems.join(' '), false);
     });
@@ -315,20 +312,66 @@ body { background: var(--concrete); }
     drawMap(mapBox, D.locations, null);
   }
 
+  // File picker that lists each chosen file by name, with Remove (Rich, Dec 3 2026). Choosing again adds more files.
+  function filePicker(box, accept, max) {
+    var chosen = [];
+    var fi = document.createElement('input'); fi.type = 'file'; fi.multiple = true; fi.accept = accept;
+    var ul = el('ul', 'flist');
+    var draw = function () {
+      ul.textContent = '';
+      chosen.forEach(function (f, i) {
+        var li = el('li'); li.appendChild(el('span', null, f.name + ' (' + (f.size < 1048576 ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : (f.size / 1048576).toFixed(1) + ' MB') + ')'));
+        var x = el('button', null, 'Remove'); x.type = 'button'; x.onclick = function () { chosen.splice(i, 1); draw(); };
+        li.appendChild(x); ul.appendChild(li);
+      });
+    };
+    fi.onchange = function () { Array.prototype.slice.call(fi.files || []).forEach(function (f) { if (chosen.length < max && !chosen.some(function (c) { return c.name === f.name && c.size === f.size; })) chosen.push(f); }); fi.value = ''; draw(); };
+    box.appendChild(fi); box.appendChild(ul);
+    return { files: function () { return chosen.slice(); }, clear: function () { chosen = []; draw(); } };
+  }
+  // Reads each chosen file with A.R.C.H. in turn. Returns { rows, problems }.
+  async function readFiles(files, path, btnEl, label) {
+    var rows = [], problems = [];
+    for (var i = 0; i < files.length; i++) {
+      btnEl.textContent = files.length > 1 ? 'A.R.C.H. is reading file ' + (i + 1) + ' of ' + files.length + '...' : 'A.R.C.H. is reading your list...';
+      try { var r = await api(path, 'POST', { filename: files[i].name, dataBase64: await readPdf(files[i]) }); rows = rows.concat(r.rows); }
+      catch (e) { problems.push(files[i].name + ': ' + e.message); }
+    }
+    btnEl.textContent = label;
+    return { rows: rows, problems: problems };
+  }
+
   // "Your team" (Rich, Dec 2 2026): the account admin, and who handles work for which locations.
   var teamDraft = null;
   function team(body, msg) {
     var a = (D.answers && D.answers.team) || {};
     if (!teamDraft) teamDraft = { admin: a.admin || { name: D.contactName || '', email: D.contactEmail || '' }, contacts: (a.contacts || []).map(function (x) { return Object.assign({}, x, { values: (x.values || []).slice() }); }) };
     var T = teamDraft;
+    body.classList.add('team');
     body.appendChild(el('h2', null, 'Your team'));
     body.appendChild(el('h3', null, 'Account admin'));
     body.appendChild(el('p', 'small', 'This person manages your company\'s portal logins. They can add up to 5 people and remove them. To change the admin later, call TMG.'));
     body.appendChild(input('Admin name', 'tAName', T.admin.name, { maxlength: 150, autocomplete: 'name' }));
     body.appendChild(input('Admin email', 'tAEmail', T.admin.email, { maxlength: 200, type: 'email', autocomplete: 'email' }));
     $('tAName').oninput = function () { T.admin.name = this.value; }; $('tAEmail').oninput = function () { T.admin.email = this.value; };
-    body.appendChild(el('h3', null, 'Who handles your service requests'));
-    body.appendChild(el('p', 'small', 'Optional. Add the people who look after your locations. Each one gets an email when a service request is created for a location they cover, even if someone else put it in.'));
+    body.appendChild(el('h3', null, 'Who handles service requests'));
+    body.appendChild(el('p', 'small', 'Add managers or site contacts who oversee operations.'));
+    var up = el('div', 'upl');
+    up.appendChild(el('b', null, 'Upload a list'));
+    up.appendChild(el('p', 'small', 'Excel (.xlsx), CSV, PDF, or a clear photo. A.R.C.H. fills in each person for you to check.'));
+    var cp = filePicker(up, '.xlsx,.xlsm,.csv,.txt,.pdf,image/png,image/jpeg,image/webp', 10);
+    var crd = btn('Read my list', 'teal', async function () {
+      var files = cp.files(); if (!files.length) return flash(msg, 'Choose your list first.', false);
+      var big = files.filter(function (f) { return f.size > 10 * 1024 * 1024; }); if (big.length) return flash(msg, big[0].name + ' is over 10 MB. Please split it or upload a smaller copy.', false);
+      crd.disabled = true;
+      var got = await readFiles(files, '/contacts/extract', crd, 'Read my list');
+      crd.disabled = false;
+      if (!got.rows.length) return flash(msg, got.problems.join(' ') || 'No people were found in those files.', false);
+      got.rows.forEach(function (x) { T.contacts.push({ name: x.name, title: x.title, email: x.email, phone: x.phone, scope: x.scope, values: x.values || [], note: x.unsure }); });
+      cp.clear(); render();
+      flash(msg, 'A.R.C.H. added ' + got.rows.length + ' ' + (got.rows.length === 1 ? 'person' : 'people') + '. Check each one below.' + (got.problems.length ? ' Some files could not be read: ' + got.problems.join(' ') : ''), !got.problems.length);
+    });
+    up.appendChild(crd); body.appendChild(up);
     var states = [], cities = [];
     D.locations.forEach(function (w) { if (w.state && states.indexOf(w.state) < 0) states.push(w.state); var c = w.city + ', ' + w.state; if (w.city && cities.indexOf(c) < 0) cities.push(c); });
     states.sort(); cities.sort();
@@ -343,6 +386,7 @@ body { background: var(--concrete); }
         inp.oninput = function () { x[f[0]] = inp.value; }; w.appendChild(inp); top.appendChild(w);
       });
       card.appendChild(top);
+      if (x.note) card.appendChild(el('p', 'tnote', 'Check this one: ' + x.note));
       var sw = el('div'); sw.appendChild(el('label', null, 'Covers'));
       var sel = document.createElement('select'); sel.className = 'tscope';
       [['all', 'All locations'], ['state', 'By state'], ['city', 'By city'], ['sites', 'Specific locations']].forEach(function (o) { sel.appendChild(new Option(o[1], o[0])); });
@@ -368,7 +412,8 @@ body { background: var(--concrete); }
     bar.appendChild(btn('Back', 'gray', function () { go('locations'); }));
     bar.appendChild(btn('Save and continue', 'green', async function () {
       var bt = this; bt.disabled = true;
-      try { await api('/save', 'POST', { step: 'team', data: { admin: { name: T.admin.name.trim(), email: T.admin.email.trim() }, contacts: T.contacts } }); teamDraft = null; await reload('billing'); window.scrollTo(0, 0); }
+      var people = T.contacts.filter(function (x) { return ['name', 'title', 'email', 'phone'].some(function (k) { return String(x[k] || '').trim(); }); });
+      try { await api('/save', 'POST', { step: 'team', data: { admin: { name: T.admin.name.trim(), email: T.admin.email.trim() }, contacts: people } }); teamDraft = null; await reload('billing'); window.scrollTo(0, 0); }
       catch (e) { flash(msg, e.message, false); bt.disabled = false; }
     }));
     body.appendChild(bar);
