@@ -221,6 +221,10 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
 .cmsg small { display:block; color:var(--steel); font-size:11px; margin-bottom:3px; }
 .cmsg.tmg { background:#f2f1ee; border:1px solid var(--border); } .cmsg.me { background:#eff6ff; border:1px solid #bfdbfe; margin-left:auto; }
 .cform label { display:block; font-weight:600; font-size:14px; margin:14px 0 4px; }
+/* Breathing room in Settings (Dec 4 2026): space above each section, smaller gray help text. */
+.cform h3 { margin:30px 0 4px; font-size:18px; line-height:1.2; }
+.cform h2 + h3, .cform h3:first-child { margin-top:8px; }
+.cform p.small { font-size:14px; line-height:1.45; color:var(--steel); margin:0 0 10px; }
 .cform input, .cform select, .cform textarea { width:100%; box-sizing:border-box; padding:11px; border:1px solid #9a9890; font:inherit; font-size:16px; background:#fff; }
 .cform textarea { min-height:110px; }
 .crow { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap; }
@@ -1537,13 +1541,13 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       sum(); wrap.appendChild(b); wrap.appendChild(panel); return wrap;
     }
     box.appendChild(el('h3', '', 'States you work in'));
-    box.appendChild(el('p', 'small', 'Open the list and check every state where you take jobs.'));
+    box.appendChild(el('p', 'small', 'Check every state where you take jobs.'));
     box.appendChild(msel(Object.keys(US).sort(function (x, y) { return US[x][0] < US[y][0] ? -1 : 1; }).map(function (c) { return { value: c, label: US[c][0] }; }), states, function () { drawCities(); }, 'states'));
     box.appendChild(el('h3', '', 'Cities and how far you will travel'));
-    box.appendChild(el('p', 'small', 'For each state, open the list and check the cities you want jobs near, then choose how many miles from each city you will go. Pick the nearest big city if yours is not listed.'));
+    box.appendChild(el('p', 'small', 'Pick the cities you want jobs near and how far you\'ll travel from each. Not listed? Pick the nearest big city.'));
     var cityBox = el('div'); box.appendChild(cityBox);
     var legacy = (!(pSet.areas || []).length && p.service_areas) ? p.service_areas : '';
-    if (legacy) box.appendChild(el('p', 'small', 'On file from signup: ' + legacy + '. Choose your cities above to replace it.'));
+    if (legacy) box.appendChild(el('p', 'small', 'From your signup: ' + legacy + '. Pick cities above to replace it.'));
     function drawCities() {
       cityBox.textContent = '';
       var codes = Object.keys(states).sort(function (x, y) { return US[x][0] < US[y][0] ? -1 : 1; });
@@ -1575,7 +1579,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     }
     drawCities();
     box.appendChild(el('h3', '', 'Other trades you offer'));
-    box.appendChild(el('p', 'small', 'Your main trade is ' + (p.primary_trade || 'set by TMG') + '. Open the list and check any others you also do.'));
+    box.appendChild(el('p', 'small', 'Main trade: ' + (p.primary_trade || 'set by TMG') + '. Check any others you do.'));
     box.appendChild(msel((pSet.trades || []).filter(function (t) { return t !== p.primary_trade && t !== 'Other'; }).map(function (t) { return { value: t, label: t }; }), trades, function () { drawLic(); }, 'trades'));
     // Trade licenses (Rich, Nov 27 2026): jobs in licensed trades only alert providers who say they hold that license.
     var LIC = pSet.licensedTrades || [], lic = {}, licOk = {};
@@ -1586,7 +1590,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       var mine = LIC.filter(function (t) { return t === p.primary_trade || trades[t]; });
       if (!mine.length) return;
       licBox.appendChild(el('h3', '', 'Trade licenses'));
-      licBox.appendChild(el('p', 'small', 'Jobs in these trades are only sent to providers who hold a current license for them. Check each license you hold, then upload a copy under Documents so TMG can verify it.'));
+      licBox.appendChild(el('p', 'small', 'These jobs only go to licensed providers. Check each license you hold and upload a copy under Documents.'));
       mine.forEach(function (t) {
         var l = el('label'); l.style.cssText = 'display:flex;gap:10px;align-items:center;margin:6px 0;text-transform:none;letter-spacing:0;font-weight:400';
         var c = el('input'); c.type = 'checkbox'; c.checked = !!lic[t]; c.style.cssText = 'width:auto;margin:0';
