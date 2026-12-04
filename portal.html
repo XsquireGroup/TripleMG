@@ -129,6 +129,22 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
 .lb .lbx { position:absolute; top:12px; right:16px; } .lb button { cursor:pointer; border:0; background:#fff; color:var(--ink); font-size:22px; width:46px; height:46px; }
 .lb .lbp, .lb .lbn { position:absolute; top:50%; transform:translateY(-50%); } .lb .lbp { left:12px; } .lb .lbn { right:12px; }
 .lb .lbc { position:absolute; bottom:14px; left:0; right:0; text-align:center; color:#fff; font-size:14px; }
+.cam { position:fixed; inset:0; z-index:200; background:#000; display:flex; flex-direction:column; }
+.cam video { flex:1; min-height:0; width:100%; object-fit:cover; background:#000; }
+.cam-flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; } .cam-flash.go { animation:camfl .25s; }
+@keyframes camfl { from { opacity:.8; } to { opacity:0; } }
+.cam-top { position:absolute; top:0; left:0; right:0; display:flex; align-items:center; gap:8px; padding:14px; background:linear-gradient(rgba(0,0,0,.55),transparent); }
+.cam-count { flex:1; color:#fff; font-family:'Oswald',sans-serif; font-size:18px; letter-spacing:.04em; }
+.cam-ic { background:rgba(0,0,0,.45); color:#fff; border:1px solid rgba(255,255,255,.6); padding:8px 12px; font:inherit; font-size:14px; border-radius:18px; }
+.cam-zoom { position:absolute; left:20px; right:20px; bottom:200px; } .cam-zoom input { width:100%; }
+.cam-strip { display:flex; gap:8px; overflow-x:auto; padding:10px 12px 4px; background:#000; min-height:84px; }
+.cam-th { position:relative; flex:0 0 auto; } .cam-th img { width:72px; height:72px; object-fit:cover; border:2px solid #fff; display:block; }
+.cam-x { position:absolute; top:-6px; right:-6px; width:26px; height:26px; border-radius:50%; border:0; background:#b91c1c; color:#fff; font-size:18px; line-height:26px; padding:0; }
+.cam-bar { display:flex; align-items:center; justify-content:space-between; padding:14px 22px 22px; background:#000; }
+.cam-txt { background:none; border:0; color:#fff; font:inherit; font-size:17px; padding:10px; min-width:90px; }
+.cam-done { font-weight:700; color:#4ade80; text-align:right; }
+.cam-shut { width:74px; height:74px; border-radius:50%; background:#fff; border:5px solid #9ca3af; box-shadow:0 0 0 3px #fff; }
+.cam-shut:active { transform:scale(.94); }
 @media (max-width:760px) {
   .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .job2 .jc { grid-template-columns:1fr; }
@@ -386,7 +402,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       <select id="nPri"><option value="normal">Normal</option><option value="urgent">Urgent</option><option value="emergency">Emergency</option></select>
       <label for="nNte">Your not-to-exceed amount ($)</label><input id="nNte" inputmode="decimal" placeholder="Example: 850">
       <label>Photos (optional, up to 5)</label>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input id="nFiles" type="file" accept="image/*" multiple hidden><input id="nCam" type="file" accept="image/*" capture="environment" hidden><button type="button" class="b b-green-o" id="nPickBtn">Choose files</button><button type="button" class="b b-blue-o" id="nCamBtn">Take photos</button></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input id="nFiles" type="file" accept="image/*" multiple hidden><button type="button" class="b b-green-o" id="nPickBtn">Choose files</button><button type="button" class="b b-blue-o" id="nCamBtn">Take photos</button></div>
       <div class="strip" id="nPrev" style="margin-top:8px"></div><div class="small" id="nPrevNote" style="margin-top:4px"></div>
       <div class="crow"><span></span><button class="bigbtn green" id="nGo">Send request</button></div>
     </div>
@@ -2009,16 +2025,101 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     });
     $('nPrevNote').textContent = nPicked.length ? nPicked.length + ' of 5 photos' : '';
   }
-  ['nFiles', 'nCam'].forEach(function (id) {
-    $(id).addEventListener('change', function () {
-      Array.prototype.slice.call($(id).files).forEach(function (f) { if (nPicked.length < 5) nPicked.push(f); });
-      $(id).value = ''; drawPrev();
-    });
+  var nCam = camInput();
+  [$('nFiles'), nCam].forEach(function (inp) {
+    var take = function () {
+      Array.prototype.slice.call(inp.files).forEach(function (f) { if (nPicked.length < 5) nPicked.push(f); });
+      inp.value = ''; drawPrev();
+    };
+    if (inp === nCam) nCam.onchange = take; else inp.addEventListener('change', take);
   });
-  $('nCamBtn').onclick = function () { $('nCam').click(); };
+  $('nCamBtn').onclick = function () { nCam.click(); };
   $('nPickBtn').onclick = function () { $('nFiles').click(); };
-  // "Take photos" (Rich, Dec 2 2026): opens the phone's camera; on a computer it opens the normal file picker.
-  function camInput() { var c = el('input'); c.type = 'file'; c.accept = 'image/*'; c.setAttribute('capture', 'environment'); c.multiple = true; c.hidden = true; return c; }
+  // "Take photos" (Rich, Dec 4 2026): TMG's own camera, so a provider takes every photo in one go and then reviews them.
+  // camInput() acts like a file input: set .onchange, call .click(); when the camera closes with photos, .files holds them.
+  function camInput() {
+    var c = el('span'); c.hidden = true; c.files = []; c.value = '';
+    c.click = function () { openCamera(function (files) { c.files = files; if (typeof c.onchange === 'function') c.onchange.call(c); }); };
+    return c;
+  }
+  var camOpen = false;
+  async function openCamera(done) {
+    if (camOpen) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return flash('This device can\'t open the camera here. Use Choose files instead.', false);
+    camOpen = true;
+    var shots = [], facing = 'environment', stream = null, track = null, torchOn = false;
+    var ov = el('div', 'cam'), vid = el('video'); vid.setAttribute('playsinline', ''); vid.muted = true; vid.autoplay = true;
+    var flashEl = el('div', 'cam-flash');
+    var top = el('div', 'cam-top'), count = el('div', 'cam-count', 'Take your photos');
+    var flip = el('button', 'cam-ic', 'Flip'), torch = el('button', 'cam-ic', 'Flash off'); flip.type = torch.type = 'button'; torch.hidden = true;
+    top.appendChild(count); top.appendChild(torch); top.appendChild(flip);
+    var zoomWrap = el('div', 'cam-zoom'), zoom = el('input'); zoom.type = 'range'; zoomWrap.appendChild(zoom); zoomWrap.hidden = true;
+    var strip = el('div', 'cam-strip');
+    var bar = el('div', 'cam-bar'), cancel = el('button', 'cam-txt', 'Cancel'), shut = el('button', 'cam-shut'), doneB = el('button', 'cam-txt cam-done', 'Done');
+    cancel.type = shut.type = doneB.type = 'button'; shut.setAttribute('aria-label', 'Take photo');
+    bar.appendChild(cancel); bar.appendChild(shut); bar.appendChild(doneB);
+    ov.appendChild(vid); ov.appendChild(flashEl); ov.appendChild(top); ov.appendChild(zoomWrap); ov.appendChild(strip); ov.appendChild(bar);
+    document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    var stop = function () { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; track = null; };
+    var close = function (keep) {
+      stop(); ov.remove(); document.body.style.overflow = ''; camOpen = false;
+      shots.forEach(function (x) { URL.revokeObjectURL(x.url); });
+      if (keep && shots.length) done(shots.map(function (x) { return x.file; }));
+    };
+    var drawStrip = function () {
+      strip.textContent = '';
+      shots.forEach(function (x, i) {
+        var t = el('div', 'cam-th'), im = el('img'); im.src = x.url; im.alt = 'Photo ' + (i + 1);
+        var del = el('button', 'cam-x', '\u00d7'); del.type = 'button'; del.setAttribute('aria-label', 'Delete photo ' + (i + 1));
+        del.onclick = function () { URL.revokeObjectURL(x.url); shots.splice(i, 1); drawStrip(); };
+        t.appendChild(im); t.appendChild(del); strip.appendChild(t);
+      });
+      count.textContent = shots.length ? shots.length + ' photo' + (shots.length === 1 ? '' : 's') : 'Take your photos';
+      doneB.textContent = shots.length ? 'Done (' + shots.length + ')' : 'Done';
+      strip.scrollLeft = strip.scrollWidth;
+    };
+    var start = async function () {
+      stop();
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1440 } } });
+      } catch (e) {
+        close(false);
+        return flash(e && e.name === 'NotAllowedError' ? 'Camera access is off. Turn it on for TriadX (or this browser) in your phone settings, then try again.' : 'The camera could not open. Use Choose files instead.', false);
+      }
+      vid.srcObject = stream; track = stream.getVideoTracks()[0]; try { await vid.play(); } catch (e) { /* autoplay starts it */ }
+      var cap = track && track.getCapabilities ? track.getCapabilities() : {};
+      torch.hidden = !cap.torch; torchOn = false; torch.textContent = 'Flash off';
+      if (cap.zoom && cap.zoom.max > cap.zoom.min) {
+        zoom.min = cap.zoom.min; zoom.max = Math.min(cap.zoom.max, cap.zoom.min * 8); zoom.step = cap.zoom.step || 0.1; zoom.value = cap.zoom.min; zoomWrap.hidden = false;
+      } else zoomWrap.hidden = true;
+    };
+    zoom.oninput = function () { if (track) track.applyConstraints({ advanced: [{ zoom: Number(zoom.value) }] }).catch(function () { /* ignore */ }); };
+    // Pinch to zoom on the preview, where the phone allows zoom.
+    var pinch = null;
+    ov.addEventListener('touchstart', function (e) { if (e.touches.length === 2 && !zoomWrap.hidden) pinch = { d: Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY), z: Number(zoom.value) }; }, { passive: true });
+    ov.addEventListener('touchmove', function (e) {
+      if (!pinch || e.touches.length !== 2) return;
+      var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      zoom.value = Math.max(Number(zoom.min), Math.min(Number(zoom.max), pinch.z * d / pinch.d)); zoom.oninput();
+    }, { passive: true });
+    ov.addEventListener('touchend', function () { pinch = null; });
+    torch.onclick = function () { if (!track) return; torchOn = !torchOn; track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(function () { torchOn = false; }); torch.textContent = torchOn ? 'Flash on' : 'Flash off'; };
+    flip.onclick = function () { facing = facing === 'environment' ? 'user' : 'environment'; start(); };
+    shut.onclick = function () {
+      if (!vid.videoWidth) return;
+      if (shots.length >= 10) return flash('Up to 10 photos at a time.', false);
+      var c = document.createElement('canvas'); c.width = vid.videoWidth; c.height = vid.videoHeight; c.getContext('2d').drawImage(vid, 0, 0);
+      flashEl.classList.remove('go'); void flashEl.offsetWidth; flashEl.classList.add('go');
+      c.toBlob(function (b) {
+        if (!b) return;
+        var f = new File([b], 'photo-' + Date.now() + '-' + (shots.length + 1) + '.jpg', { type: 'image/jpeg' });
+        shots.push({ file: f, url: URL.createObjectURL(b) }); drawStrip();
+      }, 'image/jpeg', 0.9);
+    };
+    cancel.onclick = function () { if (shots.length && !window.confirm('Discard ' + shots.length + ' photo' + (shots.length === 1 ? '' : 's') + '?')) return; close(false); };
+    doneB.onclick = function () { close(true); };
+    drawStrip(); start();
+  }
   function photoPickRow(pick, cam) {
     var row = el('div'); row.style.cssText = 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0';
     pick.hidden = true;
