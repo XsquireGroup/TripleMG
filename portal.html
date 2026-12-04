@@ -60,6 +60,7 @@ button.b-red { background:var(--red); border-color:var(--red); color:#fff; }
 button.b-blue { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
 button.b-red-o { background:#fff; border-color:var(--red); color:var(--red); }
 button.b-blue-o { background:#fff; border-color:#1d4ed8; color:#1d4ed8; }
+button.b-green-o { background:#fff; border-color:#15803d; color:#15803d; }
 .job input { max-width:100%; }
 .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; background:var(--ink); color:#fff; text-transform:uppercase; margin-right:6px; }
 .tag.urgent { background:#c2410c; } .tag.emergency { background:#950606; } .tag.ok { background:#15803d; }
@@ -117,11 +118,12 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
 .job2 .nte { font-family:'Oswald',sans-serif; font-weight:700; font-size:22px; line-height:1.2; color:#c2410c; }
 .job2 .nte span { display:block; font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink); }
 .job2 .jr button.b { margin:0; width:100%; }
-.job2 .xp { border-top:1px solid var(--border); padding:16px 22px; }
-.job2 .xp .meta { font-size:13px; color:var(--steel); margin-bottom:8px; }
-.job2 .xp .ph { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
-.job2 .xp .ph img { width:120px; height:90px; object-fit:cover; border:1px solid var(--border); display:block; background:#eee; }
-.job2 .xp input { max-width:100%; }
+.job2 .xp, .modal .xp { border-top:1px solid var(--border); padding:16px 22px; }
+.modal .xp { border-top:0; padding:0; }
+.job2 .xp .meta, .modal .xp .meta { font-size:13px; color:var(--steel); margin-bottom:8px; }
+.job2 .xp .ph, .modal .xp .ph { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+.job2 .xp .ph img, .modal .xp .ph img { width:120px; height:90px; object-fit:cover; border:1px solid var(--border); display:block; background:#eee; }
+.job2 .xp input, .modal .xp input { max-width:100%; }
 .lb { position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.88); display:flex; align-items:center; justify-content:center; padding:18px; }
 .lb img { max-width:100%; max-height:84vh; background:#222; }
 .lb .lbx { position:absolute; top:12px; right:16px; } .lb button { cursor:pointer; border:0; background:#fff; color:var(--ink); font-size:22px; width:46px; height:46px; }
@@ -384,7 +386,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       <select id="nPri"><option value="normal">Normal</option><option value="urgent">Urgent</option><option value="emergency">Emergency</option></select>
       <label for="nNte">Your not-to-exceed amount ($)</label><input id="nNte" inputmode="decimal" placeholder="Example: 850">
       <label>Photos (optional, up to 5)</label>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input id="nFiles" type="file" accept="image/*" multiple style="flex:1;min-width:200px"><input id="nCam" type="file" accept="image/*" capture="environment" hidden><button type="button" class="b b-blue-o" id="nCamBtn">Take photos</button></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input id="nFiles" type="file" accept="image/*" multiple hidden><input id="nCam" type="file" accept="image/*" capture="environment" hidden><button type="button" class="b b-green-o" id="nPickBtn">Choose files</button><button type="button" class="b b-blue-o" id="nCamBtn">Take photos</button></div>
       <div class="strip" id="nPrev" style="margin-top:8px"></div><div class="small" id="nPrevNote" style="margin-top:4px"></div>
       <div class="crow"><span></span><button class="bigbtn green" id="nGo">Send request</button></div>
     </div>
@@ -815,7 +817,8 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     jc.appendChild(L); jc.appendChild(R); card.appendChild(jc);
     var panels = [];
     var addPanel = function () { var p = el('div', 'xp'); p.hidden = true; card.appendChild(p); panels.push(p); return p; };
-    var toggle = function (p) { var open = p.hidden; panels.forEach(function (x) { x.hidden = true; }); p.hidden = !open; };
+    // Work complete, View ticket and Request an increase open as a pop-up screen over the board, like the bill (Dec 4 2026).
+    var toggle = function (p, title) { openJobSheet(p, title + ': ' + j.job_number, card); };
     var secondary = function (label, cls, fn) { var b = el('button', 'b ' + cls, label); b.type = 'button'; b.onclick = fn; R.appendChild(b); return b; };
 
     if (offer) {
@@ -869,11 +872,11 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
         } catch (e) { flash(e.message, false); sub.disabled = false; sub.textContent = 'Submit completion'; }
       };
       cf.appendChild(photoPickRow(pick, cam)); cf.appendChild(cstrip); cf.appendChild(cnote); cf.appendChild(sub);
-      var cbtn = el('button', 'b b-green', 'Work complete'); cbtn.type = 'button'; cbtn.onclick = function () { toggle(cf); };
+      var cbtn = el('button', 'b b-green', 'Work complete'); cbtn.type = 'button'; cbtn.onclick = function () { toggle(cf, 'Work complete'); };
       R.appendChild(cbtn);
     }
     // View ticket is the main action when nothing else is due; otherwise it sits under the main button.
-    secondary('View ticket', (j.can_bill || j.can_complete) ? 'b-blue-o' : 'b-blue', function () { toggle(view); });
+    secondary('View ticket', (j.can_bill || j.can_complete) ? 'b-blue-o' : 'b-blue', function () { toggle(view, 'Ticket'); });
     if (j.can_request) {
       var form = addPanel();
       var amt = el('input'); amt.type = 'number'; amt.min = '1'; amt.step = '0.01'; amt.placeholder = 'New total Provider NTE, e.g. ' + (Number(j.pay) + 100).toFixed(2);
@@ -885,9 +888,29 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
         catch (e) { flash(e.message, false); }
       };
       form.appendChild(amt); form.appendChild(why); form.appendChild(go);
-      secondary('Request an increase', 'b-blue-o', function () { toggle(form); });
+      secondary('Request an increase', 'b-blue-o', function () { toggle(form, 'Request an increase'); });
     }
     return card;
+  }
+  // One pop-up at a time. The panel moves into the pop-up and goes back to its card when closed.
+  var jobSheet = null;
+  function closeJobSheet() {
+    if (!jobSheet) return;
+    jobSheet.panel.hidden = true; jobSheet.home.appendChild(jobSheet.panel); jobSheet.ov.remove(); jobSheet = null;
+    document.removeEventListener('keydown', jobSheetKey);
+  }
+  function jobSheetKey(e) { if (e.key === 'Escape') closeJobSheet(); }
+  function openJobSheet(panel, title, home) {
+    closeJobSheet();
+    var ov = el('div', 'modal'), sh = el('div', 'sheet'); ov.appendChild(sh);
+    var top = el('div'); top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px';
+    top.appendChild(el('h2', null, title));
+    var x = el('button', 'b b-sm', 'Close'); x.type = 'button'; x.onclick = closeJobSheet; top.appendChild(x);
+    sh.appendChild(top); panel.hidden = false; sh.appendChild(panel);
+    var row = el('div', 'row'), cb = el('button', 'b', 'Close'); cb.type = 'button'; cb.onclick = closeJobSheet; row.appendChild(cb); sh.appendChild(row);
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeJobSheet(); });
+    document.addEventListener('keydown', jobSheetKey);
+    document.body.appendChild(ov); jobSheet = { ov: ov, panel: panel, home: home };
   }
   function isHistory(j) { return CLOSED_STATES.indexOf(j.status) >= 0; }
   function drawBoard() {
@@ -968,7 +991,14 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
   $('jobTabs').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-t]'); if (!b) return; boardTab = b.getAttribute('data-t'); drawBoard();
   });
+  // The big tiles open their tab, like the customer tiles (Dec 4 2026).
+  [['kOpen', 'open'], ['kActive', 'active'], ['kPend', 'pay'], ['kPaid', 'pay']].forEach(function (p) {
+    var k = $(p[0]).parentNode; k.style.cursor = 'pointer'; k.tabIndex = 0; k.setAttribute('role', 'button');
+    var go = function () { boardTab = p[1]; drawBoard(); $('jobTabs').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+    k.addEventListener('click', go); k.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
   async function loadBoard() {
+    closeJobSheet();
     checkInsuranceDot();
     try { boardData = await api('/provider/jobs'); drawBoard(); }
     catch (e) { flash(e.message, false); }
@@ -1986,13 +2016,15 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     });
   });
   $('nCamBtn').onclick = function () { $('nCam').click(); };
+  $('nPickBtn').onclick = function () { $('nFiles').click(); };
   // "Take photos" (Rich, Dec 2 2026): opens the phone's camera; on a computer it opens the normal file picker.
   function camInput() { var c = el('input'); c.type = 'file'; c.accept = 'image/*'; c.setAttribute('capture', 'environment'); c.multiple = true; c.hidden = true; return c; }
   function photoPickRow(pick, cam) {
     var row = el('div'); row.style.cssText = 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0';
-    pick.style.flex = '1'; pick.style.minWidth = '200px';
+    pick.hidden = true;
+    var cb = el('button', 'b b-green-o', 'Choose files'); cb.type = 'button'; cb.onclick = function () { pick.click(); };
     var tb = el('button', 'b b-blue-o', 'Take photos'); tb.type = 'button'; tb.onclick = function () { cam.click(); };
-    row.appendChild(pick); row.appendChild(cam); row.appendChild(tb); return row;
+    row.appendChild(pick); row.appendChild(cam); row.appendChild(cb); row.appendChild(tb); return row;
   }
   // On-site contact for this visit (Rich, Dec 2 2026): the site's starred contact fills in; pick another saved one, or someone else.
   var nOn = { contacts: [], pick: '' };
