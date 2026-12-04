@@ -33,6 +33,8 @@ button.btn { cursor:pointer; background:var(--red); color:var(--paper); border-c
 .job h3 { font-size:18px; margin:0 0 4px; }
 .job .meta { font-size:13px; color:var(--steel); margin-bottom:8px; }
 .job .pay { font-weight:700; }
+.mx{position:sticky;top:0;float:right;margin:-14px -14px 4px 8px;width:34px;height:34px;border-radius:50%;border:0;background:#b91c1c;color:#fff;font-size:24px;line-height:34px;padding:0;cursor:pointer;z-index:3;font-family:Arial,sans-serif}
+.mx:hover{background:#991b1b}
 .modal { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:50; overflow:auto; padding:24px 12px; }
 .modal .sheet { background:var(--paper); max-width:680px; margin:0 auto; padding:26px 28px; border:1px solid var(--border); text-align:left; }
 .modal h2 { margin:0 0 6px; }
@@ -554,6 +556,30 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
   function money(v) { return '$' + Number(v).toFixed(2); }
 
 
+
+  // Every pop-up (Rich, Dec 4 2026): a red X in the corner, and clicking outside closes it. If something was typed or
+  // changed, it asks first. Returns { off, clean }.
+  function modalChrome(ov, sh, close, noX) {
+    var dirty = false;
+    sh.addEventListener('input', function () { dirty = true; }, true);
+    sh.addEventListener('change', function () { dirty = true; }, true);
+    var ask = function () { if (dirty && !window.confirm('Close without saving your changes?')) return; dirty = false; close(); };
+    if (!noX) { var x = document.createElement('button'); x.type = 'button'; x.className = 'mx'; x.textContent = '×'; x.setAttribute('aria-label', 'Close'); x.onclick = ask; sh.insertBefore(x, sh.firstChild); }
+    ov.addEventListener('mousedown', function (e) { ov._downOut = e.target === ov; });
+    ov.addEventListener('click', function (e) { if (e.target === ov && ov._downOut) ask(); });
+    var key = function (e) { if (e.key === 'Escape' && !ov.hidden && ov.isConnected) ask(); };
+    document.addEventListener('keydown', key);
+    return { off: function () { document.removeEventListener('keydown', key); }, clean: function () { dirty = false; }, ask: ask };
+  }
+  // The fixed pop-ups in the page (bank, card): same X and outside click; "dirty" resets each time one opens.
+  function chromeStatic(id) {
+    var ov = document.getElementById(id); if (!ov) return;
+    var sh = ov.querySelector('.sheet');
+    var old = sh.querySelector('button.linkbtn[data-close]'); if (old) old.remove();
+    var ch = modalChrome(ov, sh, function () { ov.hidden = true; });
+    new MutationObserver(function () { if (!ov.hidden) ch.clean(); }).observe(ov, { attributes: true, attributeFilter: ['hidden'] });
+  }
+
   // ---- bill form: opens as a pop-up screen ----
   async function openBillForm(j) {
     var f;
@@ -690,6 +716,8 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     };
     var cx = el('button', 'b b-red-o', 'Cancel'); cx.onclick = close;
     bar.appendChild(go); bar.appendChild(cx); sh.appendChild(bar);
+    var ch = modalChrome(ov, sh, function () { ov.remove(); });
+    close = function () { ch.off(); ov.remove(); }; cx.onclick = close;
     document.body.appendChild(ov);
   }
 
@@ -938,21 +966,17 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
   var jobSheet = null;
   function closeJobSheet() {
     if (!jobSheet) return;
-    jobSheet.panel.hidden = true; jobSheet.home.appendChild(jobSheet.panel); jobSheet.ov.remove(); jobSheet = null;
-    document.removeEventListener('keydown', jobSheetKey);
+    jobSheet.panel.hidden = true; jobSheet.home.appendChild(jobSheet.panel); jobSheet.ov.remove(); jobSheet.ch.off(); jobSheet = null;
   }
-  function jobSheetKey(e) { if (e.key === 'Escape') closeJobSheet(); }
   function openJobSheet(panel, title, home) {
     closeJobSheet();
     var ov = el('div', 'modal'), sh = el('div', 'sheet'); ov.appendChild(sh);
     var top = el('div'); top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px';
     top.appendChild(el('h2', null, title));
-    var x = el('button', 'b b-sm', 'Close'); x.type = 'button'; x.onclick = closeJobSheet; top.appendChild(x);
     sh.appendChild(top); panel.hidden = false; sh.appendChild(panel);
     var row = el('div', 'row'), cb = el('button', 'b', 'Close'); cb.type = 'button'; cb.onclick = closeJobSheet; row.appendChild(cb); sh.appendChild(row);
-    ov.addEventListener('click', function (e) { if (e.target === ov) closeJobSheet(); });
-    document.addEventListener('keydown', jobSheetKey);
-    document.body.appendChild(ov); jobSheet = { ov: ov, panel: panel, home: home };
+    var ch = modalChrome(ov, sh, closeJobSheet);
+    document.body.appendChild(ov); jobSheet = { ov: ov, panel: panel, home: home, ch: ch };
   }
   function isHistory(j) { return CLOSED_STATES.indexOf(j.status) >= 0; }
   function drawBoard() {
@@ -1683,6 +1707,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
   }
   function closeModal(id) { $(id).hidden = true; }
   document.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { closeModal(b.getAttribute('data-close')); }; });
+  chromeStatic('bankModal'); chromeStatic('cardModal');
   ['bankModal', 'cardModal'].forEach(function (id) { $(id).addEventListener('click', function (e) { if (e.target === $(id)) closeModal(id); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal('bankModal'); closeModal('cardModal'); } });
   $('openBank').onclick = function () { $('msgB').hidden = true; $('bankConsent').checked = false; $('bankModal').hidden = false; $('bankHolder').focus(); };

@@ -187,6 +187,8 @@ body.sheet-lock { overflow:hidden; }
 .cbanner h2{color:#991b1b}
 .mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
 .mdl .box{background:#fff;max-width:520px;width:100%;padding:24px;border-radius:8px;max-height:90vh;overflow:auto}
+.mx{position:sticky;top:0;float:right;margin:-12px -12px 4px 8px;width:34px;height:34px;border-radius:50%;border:0;background:#b91c1c;color:#fff;font-size:24px;line-height:34px;padding:0;cursor:pointer;z-index:3;font-family:Arial,sans-serif}
+.mx:hover{background:#991b1b}
 .mdl h3{font-family:'Oswald',sans-serif;font-size:22px;margin:0 0 8px}
 .mdl p{font-size:16px;margin:8px 0}
 .mdl textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--border);font:inherit;font-size:16px;box-sizing:border-box}
@@ -1197,7 +1199,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         acts.appendChild(mbtn('Save ' + cur, '', async function () {
           try {
             await api('/staff/providers/' + id + '/state-rates', 'POST', { state: cur, tripPay: tpi.value, hourlyRate: h0.value, helperRate: e0.value, tradeRates: rows.map(function (x) { return { trade: x.trade, hourlyRate: x.h.value, helperRate: x.e.value }; }) });
-            await loadStateRates(id); d = stRates; flash(cur + ' rates saved.', true); loadCounts(true); draw();
+            await loadStateRates(id); d = stRates; flash(cur + ' rates saved.', true); loadCounts(true); draw(); if (close.clean) close.clean();
           } catch (er) { flash(er.message, false); }
         }));
       }
@@ -3084,10 +3086,30 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     }).catch(function (e) { flash(e.message, false); });
   }
   // ---- canceling a ticket ----
-  function openModal(title, nodes) {
+  // Every pop-up (Rich, Dec 4 2026): a red X in the corner, and clicking outside closes it. If something was typed or
+  // changed, it asks first. opts.required keeps it open until its own buttons are used.
+  function modalChrome(ov, bx, close, opts) {
+    var dirty = false;
+    bx.addEventListener('input', function () { dirty = true; }, true);
+    bx.addEventListener('change', function () { dirty = true; }, true);
+    var ask = function () { if (opts && opts.required) return; if (dirty && !window.confirm('Close without saving your changes?')) return; close(); };
+    if (!(opts && opts.required)) {
+      var x = mk('button', 'mx', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = ask;
+      bx.insertBefore(x, bx.firstChild);
+    }
+    ov.addEventListener('mousedown', function (e) { ov._downOut = e.target === ov; });
+    ov.addEventListener('click', function (e) { if (e.target === ov && ov._downOut) ask(); });
+    var key = function (e) { if (e.key === 'Escape' && document.body.lastElementChild === ov) ask(); };
+    document.addEventListener('keydown', key);
+    return { off: function () { document.removeEventListener('keydown', key); }, clean: function () { dirty = false; } };
+  }
+  function openModal(title, nodes, opts) {
     var ov = document.createElement('div'); ov.className = 'mdl'; var bx = document.createElement('div'); bx.className = 'box';
     bx.appendChild(mk('h3', '', title)); nodes.forEach(function (n) { bx.appendChild(n); }); ov.appendChild(bx); document.body.appendChild(ov);
-    return function () { ov.remove(); };
+    var ch = null, close = function () { if (ch) ch.off(); ov.remove(); };
+    ch = modalChrome(ov, bx, close, opts);
+    close.clean = ch.clean;
+    return close;
   }
   function mbtn(label, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.onclick = fn; return b; }
   function askCancelReason() {
@@ -3757,9 +3779,11 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     return Number(score).toFixed(1) + ' / 5' + (count < 3 ? ' \u2605 New (' + count + ')' : '');
   }
   function modal() {
-    var o = mk('div', 'mdl'), bx = mk('div', 'box'), x = mk('button', 'x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
-    x.onclick = function () { o.remove(); }; o.addEventListener('click', function (e) { if (e.target === o) o.remove(); });
-    bx.appendChild(x); o.appendChild(bx); document.body.appendChild(o); return { o: o, bx: bx };
+    var o = mk('div', 'mdl'), bx = mk('div', 'box');
+    o.appendChild(bx); document.body.appendChild(o);
+    var ch = null, close = function () { if (ch) ch.off(); o.remove(); };
+    ch = modalChrome(o, bx, close);
+    return { o: o, bx: bx, close: close };
   }
   async function maybeSurvey(ticketId) {
     try { var rt = await api('/staff/tickets/' + ticketId + '/rating'); if (rt.canRate) openSurvey(ticketId, rt); } catch (e) { /* optional */ }
@@ -3788,9 +3812,9 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       QS.forEach(function (q) { rowsQ[q[0]].classList.toggle('miss', !vals[q[0]]); });
       if (missing.length) { svErr.textContent = 'Please rate every question from 1 to 5. ' + (missing.length === 1 ? 'One is' : missing.length + ' are') + ' still blank (in red).'; return; }
       svErr.textContent = '';
-      try { vals.comment = cm.value; await api('/staff/tickets/' + ticketId + '/rating', 'POST', vals); m.o.remove(); flash('Thanks. Rating saved.', true); } catch (e) { flash(e.message, false); }
+      try { vals.comment = cm.value; await api('/staff/tickets/' + ticketId + '/rating', 'POST', vals); m.close(); flash('Thanks. Rating saved.', true); } catch (e) { flash(e.message, false); }
     }, 'ai-go'));
-    bar.appendChild(btn('Not now', function () { m.o.remove(); }, 'ai-no'));
+    bar.appendChild(btn('Not now', function () { m.close(); }, 'ai-no'));
     m.bx.appendChild(bar);
   }
   async function openReport(providerId) {

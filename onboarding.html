@@ -39,6 +39,8 @@ body { background: var(--concrete); }
 .small { font-size:13px; color:var(--steel); }
 .linkbtn { background:none; border:0; color:var(--steel); text-decoration:underline; cursor:pointer; font-size:14px; padding:0; }
 .modal { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:50; overflow:auto; padding:24px 12px; }
+.mx{position:sticky;top:0;float:right;margin:-14px -14px 4px 8px;width:34px;height:34px;border-radius:50%;border:0;background:#b91c1c;color:#fff;font-size:24px;line-height:34px;padding:0;cursor:pointer;z-index:3;font-family:Arial,sans-serif}
+.mx:hover{background:#991b1b}
 .modal .sheet { background:var(--paper); max-width:600px; margin:0 auto; padding:26px 28px; border:1px solid var(--border); }
 .sum p { margin:4px 0; } .sum h3 { font-size:17px; margin:18px 0 4px; }
 .done-box { text-align:center; padding:40px 20px; }
@@ -472,8 +474,32 @@ body { background: var(--concrete); }
       try { await a.tokenize(opts); } catch (e) { if (!done) { done = true; a.removeEventListener('ontokenization', h); reject(e); } }
     });
   }
+
+  // Every pop-up (Rich, Dec 4 2026): a red X in the corner, and clicking outside closes it. If something was typed or
+  // changed, it asks first. Returns { off, clean }.
+  function modalChrome(ov, sh, close, noX) {
+    var dirty = false;
+    sh.addEventListener('input', function () { dirty = true; }, true);
+    sh.addEventListener('change', function () { dirty = true; }, true);
+    var ask = function () { if (dirty && !window.confirm('Close without saving your changes?')) return; dirty = false; close(); };
+    if (!noX) { var x = document.createElement('button'); x.type = 'button'; x.className = 'mx'; x.textContent = '×'; x.setAttribute('aria-label', 'Close'); x.onclick = ask; sh.insertBefore(x, sh.firstChild); }
+    ov.addEventListener('mousedown', function (e) { ov._downOut = e.target === ov; });
+    ov.addEventListener('click', function (e) { if (e.target === ov && ov._downOut) ask(); });
+    var key = function (e) { if (e.key === 'Escape' && !ov.hidden && ov.isConnected) ask(); };
+    document.addEventListener('keydown', key);
+    return { off: function () { document.removeEventListener('keydown', key); }, clean: function () { dirty = false; }, ask: ask };
+  }
+  // The fixed pop-ups in the page (bank, card): same X and outside click; "dirty" resets each time one opens.
+  function chromeStatic(id) {
+    var ov = document.getElementById(id); if (!ov) return;
+    var sh = ov.querySelector('.sheet');
+    var old = sh.querySelector('button.linkbtn[data-close]'); if (old) old.remove();
+    var ch = modalChrome(ov, sh, function () { ov.hidden = true; });
+    new MutationObserver(function () { if (!ov.hidden) ch.clean(); }).observe(ov, { attributes: true, attributeFilter: ['hidden'] });
+  }
+
   document.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { $(b.getAttribute('data-close')).hidden = true; }; });
-  ['bankModal', 'cardModal'].forEach(function (id) { $(id).addEventListener('click', function (e) { if (e.target === $(id)) $(id).hidden = true; }); });
+  chromeStatic('bankModal'); chromeStatic('cardModal');
   $('bankLinkBtn').onclick = async function () {
     var name = $('bankHolder').value.trim();
     if (name.length < 2) return flash($('msgB'), 'Enter the name on the bank account.', false);
