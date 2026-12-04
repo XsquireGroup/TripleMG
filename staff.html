@@ -4055,6 +4055,8 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       });
     }
     if (st === 7) {
+      // One click, one job (Dec 4 2026): the button is off while the job is created and the providers are alerted.
+      if (wz.saving) return; wz.saving = true; var nb = $('wNext'), nbText = nb.textContent; nb.disabled = true; nb.textContent = 'Creating job...';
       try {
         var res = await api('/staff/tickets', 'POST', { customerId: $('wCust').value, worksiteId: $('wSite').value, trade: $('wTrade').value, trades: checkedTrades($('wTrades')), title: $('wTitle').value, description: $('wDesc').value, priority: $('wPri').value, assignToMe: $('wMine').checked, customerNte: $('wCN').value, providerNte: $('wPN').value, pricingMode: $('wPrice').value });
         var failedPh = 0;
@@ -4065,6 +4067,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         flash('Ticket ' + res.jobNumber + ' created and waiting assignment.' + (failedPh ? ' ' + failedPh + ' photo(s) did not upload; add them on the ticket.' : ''), !failedPh);
         openTicket(res.id);
       } catch (e) { flash(e.message, false); }
+      finally { wz.saving = false; nb.disabled = false; nb.textContent = nbText; }
       return;
     }
     wz.step++; wizDraw();
