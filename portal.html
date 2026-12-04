@@ -754,11 +754,30 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     return b;
   }
   function clock(iso) { var d = new Date(iso); return isNaN(d.getTime()) ? '' : d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' on ' + d.toLocaleDateString([], { month: 'short', day: 'numeric' }); }
-  function here() {
-    return new Promise(function (res) {
-      if (!navigator.geolocation) return res(null);
-      navigator.geolocation.getCurrentPosition(function (p) { res({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }); }, function () { res(null); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
-    });
+  // Location for check in/out (Dec 4 2026). Inside TriadX it asks the phone directly (more reliable than the web view);
+  // in a browser it uses the browser. GPS first, then a quicker rough fix if GPS is slow indoors. Never throws.
+  // Resolves to { lat, lng, accuracy } or { error: 'denied' | 'off' | 'timeout' }.
+  var hereWhy = '';
+  async function here() {
+    hereWhy = '';
+    var C = window.Capacitor, G = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Geolocation;
+    var ok = function (p) { return { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }; };
+    if (G) {
+      try {
+        var perm = await G.checkPermissions();
+        if (perm.location !== 'granted' && perm.coarseLocation !== 'granted') perm = await G.requestPermissions();
+        if (perm.location !== 'granted' && perm.coarseLocation !== 'granted') { hereWhy = 'denied'; return null; }
+      } catch (e) { hereWhy = /disabled|not enabled|location services/i.test(String(e && e.message)) ? 'off' : 'denied'; return null; }
+      try { return ok(await G.getCurrentPosition({ enableHighAccuracy: true, timeout: 15000, maximumAge: 0 })); } catch (e) { /* try a rough fix */ }
+      try { return ok(await G.getCurrentPosition({ enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 })); }
+      catch (e) { hereWhy = /disabled|not enabled|location services/i.test(String(e && e.message)) ? 'off' : 'timeout'; return null; }
+    }
+    if (!navigator.geolocation) { hereWhy = 'off'; return null; }
+    var once = function (opts) { return new Promise(function (res, rej) { navigator.geolocation.getCurrentPosition(function (p) { res(ok(p)); }, rej, opts); }); };
+    try { return await once({ enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }); }
+    catch (e) { if (e && e.code === 1) { hereWhy = 'denied'; return null; } }
+    try { return await once({ enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }); }
+    catch (e) { hereWhy = e && e.code === 1 ? 'denied' : e && e.code === 2 ? 'off' : 'timeout'; return null; }
   }
   // Check in / check out. The phone shares its position once, when the button is tapped. A check-in is never refused for location: TMG is just told when it looks off.
   function checkinBox(j) {
@@ -779,7 +798,10 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       btn.disabled = true; btn.textContent = 'Getting your location…';
       try {
         var pos = await here();
-        if (!pos && !confirm('Your phone did not share its location. You can still check ' + dir + ', but TMG will be asked to review it. Continue?')) { btn.disabled = false; btn.textContent = old; return; }
+        var why = hereWhy === 'denied' ? 'Location is not allowed for TriadX. Turn it on in your phone settings (Apps, TriadX, Permissions, Location).'
+          : hereWhy === 'off' ? 'Your phone\'s location is turned off. Turn on Location in your quick settings.'
+          : 'Your phone could not find your location in time. Step near a window or outside and try again.';
+        if (!pos && !confirm(why + '\n\nYou can still check ' + dir + ' now, but TMG will be asked to review it. Continue?')) { btn.disabled = false; btn.textContent = old; return; }
         var r = await api('/provider/jobs/' + j.id + '/checkin', 'POST', pos ? { direction: dir, lat: pos.lat, lng: pos.lng, accuracy: pos.accuracy } : { direction: dir });
         flash(r.message || 'Done.', !r.flagged);
       } catch (e) { flash(e.message, false); }
@@ -2049,6 +2071,9 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     camOpen = true;
     var shots = [], facing = 'environment', stream = null, track = null, torchOn = false;
     var ov = el('div', 'cam'), vid = el('video'); vid.setAttribute('playsinline', ''); vid.muted = true; vid.autoplay = true;
+    // Android shows a play icon on an empty video; a blank poster and a fade-in hide it until the camera is live.
+    vid.poster = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; vid.style.opacity = '0';
+    vid.addEventListener('playing', function () { vid.style.opacity = '1'; });
     var flashEl = el('div', 'cam-flash');
     var top = el('div', 'cam-top'), count = el('div', 'cam-count', 'Take your photos');
     var flip = el('button', 'cam-ic', 'Flip'), torch = el('button', 'cam-ic', 'Flash off'); flip.type = torch.type = 'button'; torch.hidden = true;
