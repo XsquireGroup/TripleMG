@@ -436,9 +436,26 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
   function signIn() { app.loginRedirect({ scopes: SCOPES }); }
   document.getElementById('signIn').onclick = signIn;
   document.getElementById('tryAgain').onclick = signIn;
-  document.getElementById('signOut').onclick = function () {
+  document.getElementById('signOut').onclick = async function () {
+    if (pushToken) { try { await api('/provider/push/unregister', 'POST', { token: pushToken }); } catch (e) { /* signing out anyway */ } }
     app.logoutRedirect({ postLogoutRedirectUri: window.location.origin + window.location.pathname });
   };
+  // Push notifications in the TriadX app (Dec 3 2026). Only runs inside the app; a browser skips it.
+  var pushToken = null, pushReady = false;
+  function setupPush() {
+    var C = window.Capacitor, P = C && C.Plugins && C.Plugins.PushNotifications;
+    if (pushReady || !P || !C.isNativePlatform || !C.isNativePlatform()) return;
+    pushReady = true;
+    P.addListener('registration', async function (t) {
+      pushToken = t.value;
+      try { await api('/provider/push/register', 'POST', { token: t.value, platform: C.getPlatform() }); } catch (e) { /* tries again next sign-in */ }
+    });
+    P.addListener('pushNotificationReceived', function () { try { loadBoard(); } catch (e) { /* ignore */ } });
+    P.addListener('pushNotificationActionPerformed', function () { try { show('board'); loadBoard(); } catch (e) { /* ignore */ } });
+    P.checkPermissions().then(function (r) {
+      return r.receive === 'granted' ? r : P.requestPermissions();
+    }).then(function (r) { if (r.receive === 'granted') P.register(); }).catch(function () { /* no push on this phone */ });
+  }
 
   var acct = null;
   var $ = function (id) { return document.getElementById(id); };
@@ -2040,7 +2057,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       if (data.kind === 'provider') {
         $('welcome2').textContent = 'Welcome, ' + data.name;
         $('role2').textContent = 'Provider';
-        show('board'); loadBoard(); loadSms();
+        show('board'); loadBoard(); loadSms(); setupPush();
         var go = null; try { go = sessionStorage.getItem('tmgGo'); sessionStorage.removeItem('tmgGo'); } catch (e) { /* ignore */ }
         if (go === 'bank') openProvSettings().then(function () { var bb = $('pSetBank'); if (bb && bb.scrollIntoView) bb.scrollIntoView({ block: 'start' }); });
         return;
