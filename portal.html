@@ -33,6 +33,21 @@ button.btn { cursor:pointer; background:var(--red); color:var(--paper); border-c
 .job h3 { font-size:18px; margin:0 0 4px; }
 .job .meta { font-size:13px; color:var(--steel); margin-bottom:8px; }
 .job .pay { font-weight:700; }
+.aq{max-width:460px!important}
+.aqk{font-size:13px;font-weight:700;color:#219591;margin:0 0 6px}
+.aqbar{height:5px;background:#e5e7eb;border-radius:3px;margin:0 0 6px;overflow:hidden}.aqbar i{display:block;height:5px;background:#219591}
+.aqn{font-size:13px;color:#6b7280;margin:0 0 14px}
+.aqq{font-size:19px;font-weight:700;line-height:1.35;margin:0 0 16px}
+.aqyn{display:flex;gap:10px}
+.aqb{flex:1;min-height:56px;font:inherit;font-size:17px;font-weight:700;background:#fff;color:#111;border:2px solid #d1d5db;border-radius:8px;cursor:pointer}
+.aqb.on{border-color:#219591;color:#219591;background:#ecfdf8}
+.aqin{width:100%;box-sizing:border-box;padding:12px;font:inherit;font-size:16px;border:1px solid #d1d5db;border-radius:6px}
+.aqnext{display:flex;justify-content:flex-end;margin-top:12px}
+.aqgo{background:#219591;color:#fff;border:0;border-radius:6px;font:inherit;font-weight:700;font-size:15px;padding:11px 22px;min-height:44px;cursor:pointer}
+.aqw{background:#fef2f2;border:2px solid #b91c1c;color:#7f1d1d;border-radius:8px;padding:12px 14px;margin-top:14px}.aqw b{display:block;color:#b91c1c;margin-bottom:4px}.aqw p{margin:0 0 10px;font-size:15px}
+.aqf{display:flex;justify-content:space-between;align-items:center;margin-top:18px;border-top:1px solid #e5e7eb;padding-top:12px}
+.aqlink{background:none;border:0;color:#4b5563;font:inherit;font-size:14px;cursor:pointer;padding:6px 2px;text-decoration:underline}
+.aqov{display:flex;align-items:center;justify-content:center}
 .mx{position:sticky;top:0;float:right;margin:-14px -14px 4px 8px;width:34px;height:34px;border-radius:50%;border:0;background:#b91c1c;color:#fff;font-size:24px;line-height:34px;padding:0;cursor:pointer;z-index:3;font-family:Arial,sans-serif}
 .mx:hover{background:#991b1b}
 .modal { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:50; overflow:auto; padding:24px 12px; }
@@ -580,6 +595,63 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     new MutationObserver(function () { if (!ov.hidden) ch.clean(); }).observe(ov, { attributes: true, attributeFilter: ['hidden'] });
   }
 
+  // A.R.C.H. job questions (Rich, Dec 4 2026): one question at a time in a pop-up over the ticket. Yes/No moves on by itself;
+  // a typed answer needs Next (or Enter). An answer that carries a warning stops on the warning until "Got it".
+  // done(answers) gets [{ q, a }] for the questions answered; closing early gives [].
+  function archAsk(guide, done) {
+    var qs = guide.questions || [], ans = [], i = 0, finished = false;
+    var ov = document.createElement('div'); ov.className = 'modal aqov'; var sh = document.createElement('div'); sh.className = 'sheet aq'; ov.appendChild(sh); document.body.appendChild(ov);
+    var close = function () { if (ch) ch.off(); ov.remove(); if (!finished) { finished = true; done([]); } };
+    var ch = modalChrome(ov, sh, close);
+    var body = document.createElement('div'); sh.appendChild(body);
+    var mkE = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    var finish = function () { finished = true; if (ch) ch.off(); ov.remove(); done(ans.filter(function (a) { return a && a.a; })); };
+    var go = function (d) { i += d; if (i >= qs.length) return finish(); if (i < 0) i = 0; draw(); };
+    var record = function (v) { ans[i] = { q: qs[i].text, a: v }; sh.dispatchEvent(new Event('change', { bubbles: true })); };
+    function draw() {
+      body.innerHTML = ''; var q = qs[i];
+      body.appendChild(mkE('div', 'aqk', 'A.R.C.H. · ' + guide.name));
+      var bar = mkE('div', 'aqbar'), fill = mkE('i'); fill.style.width = Math.round(((i + 1) / qs.length) * 100) + '%'; bar.appendChild(fill); body.appendChild(bar);
+      body.appendChild(mkE('div', 'aqn', 'Question ' + (i + 1) + ' of ' + qs.length));
+      body.appendChild(mkE('div', 'aqq', q.text));
+      var warn = mkE('div', 'aqw'); warn.hidden = true;
+      var prev = ans[i] ? ans[i].a : '';
+      if (q.kind === 'yn') {
+        var row = mkE('div', 'aqyn');
+        ['Yes', 'No'].forEach(function (v) {
+          var b = mkE('button', 'aqb' + (prev === v ? ' on' : ''), v); b.type = 'button';
+          b.onclick = function () {
+            record(v); Array.prototype.forEach.call(row.children, function (c) { c.className = 'aqb' + (c === b ? ' on' : ''); });
+            if (q.warnOn && q.warning && v.toLowerCase() === q.warnOn) {
+              warn.innerHTML = ''; warn.appendChild(mkE('b', null, 'Important')); warn.appendChild(mkE('p', null, q.warning));
+              var ok = mkE('button', 'aqgo', 'Got it'); ok.type = 'button'; ok.onclick = function () { go(1); }; warn.appendChild(ok); warn.hidden = false; ok.focus();
+            } else { warn.hidden = true; setTimeout(function () { go(1); }, 180); }
+          };
+          row.appendChild(b);
+        });
+        body.appendChild(row);
+      } else {
+        var inp = mkE('input', 'aqin'); inp.maxLength = 500; inp.value = prev || ''; inp.placeholder = 'Type your answer';
+        inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); nx.click(); } };
+        body.appendChild(inp);
+        var nx = mkE('button', 'aqgo', i === qs.length - 1 ? 'Done' : 'Next'); nx.type = 'button';
+        nx.onclick = function () { if (inp.value.trim()) record(inp.value.trim()); else ans[i] = null; go(1); };
+        var nr = mkE('div', 'aqnext'); nr.appendChild(nx); body.appendChild(nr);
+        setTimeout(function () { inp.focus(); }, 30);
+      }
+      body.appendChild(warn);
+      var foot = mkE('div', 'aqf');
+      var bk = mkE('button', 'aqlink', '← Back'); bk.type = 'button'; bk.style.visibility = i ? 'visible' : 'hidden'; bk.onclick = function () { go(-1); };
+      var sk = mkE('button', 'aqlink', 'Skip'); sk.type = 'button'; sk.onclick = function () { ans[i] = null; go(1); };
+      foot.appendChild(bk); foot.appendChild(sk); body.appendChild(foot);
+    }
+    draw();
+  }
+  // The answers go under the cleaned-up description so the provider sees them on the job.
+  function archAnswerText(answers) {
+    if (!answers || !answers.length) return '';
+    return '\n\nAnswers to A.R.C.H. questions:\n' + answers.map(function (a) { return '- ' + a.q + ' ' + a.a; }).join('\n');
+  }
   // ---- bill form: opens as a pop-up screen ----
   async function openBillForm(j) {
     var f;
@@ -1119,22 +1191,31 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     bt.disabled = true; var old = bt.textContent; bt.textContent = 'A.R.C.H. is reading...';
     try {
       var r = await api('/customer/ai/clean-request', 'POST', { title: ttl.value, description: desc.value });
+      bt.disabled = false; bt.textContent = old;
+      // A job on TMG's list asks its questions first, then the suggestion shows with the answers under it.
+      if (r.guide && r.guide.questions && r.guide.questions.length) archAsk(r.guide, function (ans) { archShow(r, ans); }); else archShow(r, []);
+    } catch (e) { flash(e.message, false); bt.disabled = false; bt.textContent = old; }
+  });
+  var nArchPick = null;
+  function archShow(r, ans) {
+    var out = document.getElementById('nArchOut'), desc = document.getElementById('nDesc'), ttl = document.getElementById('nTitle');
+    var full = r.description + archAnswerText(ans);
+    {
       var box = document.createElement('div'); box.style.cssText = 'margin-top:12px;border-left:4px solid #1d4ed8;padding:4px 0 4px 14px';
       var h = document.createElement('b'); h.textContent = 'A.R.C.H. suggests'; box.appendChild(h);
       var t1 = document.createElement('p'); t1.style.cssText = 'font-weight:700;margin:8px 0 4px'; t1.textContent = r.title; box.appendChild(t1);
-      var d1 = document.createElement('p'); d1.style.cssText = 'margin:0 0 8px;white-space:pre-wrap'; d1.textContent = r.description; box.appendChild(d1);
+      var d1 = document.createElement('p'); d1.style.cssText = 'margin:0 0 8px;white-space:pre-wrap'; d1.textContent = full; box.appendChild(d1);
       if (r.questions && r.questions.length) {
         var qh = document.createElement('p'); qh.style.cssText = 'margin:8px 0 2px;font-weight:600;color:#c2410c'; qh.textContent = 'Worth adding if you know it:'; box.appendChild(qh);
         r.questions.forEach(function (q) { var qp = document.createElement('p'); qp.style.cssText = 'margin:0;color:#c2410c'; qp.textContent = '\u2022 ' + q; box.appendChild(qp); });
       }
       var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:10px';
       var use = document.createElement('button'); use.type = 'button'; use.className = 'b b-green'; use.textContent = 'Use this';
-      use.onclick = function () { ttl.value = r.title; desc.value = r.description; out.innerHTML = ''; flash('Edits applied. Review them, then send.', true); };
+      use.onclick = function () { ttl.value = r.title; desc.value = full; nArchPick = r.guide ? { id: r.guide.id, answers: ans } : null; out.innerHTML = ''; flash('Edits applied. Review them, then send.', true); };
       var no = document.createElement('button'); no.type = 'button'; no.className = 'b b-red-o'; no.textContent = 'Discard'; no.onclick = function () { out.innerHTML = ''; };
       row.appendChild(use); row.appendChild(no); box.appendChild(row); out.appendChild(box);
-    } catch (e) { flash(e.message, false); }
-    bt.disabled = false; bt.textContent = old;
-  });
+    }
+  }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function money(n) { return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function when(v) { var d = new Date(String(v).indexOf('Z') < 0 && String(v).indexOf('+') < 0 ? v + 'Z' : v); return isNaN(d) ? '' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
@@ -2226,8 +2307,8 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       var files = nPicked.slice(0, 5);
       var arr = await Promise.all(files.map(shrink));
       var r = await api('/customer/jobs', 'POST', { siteId: $('nSite').value, trade: $('nTrade').value, title: $('nTitle').value, description: $('nDesc').value,
-        priority: $('nPri').value, nte: $('nNte').value, onsite: onsiteBody(), photos: arr.map(function (a) { return { filename: a.filename, dataBase64: a.dataBase64 }; }) });
-      ['nTitle', 'nDesc', 'nNte', 'nFiles'].forEach(function (i) { $(i).value = ''; }); nPicked = []; drawPrev(); loadOnsite();
+        priority: $('nPri').value, nte: $('nNte').value, onsite: onsiteBody(), jobGuideId: nArchPick ? nArchPick.id : undefined, archAnswers: nArchPick ? nArchPick.answers : undefined, photos: arr.map(function (a) { return { filename: a.filename, dataBase64: a.dataBase64 }; }) });
+      ['nTitle', 'nDesc', 'nNte', 'nFiles'].forEach(function (i) { $(i).value = ''; }); nPicked = []; nArchPick = null; $('nArchOut').innerHTML = ''; drawPrev(); loadOnsite();
       await loadCustBoard();
       cflash('msg3', 'Request ' + r.jobNumber + ' sent. TMG will review it and schedule a provider.' + (r.photosSaved < r.photosSent ? ' Some photos did not upload; add them from the job page.' : ''), true);
     } catch (e) { cflash('msg5', e.message, false); }

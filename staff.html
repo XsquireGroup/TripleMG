@@ -187,6 +187,36 @@ body.sheet-lock { overflow:hidden; }
 .cbanner h2{color:#991b1b}
 .mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
 .mdl .box{background:#fff;max-width:520px;width:100%;padding:24px;border-radius:8px;max-height:90vh;overflow:auto}
+.aq{max-width:460px!important}
+.aqk{font-size:13px;font-weight:700;color:#219591;margin:0 0 6px}
+.aqbar{height:5px;background:#e5e7eb;border-radius:3px;margin:0 0 6px;overflow:hidden}.aqbar i{display:block;height:5px;background:#219591}
+.aqn{font-size:13px;color:#6b7280;margin:0 0 14px}
+.aqq{font-size:19px;font-weight:700;line-height:1.35;margin:0 0 16px}
+.aqyn{display:flex;gap:10px}
+.aqb{flex:1;min-height:56px;font:inherit;font-size:17px;font-weight:700;background:#fff;color:#111;border:2px solid #d1d5db;border-radius:8px;cursor:pointer}
+.aqb.on{border-color:#219591;color:#219591;background:#ecfdf8}
+.aqin{width:100%;box-sizing:border-box;padding:12px;font:inherit;font-size:16px;border:1px solid #d1d5db;border-radius:6px}
+.aqnext{display:flex;justify-content:flex-end;margin-top:12px}
+.aqgo{background:#219591;color:#fff;border:0;border-radius:6px;font:inherit;font-weight:700;font-size:15px;padding:11px 22px;min-height:44px;cursor:pointer}
+.aqw{background:#fef2f2;border:2px solid #b91c1c;color:#7f1d1d;border-radius:8px;padding:12px 14px;margin-top:14px}.aqw b{display:block;color:#b91c1c;margin-bottom:4px}.aqw p{margin:0 0 10px;font-size:15px}
+.aqf{display:flex;justify-content:space-between;align-items:center;margin-top:18px;border-top:1px solid #e5e7eb;padding-top:12px}
+.aqlink{background:none;border:0;color:#4b5563;font:inherit;font-size:14px;cursor:pointer;padding:6px 2px;text-decoration:underline}
+.aqov{display:flex;align-items:center;justify-content:center}
+.mdl .box.jgx{max-width:760px}
+.jgf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;margin-top:8px}
+.jgf label,.jgql{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px;color:var(--steel)}
+.jgql{margin:18px 0 6px}
+.jgf input,.jgf select,.jgf textarea,.jgq input,.jgq select{width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--border);font:inherit;font-size:15px;background:#fff}
+.jgf textarea{min-height:60px}
+.jgwide{grid-column:1/-1}
+.jgc{padding:9px 0;font-weight:700}
+.jgq{border:1px solid var(--border);padding:8px;margin-bottom:8px;background:#fafafa}
+.jgqt{display:flex;gap:6px;align-items:center}.jgqt input{flex:1}.jgqt select{width:140px;flex:none}
+.jgn{flex:none;width:22px;text-align:center;font-weight:700;color:var(--steel)}
+.jgi{flex:none;width:34px;height:36px;border:1px solid var(--border);background:#fff;font-size:16px;cursor:pointer}.jgi[disabled]{opacity:.35;cursor:default}.jgr{color:#b91c1c;font-size:20px}
+.jgwr{display:flex;gap:6px;margin:6px 0 0 28px}.jgwr select{width:150px;flex:none}.jgwr input{flex:1}
+.jgadd{background:#fff;border:2px dashed var(--border);width:100%;padding:10px;font:inherit;font-weight:700;cursor:pointer;color:#219591}
+.jgtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 4px}.jgtop input,.jgtop select{padding:9px;border:1px solid var(--border);font:inherit;font-size:15px;background:#fff}.jgtop input{flex:1;min-width:160px}.jgtop select{width:auto}
 .mx{position:sticky;top:0;float:right;margin:-12px -12px 4px 8px;width:34px;height:34px;border-radius:50%;border:0;background:#b91c1c;color:#fff;font-size:24px;line-height:34px;padding:0;cursor:pointer;z-index:3;font-family:Arial,sans-serif}
 .mx:hover{background:#991b1b}
 .mdl h3{font-family:'Oswald',sans-serif;font-size:22px;margin:0 0 8px}
@@ -332,7 +362,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   <img src="index-1-ce390515eb.png" alt="Triple Maintenance Group">
   <button class="linkbtn" id="signOut" hidden>Sign out</button>
 </div></div>
-<div class="bar" id="bar" hidden><div class="wrap"><span class="on" data-tab="tickets">Tickets</span><span data-tab="customers">Customers<i class="cnt" id="cntCust" hidden></i></span><span data-tab="providers">Providers<i class="cnt" id="cntProv" hidden></i></span><span data-tab="team" id="teamTab" hidden>Team</span><span data-tab="reports" id="repTab" hidden>Reports</span><span data-tab="payouts" id="payTab" hidden>Payouts</span></div></div>
+<div class="bar" id="bar" hidden><div class="wrap"><span class="on" data-tab="tickets">Tickets</span><span data-tab="customers">Customers<i class="cnt" id="cntCust" hidden></i></span><span data-tab="providers">Providers<i class="cnt" id="cntProv" hidden></i></span><span data-tab="team" id="teamTab" hidden>Team</span><span data-tab="reports" id="repTab" hidden>Reports</span><span data-tab="payouts" id="payTab" hidden>Payouts</span><span data-tab="arch" id="archTab" hidden>A.R.C.H.</span></div></div>
 
 <div class="wrap">
   <div class="card" id="signedOut" hidden>
@@ -707,6 +737,15 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
           <div><label for="tNum">Or enter employee number</label><input id="tNum" type="number" min="1" required></div>
           <div><button type="submit">Allow</button></div>
         </form>
+      </div>
+    </div>
+
+    <div id="viewArch" hidden>
+      <div class="panel">
+        <h2>A.R.C.H. job list</h2>
+        <div class="jgtop"><input id="jgSearch" placeholder="Search jobs"><select id="jgTrade"><option value="">All trades</option></select><button type="button" class="newbtn" id="jgAdd">+ Add job</button></div>
+        <table class="t" id="jgTable"><thead><tr><th>Job type</th><th>Trade</th><th>Priority</th><th style="text-align:right">Provider NTE</th><th style="text-align:right">Customer NTE</th></tr></thead><tbody></tbody></table>
+        <p class="small" id="jgCount"></p>
       </div>
     </div>
 
@@ -1861,6 +1900,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     if (h === '#team' && me && me.role === 'owner') return loadTeam();
     if ((h === '#reports' || h === '#report') && me && me.role === 'owner') return loadReports();
     if (h.indexOf('#payouts') === 0 && me && me.role === 'owner') return loadPayouts();
+    if (h === '#arch' && me && me.role === 'owner') return loadArch();
     if ((m = /^#ticket\/([0-9a-fA-F-]{36})$/.exec(h))) return openTicket(m[1]);
     if (h === '#new-ticket') return startWizard();
     return loadTickets();
@@ -1874,9 +1914,9 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
 
   // ---- tabs ----
   function view(name) {
-    ['viewTickets', 'viewWizard', 'viewTicket', 'viewCustomers', 'viewCustomer', 'viewProviders', 'viewProvider', 'viewTeam', 'viewReports', 'viewReportResult', 'viewPayouts'].forEach(function (v) { $(v).hidden = true; });
+    ['viewTickets', 'viewWizard', 'viewTicket', 'viewCustomers', 'viewCustomer', 'viewProviders', 'viewProvider', 'viewTeam', 'viewReports', 'viewReportResult', 'viewPayouts', 'viewArch'].forEach(function (v) { $(v).hidden = true; });
     $(name).hidden = false; loadCounts(false);
-    var tab = ({viewTickets:'tickets', viewWizard:'tickets', viewTicket:'tickets', viewProviders:'providers', viewProvider:'providers', viewTeam:'team', viewReports:'reports', viewReportResult:'reports', viewPayouts:'payouts'})[name] || 'customers';
+    var tab = ({viewTickets:'tickets', viewWizard:'tickets', viewTicket:'tickets', viewProviders:'providers', viewProvider:'providers', viewTeam:'team', viewReports:'reports', viewReportResult:'reports', viewPayouts:'payouts', viewArch:'arch'})[name] || 'customers';
     document.querySelectorAll('.bar span[data-tab]').forEach(function (s) {
       s.className = (s.getAttribute('data-tab') === tab) ? 'on' : '';
     });
@@ -1897,7 +1937,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     s.onclick = function () {
       if (stayToPost()) return;
       var t = s.getAttribute('data-tab');
-      if (t === 'customers') loadCustomers(); else if (t === 'providers') loadProviders(); else if (t === 'team') loadTeam(); else if (t === 'reports') loadReports(); else if (t === 'payouts') loadPayouts(); else loadTickets();
+      if (t === 'customers') loadCustomers(); else if (t === 'providers') loadProviders(); else if (t === 'team') loadTeam(); else if (t === 'reports') loadReports(); else if (t === 'payouts') loadPayouts(); else if (t === 'arch') loadArch(); else loadTickets();
     };
   });
 
@@ -4022,7 +4062,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       wz.lookups = await api('/staff/lookups'); wz.step = 1;
       var cs = $('wCust'); clear(cs); opt(cs, '', 'Choose a customer...');
       wz.lookups.customers.forEach(function (c) { opt(cs, c.id, c.name); });
-      ['wTrade', 'wTitle', 'wDesc', 'wCN', 'wPN'].forEach(function (i) { $(i).value = ''; }); $('wPri').value = 'normal'; $('wMargin').textContent = ''; wzPhotos = []; drawWizPhotos(); wzAi = { key: '', list: [] }; clear($('wTrades'));
+      ['wTrade', 'wTitle', 'wDesc', 'wCN', 'wPN'].forEach(function (i) { $(i).value = ''; }); $('wPri').value = 'normal'; $('wMargin').textContent = ''; wz.guide = null; clear($('wArchOut')); wzPhotos = []; drawWizPhotos(); wzAi = { key: '', list: [] }; clear($('wTrades'));
       view('viewWizard'); wizDraw();
     } catch (e) { flash(e.message, false); }
   }
@@ -4033,21 +4073,39 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     bt.disabled = true; var old = bt.textContent; bt.textContent = 'A.R.C.H. is reading...';
     try {
       var r = await api('/staff/ai/clean-request', 'POST', { title: $('wTitle').value, description: $('wDesc').value });
+      bt.disabled = false; bt.textContent = old;
+      // A job on the A.R.C.H. list asks its questions first (ask the caller), then fills trade, priority and both NTEs.
+      if (r.guide && r.guide.questions && r.guide.questions.length) archAsk(r.guide, function (ans) { wizArchShow(r, ans); }); else wizArchShow(r, []);
+    } catch (e) { flash(e.message, false); bt.disabled = false; bt.textContent = old; }
+  };
+  function wizArchShow(r, ans) {
+    var out = $('wArchOut'); clear(out);
+    var g = r.guide, full = r.description + archAnswerText(ans);
+    {
       var box = document.createElement('div'); box.style.cssText = 'margin-top:12px;border-left:4px solid #1d4ed8;padding:4px 0 4px 14px';
       var l1 = document.createElement('b'); l1.textContent = 'A.R.C.H. suggests'; box.appendChild(l1);
       var t1 = document.createElement('p'); t1.style.cssText = 'font-weight:700;margin:8px 0 4px'; t1.textContent = r.title; box.appendChild(t1);
-      var d1 = document.createElement('p'); d1.style.cssText = 'margin:0 0 8px;white-space:pre-wrap'; d1.textContent = r.description; box.appendChild(d1);
+      var d1 = document.createElement('p'); d1.style.cssText = 'margin:0 0 8px;white-space:pre-wrap'; d1.textContent = full; box.appendChild(d1);
+      if (g) { var gl = document.createElement('p'); gl.style.cssText = 'margin:4px 0 8px;font-weight:700;color:#219591'; gl.textContent = 'Job type: ' + g.name + ' \u00b7 ' + g.trade + ' \u00b7 ' + g.priority + ' \u00b7 Provider NTE ' + jgMoney(g.providerNte) + ' \u00b7 Customer NTE ' + jgMoney(g.customerNte); box.appendChild(gl); }
       if (r.questions && r.questions.length) {
         var qh = document.createElement('p'); qh.style.cssText = 'margin:8px 0 2px;font-weight:600;color:#c2410c'; qh.textContent = 'Worth asking the customer:'; box.appendChild(qh);
         r.questions.forEach(function (q) { var qp = document.createElement('p'); qp.style.cssText = 'margin:0;color:#c2410c'; qp.textContent = '\u2022 ' + q; box.appendChild(qp); });
       }
       var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:10px';
-      row.appendChild(btn('Use this', function () { $('wTitle').value = r.title; $('wDesc').value = r.description; clear(out); flash('A.R.C.H. edits applied. Review them, then continue.', true); }, 'ai-go'));
+      row.appendChild(btn('Use this', function () {
+        $('wTitle').value = r.title; $('wDesc').value = full; clear(out);
+        if (g) {
+          wz.guide = { id: g.id, answers: ans };
+          if (TRADES.indexOf(g.trade) >= 0 && g.trade !== $('wTrade').value) { $('wTrade').value = g.trade; drawTradeBoxes($('wTrades'), g.trade, checkedTrades($('wTrades')), wzAi.list); }
+          $('wPri').value = g.priority;
+          if (g.providerNte != null) { $('wPN').value = Number(g.providerNte).toFixed(2); $('wCN').value = Number(g.customerNte).toFixed(2); $('wMargin').textContent = marginText(); }
+        }
+        flash(g ? 'A.R.C.H. edits applied, with the trade, priority and NTEs for ' + g.name + '. Change any of them on the next steps.' : 'A.R.C.H. edits applied. Review them, then continue.', true);
+      }, 'ai-go'));
       row.appendChild(btn('Discard', function () { clear(out); }, 'ai-no'));
       box.appendChild(row); out.appendChild(box);
-    } catch (e) { flash(e.message, false); }
-    bt.disabled = false; bt.textContent = old;
-  };
+    }
+  }
   $('wBack').onclick = function () { if (wz.step > 1) { wz.step--; wizDraw(); } };
   function marginText() {
     var c = Number($('wCN').value), p = Number($('wPN').value);
@@ -4082,7 +4140,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       // One click, one job (Dec 4 2026): the button is off while the job is created and the providers are alerted.
       if (wz.saving) return; wz.saving = true; var nb = $('wNext'), nbText = nb.textContent; nb.disabled = true; nb.textContent = 'Creating job...';
       try {
-        var res = await api('/staff/tickets', 'POST', { customerId: $('wCust').value, worksiteId: $('wSite').value, trade: $('wTrade').value, trades: checkedTrades($('wTrades')), title: $('wTitle').value, description: $('wDesc').value, priority: $('wPri').value, assignToMe: $('wMine').checked, customerNte: $('wCN').value, providerNte: $('wPN').value, pricingMode: $('wPrice').value });
+        var res = await api('/staff/tickets', 'POST', { customerId: $('wCust').value, worksiteId: $('wSite').value, trade: $('wTrade').value, trades: checkedTrades($('wTrades')), title: $('wTitle').value, description: $('wDesc').value, priority: $('wPri').value, assignToMe: $('wMine').checked, customerNte: $('wCN').value, providerNte: $('wPN').value, pricingMode: $('wPrice').value, jobGuideId: wz.guide ? wz.guide.id : undefined, archAnswers: wz.guide ? wz.guide.answers : undefined });
         var failedPh = 0;
         for (var pi = 0; pi < wzPhotos.length; pi++) {
           try { await api('/staff/tickets/' + res.id + '/photos', 'POST', { filename: wzPhotos[pi].filename, dataBase64: wzPhotos[pi].dataBase64 }); } catch (pe) { failedPh++; }
@@ -4321,6 +4379,153 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     } catch (e) { flash(e.message, false); }
   };
 
+  // A.R.C.H. job questions (Rich, Dec 4 2026): one question at a time in a pop-up over the ticket. Yes/No moves on by itself;
+  // a typed answer needs Next (or Enter). An answer that carries a warning stops on the warning until "Got it".
+  // done(answers) gets [{ q, a }] for the questions answered; closing early gives [].
+  function archAsk(guide, done) {
+    var qs = guide.questions || [], ans = [], i = 0, finished = false;
+    var ov = document.createElement('div'); ov.className = 'mdl aqov'; var sh = document.createElement('div'); sh.className = 'box aq'; ov.appendChild(sh); document.body.appendChild(ov);
+    var close = function () { if (ch) ch.off(); ov.remove(); if (!finished) { finished = true; done([]); } };
+    var ch = modalChrome(ov, sh, close);
+    var body = document.createElement('div'); sh.appendChild(body);
+    var mkE = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    var finish = function () { finished = true; if (ch) ch.off(); ov.remove(); done(ans.filter(function (a) { return a && a.a; })); };
+    var go = function (d) { i += d; if (i >= qs.length) return finish(); if (i < 0) i = 0; draw(); };
+    var record = function (v) { ans[i] = { q: qs[i].text, a: v }; sh.dispatchEvent(new Event('change', { bubbles: true })); };
+    function draw() {
+      body.innerHTML = ''; var q = qs[i];
+      body.appendChild(mkE('div', 'aqk', 'A.R.C.H. · ' + guide.name));
+      var bar = mkE('div', 'aqbar'), fill = mkE('i'); fill.style.width = Math.round(((i + 1) / qs.length) * 100) + '%'; bar.appendChild(fill); body.appendChild(bar);
+      body.appendChild(mkE('div', 'aqn', 'Question ' + (i + 1) + ' of ' + qs.length));
+      body.appendChild(mkE('div', 'aqq', q.text));
+      var warn = mkE('div', 'aqw'); warn.hidden = true;
+      var prev = ans[i] ? ans[i].a : '';
+      if (q.kind === 'yn') {
+        var row = mkE('div', 'aqyn');
+        ['Yes', 'No'].forEach(function (v) {
+          var b = mkE('button', 'aqb' + (prev === v ? ' on' : ''), v); b.type = 'button';
+          b.onclick = function () {
+            record(v); Array.prototype.forEach.call(row.children, function (c) { c.className = 'aqb' + (c === b ? ' on' : ''); });
+            if (q.warnOn && q.warning && v.toLowerCase() === q.warnOn) {
+              warn.innerHTML = ''; warn.appendChild(mkE('b', null, 'Important')); warn.appendChild(mkE('p', null, q.warning));
+              var ok = mkE('button', 'aqgo', 'Got it'); ok.type = 'button'; ok.onclick = function () { go(1); }; warn.appendChild(ok); warn.hidden = false; ok.focus();
+            } else { warn.hidden = true; setTimeout(function () { go(1); }, 180); }
+          };
+          row.appendChild(b);
+        });
+        body.appendChild(row);
+      } else {
+        var inp = mkE('input', 'aqin'); inp.maxLength = 500; inp.value = prev || ''; inp.placeholder = 'Type your answer';
+        inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); nx.click(); } };
+        body.appendChild(inp);
+        var nx = mkE('button', 'aqgo', i === qs.length - 1 ? 'Done' : 'Next'); nx.type = 'button';
+        nx.onclick = function () { if (inp.value.trim()) record(inp.value.trim()); else ans[i] = null; go(1); };
+        var nr = mkE('div', 'aqnext'); nr.appendChild(nx); body.appendChild(nr);
+        setTimeout(function () { inp.focus(); }, 30);
+      }
+      body.appendChild(warn);
+      var foot = mkE('div', 'aqf');
+      var bk = mkE('button', 'aqlink', '← Back'); bk.type = 'button'; bk.style.visibility = i ? 'visible' : 'hidden'; bk.onclick = function () { go(-1); };
+      var sk = mkE('button', 'aqlink', 'Skip'); sk.type = 'button'; sk.onclick = function () { ans[i] = null; go(1); };
+      foot.appendChild(bk); foot.appendChild(sk); body.appendChild(foot);
+    }
+    draw();
+  }
+  // The answers go under the cleaned-up description so the provider sees them on the job.
+  function archAnswerText(answers) {
+    if (!answers || !answers.length) return '';
+    return '\n\nAnswers to A.R.C.H. questions:\n' + answers.map(function (a) { return '- ' + a.q + ' ' + a.a; }).join('\n');
+  }
+  // ---- A.R.C.H. job list (Owner only, Rich Dec 4 2026) ----
+  var jgJobs = [];
+  var PRI_BDG = { normal: ['gray', 'Normal'], urgent: ['orange', 'Urgent'], emergency: ['red', 'Emergency'] };
+  function jgMoney(v) { return v == null ? 'Quote' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  async function loadArch() {
+    setHash('#arch'); view('viewArch');
+    try { var d = await api('/staff/job-guide'); jgJobs = d.jobs; drawArch(); } catch (e) { flash(e.message, false); }
+  }
+  function drawArch() {
+    var tf = $('jgTrade'); if (tf.options.length < 2) TRADES.forEach(function (t) { opt(tf, t, t); });
+    var q = $('jgSearch').value.trim().toLowerCase(), t = tf.value;
+    var list = jgJobs.filter(function (j) { return (!t || j.trade === t) && (!q || j.name.toLowerCase().indexOf(q) >= 0); });
+    var body = $('jgTable').tBodies[0]; clear(body);
+    list.forEach(function (j) {
+      var tr = document.createElement('tr'); tr.className = 'row';
+      var c1 = document.createElement('td'); c1.appendChild(mk('b', null, j.name)); c1.appendChild(mk('div', 'small', j.questions.length + (j.questions.length === 1 ? ' question' : ' questions'))); tr.appendChild(c1);
+      tr.appendChild(td(j.trade));
+      var c3 = document.createElement('td'), pb = PRI_BDG[j.priority] || PRI_BDG.normal; c3.appendChild(mk('span', 'bdg ' + pb[0], pb[1])); tr.appendChild(c3);
+      var c4 = td(jgMoney(j.providerNte)); c4.style.textAlign = 'right'; tr.appendChild(c4);
+      var c5 = td(jgMoney(j.customerNte)); c5.style.textAlign = 'right'; tr.appendChild(c5);
+      tr.onclick = function () { openJobEditor(j); };
+      body.appendChild(tr);
+    });
+    $('jgCount').textContent = list.length + (list.length === 1 ? ' job' : ' jobs');
+  }
+  $('jgSearch').addEventListener('input', drawArch);
+  $('jgTrade').addEventListener('change', drawArch);
+  $('jgAdd').onclick = function () { openJobEditor(null); };
+  function openJobEditor(j) {
+    var m = modal(); m.bx.classList.add('jgx');
+    m.bx.appendChild(mk('h3', null, j ? j.name : 'New job'));
+    var f = mk('div', 'jgf');
+    var field = function (label, node) { var w = mk('div'); var l = mk('label', null, label); w.appendChild(l); w.appendChild(node); f.appendChild(w); return node; };
+    var nm = field('Job type', mk('input')); nm.maxLength = 150; nm.value = j ? j.name : '';
+    var tr = field('Trade', mk('select')); fillTradeSelect(tr, j ? j.trade : 'Plumbing');
+    var pr = field('Priority', mk('select')); [['normal', 'Normal'], ['urgent', 'Urgent'], ['emergency', 'Emergency']].forEach(function (p) { opt(pr, p[0], p[1]); }); pr.value = j ? j.priority : 'normal';
+    var nte = field('Provider NTE ($), blank for quote only', mk('input')); nte.inputMode = 'decimal'; nte.value = j && j.providerNte != null ? Number(j.providerNte).toFixed(2) : '';
+    var cust = field('Customer NTE', mk('div', 'jgc'));
+    var showCust = function () { var v = parseFloat(String(nte.value).replace(/[$,]/g, '')); cust.textContent = v > 0 ? jgMoney(Math.round((v / 0.8) * 100) / 100) : 'Quote'; };
+    nte.addEventListener('input', showCust); showCust();
+    var sc = mk('textarea'); sc.maxLength = 1000; sc.value = j ? j.scope : ''; var sw = mk('div', 'jgwide'); sw.appendChild(mk('label', null, 'Standard scope')); sw.appendChild(sc); f.appendChild(sw);
+    m.bx.appendChild(f);
+    m.bx.appendChild(mk('label', 'jgql', 'Questions A.R.C.H. asks'));
+    var qbox = mk('div', 'jgqs'); m.bx.appendChild(qbox);
+    var qs = (j ? j.questions : []).map(function (q) { return { text: q.text, kind: q.kind, warnOn: q.warnOn || '', warning: q.warning || '' }; });
+    function drawQs() {
+      clear(qbox);
+      qs.forEach(function (q, i) {
+        var row = mk('div', 'jgq');
+        var top = mk('div', 'jgqt');
+        top.appendChild(mk('span', 'jgn', String(i + 1)));
+        var tx = mk('input'); tx.maxLength = 200; tx.value = q.text; tx.placeholder = 'Question'; tx.oninput = function () { q.text = tx.value; }; top.appendChild(tx);
+        var kd = mk('select'); opt(kd, 'yn', 'Yes / No'); opt(kd, 'text', 'Typed answer'); kd.value = q.kind === 'yn' ? 'yn' : 'text';
+        kd.onchange = function () { q.kind = kd.value; if (q.kind !== 'yn') q.warnOn = ''; drawQs(); }; top.appendChild(kd);
+        var up = mk('button', 'jgi', '↑'); up.type = 'button'; up.setAttribute('aria-label', 'Move up'); up.disabled = i === 0; up.onclick = function () { qs.splice(i - 1, 0, qs.splice(i, 1)[0]); drawQs(); m.bx.dispatchEvent(new Event('change')); };
+        var dn = mk('button', 'jgi', '↓'); dn.type = 'button'; dn.setAttribute('aria-label', 'Move down'); dn.disabled = i === qs.length - 1; dn.onclick = function () { qs.splice(i + 1, 0, qs.splice(i, 1)[0]); drawQs(); m.bx.dispatchEvent(new Event('change')); };
+        var rm = mk('button', 'jgi jgr', '×'); rm.type = 'button'; rm.setAttribute('aria-label', 'Remove question'); rm.onclick = function () { qs.splice(i, 1); drawQs(); m.bx.dispatchEvent(new Event('change')); };
+        top.appendChild(up); top.appendChild(dn); top.appendChild(rm); row.appendChild(top);
+        if (q.kind === 'yn') {
+          var wr = mk('div', 'jgwr');
+          var ws = mk('select'); opt(ws, '', 'No warning'); opt(ws, 'yes', 'Warn on Yes'); opt(ws, 'no', 'Warn on No'); ws.value = q.warnOn || '';
+          ws.onchange = function () { q.warnOn = ws.value; drawQs(); }; wr.appendChild(ws);
+          if (q.warnOn) { var wt = mk('input'); wt.maxLength = 300; wt.value = q.warning; wt.placeholder = 'Warning the customer sees right away'; wt.oninput = function () { q.warning = wt.value; }; wr.appendChild(wt); }
+          row.appendChild(wr);
+        }
+        qbox.appendChild(row);
+      });
+    }
+    drawQs();
+    var addQ = mk('button', 'jgadd', '+ Add question'); addQ.type = 'button'; addQ.onclick = function () { qs.push({ text: '', kind: 'yn', warnOn: '', warning: '' }); drawQs(); var ins = qbox.querySelectorAll('.jgqt input'); if (ins.length) ins[ins.length - 1].focus(); };
+    m.bx.appendChild(addQ);
+    var acts = mk('div', 'acts');
+    var save = mk('button', 'grn', 'Save'); save.type = 'button';
+    save.onclick = async function () {
+      save.disabled = true;
+      try {
+        await api('/staff/job-guide', 'POST', { id: j ? j.id : undefined, name: nm.value, trade: tr.value, priority: pr.value, providerNte: nte.value.trim(), scope: sc.value,
+          questions: qs.map(function (q) { return { text: q.text, kind: q.kind, warnOn: q.warnOn || null, warning: q.warning }; }) });
+        m.close(); flash('Saved.', true); loadArch();
+      } catch (e) { flash(e.message, false); }
+      save.disabled = false;
+    };
+    acts.appendChild(save);
+    if (j) acts.appendChild(mbtn('Remove job', 'red', async function () {
+      if (!window.confirm('Remove "' + j.name + '" from the list? Tickets already made with it keep their answers.')) return;
+      try { await api('/staff/job-guide/' + j.id + '/delete', 'POST', {}); m.close(); flash('Removed.', true); loadArch(); } catch (e) { flash(e.message, false); }
+    }));
+    m.bx.appendChild(acts);
+    nm.focus();
+  }
   // ---- team (owner only) ----
   async function loadTeam() {
     setHash('#team');
@@ -4355,7 +4560,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     show('loading');
     try {
       me = await api('/staff/me');
-      $('teamTab').hidden = (me.role !== 'owner'); $('repTab').hidden = (me.role !== 'owner'); $('payTab').hidden = (me.role !== 'owner');
+      $('teamTab').hidden = (me.role !== 'owner'); $('repTab').hidden = (me.role !== 'owner'); $('payTab').hidden = (me.role !== 'owner'); $('archTab').hidden = (me.role !== 'owner');
       $('welcome').textContent = 'Welcome, ' + me.name;
       $('role').textContent = me.role;
       if (!/^#(ticket|customer|provider)\/|^#(customers|providers|team|reports|new-ticket)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#tickets');
