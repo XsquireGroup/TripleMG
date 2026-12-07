@@ -136,6 +136,43 @@
 .modal-thanks { text-align:center; padding:20px 0 6px; }
 .modal-thanks p { color:var(--steel); margin:6px 0 22px; }
 @media (max-width:520px){ .mf-row { grid-template-columns:1fr; gap:0; } .modal-card { padding:32px 22px 26px; } }
+/* WHY REFRESH */
+.why { position:relative; overflow:hidden; }
+.why:before { content:"TMG"; position:absolute; right:-40px; top:20px; font-family:'Oswald',sans-serif; font-weight:700; font-size:340px; line-height:1; color:#f3f1ec; pointer-events:none; }
+.why .why-grid { grid-template-columns:.85fr 1.15fr; gap:60px; align-items:center; position:relative; }
+.why h2 { font-size:clamp(34px,4.5vw,48px); line-height:1.02; margin:10px 0 18px; }
+.why h2 em { font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:600; text-transform:none; color:var(--red); font-size:1.05em; }
+.why p.lead { font-size:16px; margin-bottom:30px; max-width:440px; }
+.why-stat { display:flex; align-items:center; gap:18px; background:var(--ink); color:#fff; padding:22px 26px; max-width:400px; border-left:8px solid var(--red); }
+.why-stat b { font-family:'Oswald',sans-serif; font-size:64px; line-height:.9; }
+.why-stat span { font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:.06em; font-size:15px; line-height:1.3; color:#d1cfc8; }
+.why-cards { display:grid; grid-template-columns:1fr 1fr; gap:40px 28px; }
+.wc { background:#f7f5ef; border:3px solid #111; padding:24px 24px 26px; position:relative; box-shadow:8px 8px 0 #950606; }
+.wc:nth-child(1) { transform:rotate(-1.5deg); }
+.wc:nth-child(2) { transform:rotate(1.2deg); margin-top:22px; margin-bottom:-22px; box-shadow:8px 8px 0 #111; }
+.wc:nth-child(3) { transform:rotate(1deg); box-shadow:8px 8px 0 #219591; }
+.wc:nth-child(4) { transform:rotate(-1.2deg); margin-top:22px; margin-bottom:-22px; }
+.wc .n { position:absolute; top:-16px; right:16px; background:var(--red); color:#fff; font-family:'Oswald',sans-serif; font-weight:700; font-size:15px; padding:4px 10px; }
+.wc:nth-child(2) .n { background:#111; } .wc:nth-child(3) .n { background:#219591; }
+.wc svg { width:56px; height:56px; display:block; margin-bottom:12px; }
+.wc strong { display:block; font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:19px; letter-spacing:.02em; margin-bottom:6px; }
+.wc span { display:block; color:#4b5563; font-size:14.5px; line-height:1.5; }
+@media (max-width:900px) {
+  .why .why-grid { grid-template-columns:1fr; gap:44px; }
+  .why:before { font-size:200px; }
+  .why-cards { grid-template-columns:1fr 1fr; gap:30px 16px; }
+  .wc:nth-child(n) { margin:0; }
+}
+@media (max-width:600px) {
+  .why-cards { gap:26px 14px; }
+  .wc { padding:16px 12px 16px; border-width:2px; box-shadow:5px 5px 0 #950606; }
+  .wc:nth-child(2) { box-shadow:5px 5px 0 #111; }
+  .wc:nth-child(3) { box-shadow:5px 5px 0 #219591; }
+  .wc .n { top:-12px; right:10px; font-size:12px; padding:3px 7px; }
+  .wc svg { width:38px; height:38px; margin-bottom:8px; }
+  .wc strong { font-size:15px; line-height:1.15; }
+  .wc span { font-size:12.5px; line-height:1.4; }
+}
 /* TRIADX BAND */
 .tx { background:var(--ink); color:#fff; padding:100px 0; }
 .tx-grid { display:grid; grid-template-columns:400px 1fr; gap:64px; align-items:center; }
@@ -187,17 +224,17 @@
 
 <header>
   <div class="wrap header-inner">
-    <a href="index.html"><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:88px; width:auto;"></a>
+    <a href="/"><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:88px; width:auto;"></a>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" onclick="toggleNav(this)">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
     <nav id="siteNav">
-      <a href="about.html">About</a>
-      <a href="services.html">Services</a>
-      <a href="providers.html" class="current">Providers</a>
-      <a href="customers.html">Customers</a>
-      <a href="careers.html">Careers</a>
-      <a href="contact.html">Contact</a>
+      <a href="/about">About</a>
+      <a href="/services">Services</a>
+      <a href="/providers" class="current">Providers</a>
+      <a href="/customers">Customers</a>
+      <a href="/careers">Careers</a>
+      <a href="/contact">Contact</a>
       <a href="#" class="btn btn-primary nav-btn">Portal login</a>
     </nav>
   </div>
@@ -291,18 +328,20 @@
 </section>
 
 <section class="why">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="wrough"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter></defs></svg>
   <div class="wrap why-grid">
     <div>
       <span class="eyebrow">Why providers choose TMG</span>
-      <h2>Backed, not just booked</h2>
+      <h2>Backed,<br><em>not just</em> booked.</h2>
       <p class="lead">A lot of networks treat providers like a line item. TMG treats the network as the business &mdash; because it is.</p>
+      <div class="why-stat"><b>13+</b><span>States of retail, distribution,<br>restaurant &amp; grocery work</span></div>
     </div>
-    <ul class="why-list">
-      <li><strong>Premium job access</strong><span>Volume from retail, distribution, restaurant, and grocery clients across 13 states.</span></li>
-      <li><strong>Consistent, predictable payment</strong><span>Clean invoicing cycles with no hidden deductions.</span></li>
-      <li><strong>Real dispatch support</strong><span>A responsive back office, not a call center script.</span></li>
-      <li><strong>Room to grow</strong><span>As TMG's footprint expands, so does the work available to our network.</span></li>
-    </ul>
+    <div class="why-cards">
+      <div class="wc"><span class="n">01</span><svg viewBox="0 0 48 48" filter="url(#wrough)" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="14" width="36" height="26" fill="#f3d9d9"/><path d="M17 14v-5h14v5M6 24h36"/><rect x="21" y="21" width="6" height="6" fill="#950606"/></svg><strong>Premium job access</strong><span>Volume from retail, distribution, restaurant, and grocery clients across 13+ states.</span></div>
+      <div class="wc"><span class="n">02</span><svg viewBox="0 0 48 48" filter="url(#wrough)" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="10" width="36" height="32" fill="#fff"/><path d="M6 18h36M15 6v8M33 6v8"/><path d="M15 29l6 6 12-12" stroke="#16a34a" stroke-width="4"/></svg><strong>Consistent, predictable payment</strong><span>Clean invoicing cycles with no hidden deductions.</span></div>
+      <div class="wc"><span class="n">03</span><svg viewBox="0 0 48 48" filter="url(#wrough)" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 26v-4a14 14 0 0128 0v4"/><rect x="6" y="26" width="8" height="12" rx="2" fill="#219591"/><rect x="34" y="26" width="8" height="12" rx="2" fill="#219591"/><path d="M38 38c0 4-6 5-12 5"/></svg><strong>Real dispatch support</strong><span>A responsive back office, not a call center script.</span></div>
+      <div class="wc"><span class="n">04</span><svg viewBox="0 0 48 48" filter="url(#wrough)" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 40h36"/><rect x="9" y="28" width="7" height="12" fill="#fff"/><rect x="20" y="20" width="7" height="20" fill="#f3d9d9"/><rect x="31" y="10" width="7" height="30" fill="#950606"/><path d="M8 20l10-8 8 4 14-10" stroke="#950606"/></svg><strong>Room to grow</strong><span>As TMG's footprint expands, so does the work available to our network.</span></div>
+    </div>
   </div>
 </section>
 
@@ -320,7 +359,7 @@
         <li><b>Payouts you can track</b>, with Quick Pay available for Preferred providers</li>
       </ul>
       <div class="tx-actions">
-        <a href="triadx.html" class="btn btn-primary">Explore TriadX</a>
+        <a href="/triadx" class="btn btn-primary">Explore TriadX</a>
         <a class="store" aria-disabled="true" title="Coming soon to the App Store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span><small>Download on the</small><b>App Store</b></span><span class="soon">SOON</span></a>
         <a class="store" aria-disabled="true" title="Coming soon to Google Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 1.8c-.3.3-.4.7-.4 1.2v18c0 .5.1.9.4 1.2l10-10.2-10-10.2zm11.1 11.3l2.7 2.7-11.7 6.7 9-9.4zm3.9-3.9c.7.4 1.2.9 1.2 1.8s-.5 1.4-1.2 1.8l-2.9 1.6-2.9-3 2.9-3.1 2.9 1.9zM5.7 1.5l11.7 6.7-2.7 2.7-9-9.4z"/></svg><span><small>Get it on</small><b>Google Play</b></span><span class="soon">SOON</span></a>
       </div>
@@ -332,12 +371,12 @@
   <div class="wrap">
     <div class="faq-head"><span class="serif-italic">Before you apply</span><h2>Provider FAQ</h2></div>
     <div class="faq-list">
-      <details><summary>What does it cost to join?</summary><div class="ans">Nothing. There's no fee to apply, join or use <a href="triadx.html">TriadX</a>.</div></details>
+      <details><summary>What does it cost to join?</summary><div class="ans">Nothing. There's no fee to apply, join or use <a href="/triadx">TriadX</a>.</div></details>
       <details><summary>What do I need to get approved?</summary><div class="ans">Your business information, a current certificate of insurance, a W-9, a trade license wherever your trade or state requires one, your service area, and the signed Provider Terms. <a href="#apply" onclick="openApply();return false;">Apply online</a> and TMG reviews every application.</div></details>
-      <details><summary>How do I get jobs?</summary><div class="ans">Open jobs in your trades and service area show up in <a href="triadx.html">TriadX</a>, with an alert on your phone. Accept the ones you want and TMG confirms who's selected.</div></details>
+      <details><summary>How do I get jobs?</summary><div class="ans">Open jobs in your trades and service area show up in <a href="/triadx">TriadX</a>, with an alert on your phone. Accept the ones you want and TMG confirms who's selected.</div></details>
       <details><summary>Do I have to take every job?</summary><div class="ans">No. You choose the jobs you want.</div></details>
-      <details><summary>What is TriadX?</summary><div class="ans">TMG's app for providers. It shows your jobs and handles check-in, photos with the TMG camera, bills and payouts, all in one place. <a href="triadx.html">Learn about TriadX</a>. Works on iPhone and Android, and on any computer at triplemg.com/portal.</div></details>
-      <details><summary>How do I get paid?</summary><div class="ans"><a href="contact.html">Payment questions? Contact us here.</a> Quick Pay is available for Preferred providers.</div></details>
+      <details><summary>What is TriadX?</summary><div class="ans">TMG's app for providers. It shows your jobs and handles check-in, photos with the TMG camera, bills and payouts, all in one place. <a href="/triadx">Learn about TriadX</a>. Works on iPhone and Android, and on any computer at triplemg.com/portal.</div></details>
+      <details><summary>How do I get paid?</summary><div class="ans"><a href="/contact">Payment questions? Contact us here.</a> Quick Pay is available for Preferred providers.</div></details>
       <details><summary>Who do I contact with questions?</summary><div class="ans">Email <a href="mailto:dispatch@triplemg.com">dispatch@triplemg.com</a>.</div></details>
     </div>
   </div>
@@ -430,13 +469,13 @@
   <div class="wrap">
     <div class="grid4" style="margin-bottom:16px;">
       <div><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:48px; width:auto; background:var(--paper); padding:8px 12px;"></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">COMPANY</p><p style="font-weight:400; margin-bottom:10px;"><a href="about.html">About TMG</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="careers.html">Careers</a></p><p style="font-weight:400;"><a href="contact.html">Contact</a></p></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">WORK WITH US</p><p style="font-weight:400; margin-bottom:10px;"><a href="customers.html">For customers</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="providers.html">For providers</a></p><p style="font-weight:400;"><a href="#">Portal login</a></p></div>
+      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">COMPANY</p><p style="font-weight:400; margin-bottom:10px;"><a href="/about">About TMG</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="/careers">Careers</a></p><p style="font-weight:400;"><a href="/contact">Contact</a></p></div>
+      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">WORK WITH US</p><p style="font-weight:400; margin-bottom:10px;"><a href="/customers">For customers</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="/providers">For providers</a></p><p style="font-weight:400;"><a href="#">Portal login</a></p></div>
       <div><p style="letter-spacing:0.04em; margin-bottom:16px;">CONTACT</p><p style="font-weight:400;">513-346-0894</p></div>
     </div>
     <div class="footer-bottom">
       <span>&copy; 2026 Triple Maintenance Group. All rights reserved.</span>
-      <div style="display:flex; gap:20px;"><a href="privacy-policy.html">Privacy Policy</a><a href="provider-terms.html">Provider Terms &amp; Conditions</a></div>
+      <div style="display:flex; gap:20px;"><a href="/privacy-policy">Privacy Policy</a><a href="/provider-terms">Provider Terms &amp; Conditions</a></div>
       <span>Together we rise.</span>
     </div>
   </div>
@@ -528,7 +567,7 @@ function loadTermsText(){
     });
     termsLoaded = true;
   }).catch(function(){
-    body.innerHTML = '<p>The terms could not load here. <a href="provider-terms.html" target="_blank" rel="noopener"><strong>Open the Provider Terms in a new tab</strong></a>, read them, then come back and sign.</p>';
+    body.innerHTML = '<p>The terms could not load here. <a href="/provider-terms" target="_blank" rel="noopener"><strong>Open the Provider Terms in a new tab</strong></a>, read them, then come back and sign.</p>';
     termsLoaded = true;
   });
 }

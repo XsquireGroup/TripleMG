@@ -96,15 +96,25 @@
 .phone{left:50%;margin-left:-135px;transform:rotateZ(2deg)}
 .glow{left:50%;margin-left:-210px}
 .alert{right:-6px;top:120px}.paid{left:-6px;bottom:90px}
-.cards{flex-direction:column;align-items:center;gap:30px}
-.card{width:100%;max-width:340px;margin-top:0!important}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:30px 16px;max-width:560px;margin:0 auto}
+.card{width:auto;margin-top:0!important}
 .flow{height:auto;display:flex;flex-direction:column;align-items:center;gap:10px}
 .flow svg.path{display:none}
 .stamp{position:static;width:auto}
 .split{grid-template-columns:1fr;gap:50px}
 .sup-grid{grid-template-columns:1fr}
 }
+@media (max-width:600px){
+.cards{gap:26px 14px}
+.card{padding:16px 12px;border-width:2px;box-shadow:5px 5px 0 #950606}
+.card:nth-child(3){box-shadow:5px 5px 0 #219591}.card:nth-child(4){box-shadow:5px 5px 0 #111}
+.card svg.ic{width:56px;height:56px;margin:2px auto 8px}
+.card .st{width:14px;top:8px;right:8px}
+.card h3{font-size:15px;line-height:1.15}
+.card p{font-size:12.5px;line-height:1.4}
+}
 @media (max-width:520px){.alert,.paid{transform:scale(.85)}.sec{padding:64px 0}.qp{padding:30px 24px}}
+@media (max-width:900px){ .grid4 { grid-template-columns:1fr; } nav { display:none; } }
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -119,17 +129,17 @@
 
 <header>
   <div class="wrap header-inner">
-    <a href="index.html"><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:88px; width:auto;"></a>
+    <a href="/"><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:88px; width:auto;"></a>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" onclick="toggleNav(this)">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
     <nav id="siteNav">
-      <a href="about.html">About</a>
-      <a href="services.html">Services</a>
-      <a href="providers.html" class="current">Providers</a>
-      <a href="customers.html">Customers</a>
-      <a href="careers.html">Careers</a>
-      <a href="contact.html">Contact</a>
+      <a href="/about">About</a>
+      <a href="/services">Services</a>
+      <a href="/providers" class="current">Providers</a>
+      <a href="/customers">Customers</a>
+      <a href="/careers">Careers</a>
+      <a href="/contact">Contact</a>
       <a href="#" class="btn btn-primary nav-btn">Portal login</a>
     </nav>
   </div>
@@ -198,7 +208,7 @@
 <section class="sec"><div class="wrap split">
 <div class="qpw"><div class="qp">
 <svg class="star" style="top:-14px;right:-14px" viewBox="0 0 24 24"><use href="#star" fill="#22c55e"/></svg>
-<span class="eyebrow">Preferred providers</span><h3>Quick Pay</h3><p>Preferred providers can get paid faster on every job with Quick Pay.</p><a class="btn btn-primary" href="providers.html">Become a TMG provider</a></div></div>
+<span class="eyebrow">Preferred providers</span><h3>Quick Pay</h3><p>Preferred providers can get paid faster on every job with Quick Pay.</p><a class="btn btn-primary" href="/providers">Become a TMG provider</a></div></div>
 <div class="cust"><span class="eyebrow">For customers</span><h2>One app for every location</h2>
 <ul><li><b>Request service in seconds</b><span>A.R.C.H. asks the right questions so the right tech shows up.</span></li>
 <li><b>Track every job</b><span>Live status from received to complete, with photos.</span></li>
@@ -208,8 +218,8 @@
 <section class="sup">
   <div class="wrap sup-grid">
     <div><h3>Questions?</h3><p>Email <a href="mailto:dispatch@triplemg.com">dispatch@triplemg.com</a></p></div>
-    <div><h3>Provider FAQ</h3><p>Common questions about joining. <a href="providers.html#faq">Read the FAQ</a></p></div>
-    <div><h3>Policies</h3><p><a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="provider-terms.html">Provider Terms</a></p></div>
+    <div><h3>Provider FAQ</h3><p>Common questions about joining. <a href="/providers#faq">Read the FAQ</a></p></div>
+    <div><h3>Policies</h3><p><a href="/privacy-policy">Privacy Policy</a> &middot; <a href="/provider-terms">Provider Terms</a></p></div>
   </div>
 </section>
 
@@ -217,13 +227,13 @@
   <div class="wrap">
     <div class="grid4" style="margin-bottom:16px;">
       <div><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:48px; width:auto; background:var(--paper); padding:8px 12px;"></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">COMPANY</p><p style="font-weight:400; margin-bottom:10px;"><a href="about.html">About TMG</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="careers.html">Careers</a></p><p style="font-weight:400;"><a href="contact.html">Contact</a></p></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">WORK WITH US</p><p style="font-weight:400; margin-bottom:10px;"><a href="customers.html">For customers</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="providers.html">For providers</a></p><p style="font-weight:400;"><a href="#">Portal login</a></p></div>
+      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">COMPANY</p><p style="font-weight:400; margin-bottom:10px;"><a href="/about">About TMG</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="/careers">Careers</a></p><p style="font-weight:400;"><a href="/contact">Contact</a></p></div>
+      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">WORK WITH US</p><p style="font-weight:400; margin-bottom:10px;"><a href="/customers">For customers</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="/providers">For providers</a></p><p style="font-weight:400;"><a href="#">Portal login</a></p></div>
       <div><p style="letter-spacing:0.04em; margin-bottom:16px;">CONTACT</p><p style="font-weight:400;">513-346-0894</p></div>
     </div>
     <div class="footer-bottom">
       <span>&copy; 2026 Triple Maintenance Group. All rights reserved.</span>
-      <div style="display:flex; gap:20px;"><a href="privacy-policy.html">Privacy Policy</a><a href="provider-terms.html">Provider Terms &amp; Conditions</a></div>
+      <div style="display:flex; gap:20px;"><a href="/privacy-policy">Privacy Policy</a><a href="/provider-terms">Provider Terms &amp; Conditions</a></div>
       <span>Together we rise.</span>
     </div>
   </div>
