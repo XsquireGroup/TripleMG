@@ -574,6 +574,25 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
 
   // Every pop-up (Rich, Dec 4 2026): a red X in the corner, and clicking outside closes it. If something was typed or
   // changed, it asks first. Returns { off, clean }.
+  // Descriptions keep their line breaks; the A.R.C.H. answers show as their own section with a bold heading (Dec 7 2026).
+  var ARCH_MARK = 'Answers to A.R.C.H. questions:';
+  function descSplit(t) {
+    t = String(t || ''); var i = t.indexOf(ARCH_MARK);
+    if (i < 0) return { main: t.trim(), lines: [] };
+    return { main: t.slice(0, i).trim(), lines: t.slice(i + ARCH_MARK.length).split('\n').map(function (x) { return x.replace(/^\s*-\s*/, '').trim(); }).filter(Boolean) };
+  }
+  function descShort(t) { return descSplit(t).main; }
+  function descFill(node, t) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+    var d = descSplit(t), s = function (txt, css) { var e = document.createElement('span'); e.style.cssText = css; e.textContent = txt; node.appendChild(e); return e; };
+    node.style.whiteSpace = 'normal';
+    if (d.main) s(d.main, 'display:block;white-space:pre-wrap');
+    if (d.lines.length) {
+      s('Answers to A.R.C.H. questions', 'display:block;font-weight:700;margin-top:' + (d.main ? '14px' : '0') + ';margin-bottom:4px');
+      d.lines.forEach(function (l) { s(l, 'display:block;padding:2px 0'); });
+    }
+    return node;
+  }
   function modalChrome(ov, sh, close, noX) {
     var dirty = false;
     sh.addEventListener('input', function () { dirty = true; }, true);
@@ -667,7 +686,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       var c = el('div'); c.appendChild(el('b', null, x[0])); c.appendChild(document.createTextNode(x[1])); hdr.appendChild(c);
     });
     sh.appendChild(hdr);
-    var req = el('div', 'box'); req.appendChild(el('b', null, 'Work requested: ')); req.appendChild(document.createTextNode(f.workRequested.title + '. ' + f.workRequested.description));
+    var req = el('div', 'box'); req.appendChild(el('b', null, 'Work requested: ')); req.appendChild(document.createTextNode(f.workRequested.title + '. ' + descShort(f.workRequested.description)));
     sh.appendChild(req);
 
     sh.appendChild(el('label', 'l', 'Work performed'));
@@ -925,7 +944,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     pills.appendChild(pillOf('building', [j.customer_name, j.site_name].filter(Boolean).join(' / ')));
     pills.appendChild(pillOf('pin', addr, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr)));
     L.appendChild(pills);
-    if (j.description) L.appendChild(el('p', 'jdesc', j.description));
+    if (j.description) L.appendChild(el('p', 'jdesc', descShort(j.description)));
     // Anything TMG needs the provider to see stays visible on the card.
     var note = function (text, kind) { L.appendChild(el('div', 'jnote' + (kind ? ' ' + kind : ''), text)); };
     if (!offer) {
@@ -974,7 +993,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     }
     var view = addPanel();
     view.appendChild(el('div', 'meta', 'Full description'));
-    view.appendChild(el('div', null, j.description || ''));
+    view.appendChild(descFill(el('div'), j.description));
     if (j.can_bill) {
       var bb = el('button', 'b b-green', 'Submit your bill'); bb.type = 'button'; bb.onclick = function () { openBillForm(j); }; R.appendChild(bb);
     }
@@ -1889,7 +1908,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     pills.appendChild(pillOf('building', String(j.site).split(' – ').slice(1).join(' – ') || j.site));
     if (j.address) pills.appendChild(pillOf('pin', j.address, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(j.address)));
     L.appendChild(pills);
-    if (j.description) L.appendChild(el('p', 'jdesc', j.description));
+    if (j.description) L.appendChild(el('p', 'jdesc', descShort(j.description)));
     if (j.photoCount > 0) {
       var strip = el('div', 'strip'); L.appendChild(strip);
       j.photoIds.forEach(function (pid, k) {
@@ -1963,7 +1982,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
         steps.forEach(function (n, i) { pr.appendChild(el('div', i < j.step ? 'on' : '', n)); }); head.appendChild(pr);
       }
       if (j.expectedArrival) { var ea = el('p', '', 'Expected arrival: ' + when(j.expectedArrival)); ea.style.marginTop = '12px'; head.appendChild(ea); }
-      var dp = el('p', '', j.description); dp.style.cssText = 'margin-top:12px;white-space:pre-wrap;font-size:14px'; head.appendChild(dp);
+      var dp = descFill(el('div'), j.description); dp.style.marginTop = '12px'; dp.style.fontSize = '14px'; head.appendChild(dp);
       if (j.nte != null) { var nb = el('div', 'ntebox', 'Your not-to-exceed (NTE)'); nb.appendChild(el('b', '', money(j.nte))); head.appendChild(nb); }
       box.appendChild(head);
       if (j.pendingIncrease != null) {

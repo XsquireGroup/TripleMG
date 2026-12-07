@@ -1110,6 +1110,25 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
 
 
   // ---- billing: client trip terms, provider hourly rate, bill review, Ready to invoice ----
+  // Descriptions keep their line breaks; the A.R.C.H. answers show as their own section with a bold heading (Dec 7 2026).
+  var ARCH_MARK = 'Answers to A.R.C.H. questions:';
+  function descSplit(t) {
+    t = String(t || ''); var i = t.indexOf(ARCH_MARK);
+    if (i < 0) return { main: t.trim(), lines: [] };
+    return { main: t.slice(0, i).trim(), lines: t.slice(i + ARCH_MARK.length).split('\n').map(function (x) { return x.replace(/^\s*-\s*/, '').trim(); }).filter(Boolean) };
+  }
+  function descShort(t) { return descSplit(t).main; }
+  function descFill(node, t) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+    var d = descSplit(t), s = function (txt, css) { var e = document.createElement('span'); e.style.cssText = css; e.textContent = txt; node.appendChild(e); return e; };
+    node.style.whiteSpace = 'normal';
+    if (d.main) s(d.main, 'display:block;white-space:pre-wrap');
+    if (d.lines.length) {
+      s('Answers to A.R.C.H. questions', 'display:block;font-weight:700;margin-top:' + (d.main ? '14px' : '0') + ';margin-bottom:4px');
+      d.lines.forEach(function (l) { s(l, 'display:block;padding:2px 0'); });
+    }
+    return node;
+  }
   function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function r2(n) { return Math.round((n + 1e-9) * 100) / 100; }
   // The locked TMG math: customer = trip charge + (labor + 1.10 x materials) / 0.80. Same formula the backend uses.
@@ -2759,7 +2778,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     var addr = [[t.address1, t.address2].filter(Boolean).join(', '), t.city, [t.state, t.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
     if (addr) pills.appendChild(tkPill('pin', addr, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr)));
     L.appendChild(pills);
-    if (t.description) L.appendChild(mk('p', 'jdesc', t.description));
+    if (t.description) L.appendChild(mk('p', 'jdesc', descShort(t.description)));
     if (t.photo_count > 0) { var strip = mk('div', 'strip'); L.appendChild(strip); strip._load = function () { tkStrip(t.id, strip); }; if (tkSeen) tkSeen.observe(strip); else strip._load(); }
     var cb = mk('div', 'contacts');
     var c0 = mk('div', 'ct'); c0.appendChild(mk('b', '', 'TMG rep')); c0.appendChild(document.createTextNode(t.staff_name || 'Unassigned')); cb.appendChild(c0);
@@ -2865,7 +2884,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       $('tkTitle').textContent = t.job_number + ' - ' + t.title;
       var mkBox = $('tkMarker'); clear(mkBox); mkBox.appendChild(markerWidget(t, true));
       drawMeta(t);
-      $('tkDesc').textContent = t.description; curTicket = t; $('editForm').hidden = true;
+      descFill($('tkDesc'), t.description); curTicket = t; $('editForm').hidden = true;
       currentTicket = id;
       var open = (t.status === 'waiting_assignment' || t.status === 'needs_manual_match' || !!t.repost_open);
       $('tkAssignNote').textContent = t.repost_open ? '' : (open ? '' : (t.provider_name ? 'Assigned to ' + t.provider_name + '.' : ''));
