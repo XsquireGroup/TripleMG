@@ -236,7 +236,8 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
 .cph { display:flex; gap:8px; flex-wrap:wrap; } .cph img { width:96px; height:72px; object-fit:cover; border:1px solid var(--border); cursor:pointer; }
 .cmsg { padding:10px 14px; margin-bottom:10px; max-width:82%; font-size:14px; white-space:pre-wrap; }
 .cmsg small { display:block; color:var(--steel); font-size:11px; margin-bottom:3px; }
-.cmsg.tmg { background:#f2f1ee; border:1px solid var(--border); } .cmsg.me { background:#eff6ff; border:1px solid #bfdbfe; margin-left:auto; }
+.cmsg.tmg { background:#f2f1ee; border:1px solid var(--border); } .cmsg.tmg.new { border:2px solid #219591; background:#ecfdf8; } .cmsg .newtag { display:inline-block; margin-left:8px; background:#219591; color:#fff; font-size:10px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding:1px 7px; vertical-align:1px; }
+.bdg.teal { background:#219591; color:#fff; } .cmsg.me { background:#eff6ff; border:1px solid #bfdbfe; margin-left:auto; }
 .cform label { display:block; font-weight:600; font-size:14px; margin:14px 0 4px; }
 /* Breathing room in Settings (Dec 4 2026): space above each section, smaller gray help text. */
 .cform h3 { margin:30px 0 4px; font-size:18px; line-height:1.2; }
@@ -588,8 +589,18 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     node.style.whiteSpace = 'normal';
     if (d.main) s(d.main, 'display:block;white-space:pre-wrap');
     if (d.lines.length) {
-      s('Answers to A.R.C.H. questions', 'display:block;font-weight:700;margin-top:' + (d.main ? '14px' : '0') + ';margin-bottom:4px');
-      d.lines.forEach(function (l) { s(l, 'display:block;padding:2px 0'); });
+      // Own box: teal label, question in gray on the left, the answer in bold on the right (Dec 7 2026).
+      var bx = document.createElement('span'); bx.style.cssText = 'display:block;background:#f3f4f6;border-left:4px solid #219591;padding:10px 14px;margin-top:' + (d.main ? '14px' : '0');
+      var hd = document.createElement('span'); hd.style.cssText = 'display:block;font-size:12px;font-weight:700;letter-spacing:.06em;color:#219591;margin-bottom:4px'; hd.textContent = 'A.R.C.H. ANSWERS'; bx.appendChild(hd);
+      d.lines.forEach(function (l, i) {
+        var k = l.indexOf(' \u2014 '), q, a;
+        if (k >= 0) { q = l.slice(0, k); a = l.slice(k + 3); } else { k = l.indexOf('? '); q = k >= 0 ? l.slice(0, k + 1) : l; a = k >= 0 ? l.slice(k + 2) : ''; }
+        var row = document.createElement('span'); row.style.cssText = 'display:flex;gap:16px;justify-content:space-between;align-items:baseline;padding:6px 0;font-size:14px' + (i < d.lines.length - 1 ? ';border-bottom:1px solid #e5e7eb' : '');
+        var qs = document.createElement('span'); qs.style.cssText = 'color:#4b5563;flex:1 1 auto'; qs.textContent = q;
+        var as = document.createElement('span'); as.style.cssText = 'font-weight:700;color:#111;text-align:right;flex:0 1 45%;white-space:pre-wrap'; as.textContent = a;
+        row.appendChild(qs); row.appendChild(as); bx.appendChild(row);
+      });
+      node.appendChild(bx);
     }
     return node;
   }
@@ -669,7 +680,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
   // The answers go under the cleaned-up description so the provider sees them on the job.
   function archAnswerText(answers) {
     if (!answers || !answers.length) return '';
-    return '\n\nAnswers to A.R.C.H. questions:\n' + answers.map(function (a) { return '- ' + a.q + ' ' + a.a; }).join('\n');
+    return '\n\nAnswers to A.R.C.H. questions:\n' + answers.map(function (a) { return '- ' + a.q + ' \u2014 ' + a.a; }).join('\n');
   }
   // ---- bill form: opens as a pop-up screen ----
   async function openBillForm(j) {
@@ -1900,7 +1911,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     var sc = el('span', 'sitechip', 'Site ' + snum); sc.style.background = siteColor(snum); hd.appendChild(sc);
     if (j.priority && j.priority !== 'normal') hd.appendChild(el('span', 'bdg ' + j.priority, j.priority));
     hd.appendChild(chipFor(j.status, j.needsAction));
-    if (j.recentUpdates) hd.appendChild(el('span', 'bdg red', 'New update'));
+    if (j.unreadMessages) hd.appendChild(el('span', 'bdg teal', 'New message from TMG'));
     if (j.needsAction && cTab === 'open') hd.appendChild(el('span', 'bdg red', 'Action needed'));
     L.appendChild(hd); L.appendChild(el('h3', null, j.title));
     var pills = el('div', 'pills');
@@ -2109,7 +2120,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       if (!j.notes.length) np.appendChild(el('p', 'empty', 'No messages yet. TMG updates and your replies appear here.'));
       j.notes.forEach(function (n) {
         var me = n.author_kind === 'customer', m = el('div', 'cmsg ' + (me ? 'me' : 'tmg'));
-        m.appendChild(el('small', '', (me ? 'You' : 'TMG') + ' · ' + when(n.created_at))); m.appendChild(document.createTextNode(n.body)); np.appendChild(m);
+        var sm = el('small', '', (me ? 'You' : 'TMG') + ' · ' + when(n.created_at)); if (n.isNew) { m.className += ' new'; sm.appendChild(el('span', 'newtag', 'New')); } m.appendChild(sm); m.appendChild(document.createTextNode(n.body)); np.appendChild(m);
       });
       if (j.canReply) {
         var ta = el('textarea'); ta.placeholder = 'Write a reply or add a note for this job…'; ta.maxLength = 2000; ta.style.cssText = 'width:100%;box-sizing:border-box;border:1px solid #9a9890;padding:10px;font:inherit;font-size:16px;height:84px;margin-top:6px';
