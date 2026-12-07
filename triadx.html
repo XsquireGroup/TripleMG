@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TriadX | Triple Maintenance Group</title>
+<meta name="description" content="TriadX is TMG's app for providers: open jobs, check-in, photos, bills and payouts in one place. Coming soon to iPhone and Android.">
+<link rel="stylesheet" href="base.css">
+<style>
+.hero{background:radial-gradient(ellipse at 75% 60%,#232323 0%,#0d0d0d 60%);color:#fff;padding:80px 0 70px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center}
+.hero h1{font-size:56px;white-space:nowrap;line-height:1.02;margin-bottom:22px}
+.hero h1 .ul{position:relative;display:inline-block}
+.hero h1 .ul:after{content:"";position:absolute;left:-4px;right:-10px;bottom:-10px;height:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C40 2 80 8 120 4 S180 7 198 3' stroke='%23950606' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;background-size:100% 100%}
+.hero .tag{font-size:26px;color:#e6e4dc;margin:0 0 12px}
+.hero p.lead{color:#c7c5be;max-width:520px;margin:0 0 28px}
+.hero .web{color:#9ca3af;font-size:14px;margin-top:16px}.hero .web b{color:#fff}
+.stage{position:relative;height:520px;perspective:1600px}
+.glow{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(149,6,6,.45),transparent 65%);left:60px;top:40px}
+.phone{position:absolute;left:110px;top:10px;width:270px;height:550px;background:#111;border-radius:42px;padding:12px;box-shadow:0 0 0 2px #3a3a3a,0 40px 80px rgba(0,0,0,.6),-20px 30px 60px rgba(0,0,0,.5);transform:rotateY(-18deg) rotateX(6deg) rotateZ(3deg)}
+.phone:before{content:"";position:absolute;top:22px;left:50%;transform:translateX(-50%);width:84px;height:22px;background:#000;border-radius:14px;z-index:2}
+.scr{background:#f5f4f0;border-radius:32px;height:100%;overflow:hidden;color:#111;font-family:Inter;font-size:11px}
+.sb{display:flex;justify-content:space-between;padding:14px 22px 6px;font-weight:600;font-size:10px}
+.ah{background:#0a0a0a;color:#fff;padding:12px 16px 14px;display:flex;justify-content:space-between;align-items:center}
+.ah b{font-family:Oswald;font-size:16px;letter-spacing:.04em}.ah b span{color:#e0554f}
+.ah i{width:24px;height:24px;border-radius:50%;background:#950606;display:block}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+.sum div{background:#fff;border-radius:10px;padding:10px;border:1px solid #e5e3dc}
+.sum small{color:#6b7280;font-size:9px;text-transform:uppercase;letter-spacing:.05em;display:block}
+.sum strong{font-family:Oswald;font-size:20px}
+.sum .r strong{color:#950606}
+.lbl{padding:4px 14px;font-family:Oswald;font-size:11px;letter-spacing:.08em;color:#6b7280}
+.job{background:#fff;margin:6px 12px;border-radius:10px;padding:10px 12px;border-left:4px solid #950606;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.job .top{display:flex;justify-content:space-between;font-weight:700}
+.job .sub{color:#6b7280;font-size:10px;margin-top:2px}
+.pill{font-size:9px;font-weight:700;padding:2px 7px;border-radius:9px;background:#e6f4f3;color:#147a76}
+.pill.o{background:#fdecec;color:#950606}
+.acc{display:block;margin-top:8px;background:#219591;color:#fff;text-align:center;border-radius:7px;padding:6px;font-weight:700;font-size:10px}
+.tabs{position:absolute;bottom:12px;left:12px;right:12px;height:54px;background:#fff;border-radius:0 0 30px 30px;border-top:1px solid #e5e3dc;display:flex;justify-content:space-around;align-items:center;font-size:9px;color:#6b7280}
+.tabs span.on{color:#950606;font-weight:700}
+.alert{position:absolute;right:-30px;top:150px;background:#fff;color:#111;border-radius:14px;padding:12px 14px;width:220px;box-shadow:0 20px 40px rgba(0,0,0,.45);font-size:12px;transform:rotate(2deg)}
+.alert b{display:block;font-size:13px}.alert small{color:#6b7280}
+.alert:before{content:"TriadX";display:block;font-family:Oswald;font-size:10px;letter-spacing:.1em;color:#950606;margin-bottom:4px}
+.paid{position:absolute;left:10px;bottom:70px;background:#fff;color:#111;border-radius:14px;padding:12px 16px;box-shadow:0 20px 40px rgba(0,0,0,.45);transform:rotate(-3deg);font-size:12px}
+.paid b{font-family:Oswald;font-size:22px;color:#147a76;display:block}
+.sec{padding:84px 0}
+.sec-head{text-align:center;margin-bottom:50px}
+.sec-head .serif-italic{font-size:26px;color:var(--red);display:block;margin-bottom:8px}
+.sec-head h2{font-size:40px}
+.cards{display:flex;justify-content:center;align-items:flex-start;gap:26px;position:relative}
+.card{width:240px;background:#f7f5ef;border:3px solid #111;padding:22px 20px 24px;position:relative;box-shadow:8px 8px 0 #950606}
+.card:nth-child(1){transform:rotate(-3deg);margin-top:20px}
+.card:nth-child(2){transform:rotate(2deg)}
+.card:nth-child(3){transform:rotate(-1.5deg);margin-top:34px;box-shadow:8px 8px 0 #219591}
+.card:nth-child(4){transform:rotate(3deg);margin-top:8px;box-shadow:8px 8px 0 #111}
+.card .st{position:absolute;top:10px;right:12px;width:18px}
+.card svg.ic{width:96px;height:96px;display:block;margin:4px auto 14px}
+.card h3{font-size:19px;margin-bottom:8px;text-align:center}
+.card p{font-size:14px;color:#4b5563;margin:0;text-align:center}
+.pol{position:absolute;background:#fff;padding:8px 8px 18px;box-shadow:0 10px 24px rgba(0,0,0,.2);width:150px}
+.pol div{height:112px;background:repeating-linear-gradient(45deg,#d9d6cd 0 10px,#e7e4dc 10px 20px);display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;color:#6b6656;font-weight:600;padding:8px}
+.pol span{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-family:'Cormorant Garamond';font-style:italic;font-size:14px}
+.pol.a{left:calc(50% - 470px);bottom:-150px;transform:rotate(-8deg);z-index:2}
+.pol.b{left:calc(50% + 260px);bottom:-90px;transform:rotate(6deg);z-index:2}
+.how{background:var(--concrete);position:relative}
+.flow{position:relative;height:300px;max-width:1100px;margin:0 auto}
+.flow svg.path{position:absolute;inset:0;width:100%;height:100%}
+.stamp{position:absolute;width:150px;text-align:center}
+.stamp svg{width:130px;height:130px;display:block;margin:0 auto}
+.stamp p{margin:6px 0 0;font-size:14px;color:var(--steel)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.qpw{position:relative;padding:20px}
+.qpw:before{content:"";position:absolute;inset:6px 30px 30px 0;background:#950606;transform:rotate(-4deg)}
+.qpw:after{content:"";position:absolute;inset:26px 6px 0 26px;background:#111;transform:rotate(2deg)}
+.qp{position:relative;z-index:1;background:#f7f5ef;border:3px solid #111;padding:40px 38px;transform:rotate(-1deg)}
+.qp .star{position:absolute;width:34px}
+.qp h3{font-size:38px;margin:6px 0 10px}.qp p{margin:0 0 22px;color:#374151}
+.cust h2{font-size:34px;margin-bottom:14px}
+.cust ul{list-style:none;padding:0;margin:0}.cust li{border-top:1px solid var(--border);padding:14px 0}.cust li:last-child{border-bottom:1px solid var(--border)}
+.cust li b{display:block}.cust li span{color:var(--steel);font-size:14px}
+.sup{background:var(--ink);color:#fff;padding:60px 0}
+.sup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.sup h3{font-size:18px;margin-bottom:8px;color:#fff}.sup p{color:#c7c5be;margin:0;font-size:15px}.sup a{color:#fff;font-weight:600}
+.stores{display:flex;gap:16px;flex-wrap:wrap}
+.store { display:inline-flex; align-items:center; gap:10px; border:1px solid #555; border-radius:8px; padding:7px 26px 7px 14px; color:#fff; text-decoration:none; position:relative; min-width:150px; }
+.store svg { width:22px; height:22px; fill:#fff; flex:none; }
+.store small { display:block; font-size:10px; line-height:1.1; }
+.store b { display:block; font-size:17px; line-height:1.15; font-weight:600; }
+.store .soon { position:absolute; top:-9px; right:-8px; background:var(--red); color:#fff; font-family:Oswald,sans-serif; font-size:10px; letter-spacing:.06em; padding:2px 6px; }
+.store[aria-disabled="true"] { cursor:default; }
+
+@media (max-width:900px){
+.hero{padding:60px 0 40px}.hero-grid{grid-template-columns:1fr}
+.hero h1{white-space:normal;font-size:clamp(38px,9vw,56px)}
+.stage{height:500px;max-width:420px;margin:10px auto 0;width:100%}
+.phone{left:50%;margin-left:-135px;transform:rotateZ(2deg)}
+.glow{left:50%;margin-left:-210px}
+.alert{right:-6px;top:120px}.paid{left:-6px;bottom:90px}
+.cards{flex-direction:column;align-items:center;gap:30px}
+.card{width:100%;max-width:340px;margin-top:0!important}
+.flow{height:auto;display:flex;flex-direction:column;align-items:center;gap:10px}
+.flow svg.path{display:none}
+.stamp{position:static;width:auto}
+.split{grid-template-columns:1fr;gap:50px}
+.sup-grid{grid-template-columns:1fr}
+}
+@media (max-width:520px){.alert,.paid{transform:scale(.85)}.sec{padding:64px 0}.qp{padding:30px 24px}}
+</style>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+<filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="8" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.25" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency="0.05" seed="2"/><feDisplacementMap in="c" scale="3"/></filter>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></symbol>
+</defs></svg>
+
+<header>
+  <div class="wrap header-inner">
+    <a href="index.html"><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:88px; width:auto;"></a>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" onclick="toggleNav(this)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <nav id="siteNav">
+      <a href="about.html">About</a>
+      <a href="services.html">Services</a>
+      <a href="providers.html" class="current">Providers</a>
+      <a href="customers.html">Customers</a>
+      <a href="careers.html">Careers</a>
+      <a href="contact.html">Contact</a>
+      <a href="#" class="btn btn-primary nav-btn">Portal login</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero"><div class="wrap hero-grid">
+<div>
+<span class="eyebrow" style="color:#e0554f">TriadX by TMG</span>
+<h1>Your jobs. <span style="display:inline-block">Your pay.</span><br><span class="ul">One app.</span></h1>
+<p class="tag serif-italic">Built for the providers who make TMG possible.</p>
+<p class="lead">TriadX puts everything you do with TMG in one place: open jobs, check-in, photos, bills and payouts. And it works for TMG customers too.</p>
+<div class="stores">
+<a class="store" aria-disabled="true" title="Coming soon to the App Store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span><small>Download on the</small><b>App Store</b></span><span class="soon">SOON</span></a>
+<a class="store" aria-disabled="true" title="Coming soon to Google Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 1.8c-.3.3-.4.7-.4 1.2v18c0 .5.1.9.4 1.2l10-10.2-10-10.2zm11.1 11.3l2.7 2.7-11.7 6.7 9-9.4zm3.9-3.9c.7.4 1.2.9 1.2 1.8s-.5 1.4-1.2 1.8l-2.9 1.6-2.9-3 2.9-3.1 2.9 1.9zM5.7 1.5l11.7 6.7-2.7 2.7-9-9.4z"/></svg><span><small>Get it on</small><b>Google Play</b></span><span class="soon">SOON</span></a>
+</div>
+<p class="web">On a computer? Sign in at <b>triplemg.com/portal</b></p>
+</div>
+<div class="stage">
+<div class="glow"></div>
+<div class="phone" aria-hidden="true"><div class="scr">
+<div class="sb"><span>9:41</span><span>&#9679;&#9679;&#9679; 5G</span></div>
+<div class="ah"><b>TRIAD<span>X</span></b><i></i></div>
+<div class="sum"><div><small>Open jobs</small><strong>6</strong></div><div class="r"><small>Pending pay</small><strong>$1,840</strong></div></div>
+<div class="lbl">NEW NEAR YOU</div>
+<div class="job"><div class="top">Wendy's #102 <span class="pill o">P2</span></div><div class="sub">Plumbing &middot; West Chester, OH</div><span class="acc">Accept job</span></div>
+<div class="lbl">MY JOBS</div>
+<div class="job" style="border-left-color:#219591"><div class="top">Wendy's #117 <span class="pill">Checked in</span></div><div class="sub">HVAC &middot; Mason, OH</div></div>
+<div class="job" style="border-left-color:#9ca3af"><div class="top">Kroger #841 <span class="pill">Bill sent</span></div><div class="sub">Electrical &middot; Fairfield, OH</div></div>
+<div class="tabs"><span class="on">Jobs</span><span>Camera</span><span>Bills</span><span>Payouts</span></div>
+</div></div>
+<div class="alert" aria-hidden="true"><b>New job in your trade</b><small>Plumbing &middot; 4.2 mi away</small></div>
+<div class="paid" aria-hidden="true"><small>Payout sent</small><b>$612.50</b></div>
+</div>
+</div></section>
+
+<section class="sec" style="padding-top:100px;padding-bottom:130px"><div class="wrap">
+<div class="sec-head"><span class="serif-italic">For providers</span><h2>Everything the job needs</h2></div>
+<div class="cards">
+<div class="card"><svg class="st" viewBox="0 0 24 24"><use href="#star" fill="#111"/></svg>
+<svg class="ic" viewBox="0 0 100 100" filter="url(#rough)" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="14" width="40" height="72" rx="7" fill="#fff"/><rect x="36" y="24" width="28" height="46" fill="#f3d9d9"/><path d="M44 80h12"/><path d="M76 26c6 5 6 15 0 20M82 20c10 9 10 23 0 32" stroke="#950606"/><circle cx="50" cy="47" r="7" fill="#950606" stroke="none"/></svg>
+<h3>Jobs on your phone</h3><p>Alerts the moment work opens in your trade and area. Accept the ones you want.</p></div>
+<div class="card"><svg class="st" viewBox="0 0 24 24"><use href="#star" fill="#950606"/></svg>
+<svg class="ic" viewBox="0 0 100 100" filter="url(#rough)" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 34h16l6-10h28l6 10h16v46H14z" fill="#d1d5db"/><circle cx="50" cy="56" r="17" fill="#fff"/><circle cx="50" cy="56" r="9" fill="#219591"/><circle cx="76" cy="44" r="3" fill="#950606" stroke="none"/></svg>
+<h3>Check in &amp; the TMG camera</h3><p>One-tap check-in on site. Shoot every photo in one go, then send.</p></div>
+<div class="card"><svg class="st" viewBox="0 0 24 24"><use href="#star" fill="#111"/></svg>
+<svg class="ic" viewBox="0 0 100 100" filter="url(#rough)" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="16" width="50" height="66" fill="#fff"/><path d="M28 32h30M28 44h30M28 56h18"/><path d="M58 76l26-26 8 8-26 26-11 3z" fill="#e9c46a"/><path d="M78 56l8 8" /><path d="M24 12l3 7M14 22l7 3" stroke="#219591"/></svg>
+<h3>A.R.C.H. writes it up</h3><p>TMG's AI turns a few rough notes into a clean, professional bill.</p></div>
+<div class="card"><svg class="st" viewBox="0 0 24 24"><use href="#star" fill="#219591"/></svg>
+<svg class="ic" viewBox="0 0 100 100" filter="url(#rough)" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M38 28c-4-8 4-14 12-8 8-6 16 0 12 8" fill="#c9a86a"/><path d="M36 30h28M38 30C20 46 18 84 50 86c32-2 30-40 12-56" fill="#d9b97a"/><path d="M56 48c-3-4-14-4-14 3 0 8 15 4 15 12 0 7-12 7-15 2M50 42v4M50 70v4" stroke="#111"/></svg>
+<h3>Track every payout</h3><p>See what's pending, approved and paid, any time.</p></div>
+
+</div></div></section>
+
+<section class="sec how"><div class="wrap">
+<div class="sec-head"><span class="serif-italic">Simple from start to finish</span><h2>How it works</h2></div>
+<div class="flow">
+<svg class="path" viewBox="0 0 1100 300" fill="none" stroke="#111" stroke-width="2.5" stroke-dasharray="7 8" stroke-linecap="round"><defs><marker id="ar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs>
+<path d="M150 70 C210 40 220 160 270 175" marker-end="url(#ar)"/><path d="M375 175 C420 190 440 70 485 70" marker-end="url(#ar)"/><path d="M600 80 C650 80 650 180 700 180" marker-end="url(#ar)"/><path d="M820 170 C860 120 880 60 935 70" marker-end="url(#ar)"/></svg>
+<div class="stamp" style="left:10px;top:0"><svg viewBox="0 0 130 130" filter="url(#ink)" style="transform:rotate(-10deg)"><circle cx="65" cy="65" r="58" fill="none" stroke="#111" stroke-width="5"/><circle cx="65" cy="65" r="47" fill="none" stroke="#111" stroke-width="2"/><text x="65" y="74" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="26" fill="#111">ACCEPT</text><text x="65" y="100" text-anchor="middle" font-family="Oswald" font-size="12" fill="#111">01</text></svg><p>Pick up open jobs that fit you.</p></div>
+<div class="stamp" style="left:250px;top:105px"><svg viewBox="0 0 130 130" filter="url(#ink)" style="transform:rotate(8deg)"><circle cx="65" cy="65" r="58" fill="none" stroke="#111" stroke-width="5"/><circle cx="65" cy="65" r="47" fill="none" stroke="#111" stroke-width="2"/><text x="65" y="74" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="22" fill="#111">CHECK IN</text><text x="65" y="100" text-anchor="middle" font-family="Oswald" font-size="12" fill="#111">02</text></svg><p>One tap when you arrive.</p></div>
+<div class="stamp" style="left:470px;top:0"><svg viewBox="0 0 130 130" filter="url(#ink)" style="transform:rotate(-6deg)"><circle cx="65" cy="65" r="58" fill="none" stroke="#111" stroke-width="5"/><circle cx="65" cy="65" r="47" fill="none" stroke="#111" stroke-width="2"/><text x="65" y="74" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="28" fill="#111">SNAP</text><text x="65" y="100" text-anchor="middle" font-family="Oswald" font-size="12" fill="#111">03</text></svg><p>Photos with the TMG camera.</p></div>
+<div class="stamp" style="left:690px;top:110px"><svg viewBox="0 0 130 130" filter="url(#ink)" style="transform:rotate(9deg)"><circle cx="65" cy="65" r="58" fill="none" stroke="#950606" stroke-width="5"/><circle cx="65" cy="65" r="47" fill="none" stroke="#950606" stroke-width="2"/><text x="65" y="76" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="32" fill="#950606">BILL</text><text x="65" y="100" text-anchor="middle" font-family="Oswald" font-size="12" fill="#950606">04</text></svg><p>A.R.C.H. helps you write it up.</p></div>
+<div class="stamp" style="left:920px;top:0"><svg viewBox="0 0 130 130" filter="url(#ink)" style="transform:rotate(-8deg)"><circle cx="65" cy="65" r="58" fill="none" stroke="#16a34a" stroke-width="5"/><circle cx="65" cy="65" r="47" fill="none" stroke="#16a34a" stroke-width="2"/><text x="65" y="74" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="22" fill="#16a34a">GET PAID</text><text x="65" y="100" text-anchor="middle" font-family="Oswald" font-size="12" fill="#16a34a">05</text></svg><p>Track it in Payouts.</p></div>
+</div></div></section>
+
+<section class="sec"><div class="wrap split">
+<div class="qpw"><div class="qp">
+<svg class="star" style="top:-14px;right:-14px" viewBox="0 0 24 24"><use href="#star" fill="#22c55e"/></svg>
+<span class="eyebrow">Preferred providers</span><h3>Quick Pay</h3><p>Preferred providers can get paid faster on every job with Quick Pay.</p><a class="btn btn-primary" href="providers.html">Become a TMG provider</a></div></div>
+<div class="cust"><span class="eyebrow">For customers</span><h2>One app for every location</h2>
+<ul><li><b>Request service in seconds</b><span>A.R.C.H. asks the right questions so the right tech shows up.</span></li>
+<li><b>Track every job</b><span>Live status from received to complete, with photos.</span></li>
+<li><b>Approve and pay</b><span>Review invoices and pay by bank or card.</span></li></ul></div>
+</div></section>
+
+<section class="sup">
+  <div class="wrap sup-grid">
+    <div><h3>Questions?</h3><p>Email <a href="mailto:dispatch@triplemg.com">dispatch@triplemg.com</a></p></div>
+    <div><h3>Provider FAQ</h3><p>Common questions about joining. <a href="providers.html#faq">Read the FAQ</a></p></div>
+    <div><h3>Policies</h3><p><a href="privacy-policy.html">Privacy Policy</a> &middot; <a href="provider-terms.html">Provider Terms</a></p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="grid4" style="margin-bottom:16px;">
+      <div><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:48px; width:auto; background:var(--paper); padding:8px 12px;"></div>
+      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">COMPANY</p><p style="font-weight:400; margin-bottom:10px;"><a href="about.html">About TMG</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="careers.html">Careers</a></p><p style="font-weight:400;"><a href="contact.html">Contact</a></p></div>
+      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">WORK WITH US</p><p style="font-weight:400; margin-bottom:10px;"><a href="customers.html">For customers</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="providers.html">For providers</a></p><p style="font-weight:400;"><a href="#">Portal login</a></p></div>
+      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">CONTACT</p><p style="font-weight:400;">513-346-0894</p></div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Triple Maintenance Group. All rights reserved.</span>
+      <div style="display:flex; gap:20px;"><a href="privacy-policy.html">Privacy Policy</a><a href="provider-terms.html">Provider Terms &amp; Conditions</a></div>
+      <span>Together we rise.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+function toggleNav(btn){
+  var nav = document.getElementById('siteNav');
+  var open = nav.classList.toggle('nav-open');
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+</script>
+</body>
+</html>
