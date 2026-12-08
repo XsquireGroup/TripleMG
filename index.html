@@ -124,7 +124,7 @@
 .job{background:#fff;margin:6px 12px;border-radius:10px;padding:10px 12px;border-left:4px solid #950606;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .job .top{display:flex;justify-content:space-between;font-weight:700}
 .job .sub{color:#6b7280;font-size:10px;margin-top:2px}
-.pill{font-size:9px;font-weight:700;padding:2px 7px;border-radius:9px;background:#e6f4f3;color:#147a76}
+.pill{font-size:9px;font-weight:700;padding:2px 7px;border-radius:9px;background:#e7f5ec;color:#15803d}
 .pill.o{background:#fdecec;color:#950606}
 .acc{display:block;margin-top:8px;background:#950606;color:#fff;text-align:center;border-radius:7px;padding:6px;font-weight:700;font-size:10px}
 .tabs{position:absolute;bottom:12px;left:12px;right:12px;height:54px;background:#fff;border-radius:0 0 30px 30px;border-top:1px solid #e5e3dc;display:flex;justify-content:space-around;align-items:center;font-size:9px;color:#6b7280}
@@ -189,6 +189,44 @@ section .wrap{max-width:1200px}
 .ft p{font-size:16px}.ft h4{font-size:20px}.ft .bot{font-size:14px}
 @media (max-width:900px){.ic h3{font-size:17px}.ic p{font-size:14px}.co{width:165px;font-size:12px}.co b{font-size:14px}}
 @media (max-width:520px){.tc p{font-size:15px}.tc h4{font-size:18px}.anchor p{font-size:16.5px}.hero p.lead{font-size:17.5px}}
+
+/* Dec 8 pm: hero photo, eyebrows, callouts */
+.stage{height:660px}
+.stage .phone{zoom:1.15}
+.co1{top:40px}.co2{top:270px}.co3{top:460px}.co4{top:500px}
+.eyebrow{font-size:14px!important;letter-spacing:.14em}
+.hero .eyebrow{font-size:17px!important}
+.hvis{height:640px}
+.hphoto{top:0;right:0;width:82%;height:640px}
+.hphoto img{object-position:50% 20%}
+.feed{left:-10px;bottom:30px;width:330px}
+.snap{right:-24px;bottom:-30px;width:270px;padding:10px 10px 36px}
+.snap img{height:170px}.snap span{font-size:18px;bottom:8px}
+.co{font-size:15px;width:250px;padding:12px 16px}.co b{font-size:18px}
+@media (max-width:900px){
+ .stage{height:640px}.stage .phone{zoom:1}
+ .co4{top:470px!important}.co3{top:440px!important}
+ .hvis{height:auto}.hphoto{position:relative;width:100%;height:440px}
+ .feed{position:relative;left:auto;bottom:auto;width:auto;margin:-60px 14px 0}
+ .co{width:170px;font-size:12.5px;padding:9px 11px}.co b{font-size:14.5px}
+}
+
+/* Hero: three-photo collage */
+.hvis{height:600px}
+.hp{position:absolute;background:#fff;padding:8px;box-shadow:0 24px 50px rgba(0,0,0,.55)}
+.hp img{width:100%;height:100%;object-fit:cover;display:block}
+.hp1{left:4%;top:10px;width:44%;height:390px;transform:rotate(-2deg);z-index:2}
+.hp1 img{object-position:50% 20%}
+.hp2{right:0;top:0;width:52%;height:250px;transform:rotate(2deg);z-index:1}
+.hp3{right:2%;top:265px;width:48%;height:230px;transform:rotate(-1.5deg);z-index:1}
+.feed{left:0;bottom:0;width:320px;z-index:4}
+@media (max-width:900px){
+ .hvis{height:auto;display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:170px 170px;gap:12px;margin-top:20px}
+ .hp{position:relative;left:auto;right:auto;top:auto;width:auto;height:auto;padding:6px;transform:none}
+ .hp1{grid-row:span 2;transform:rotate(-1.5deg)}
+ .hp2{transform:rotate(1.5deg)}.hp3{transform:rotate(-1deg)}
+ .feed{grid-column:span 2;position:relative;left:auto;bottom:auto;width:auto;margin:6px 4px 0}
+}
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -226,13 +264,14 @@ section .wrap{max-width:1200px}
 <div class="hbtns"><a class="btn btn-primary" href="/services">Explore services</a><a class="btn btn-ghost-light" href="/providers">Become a provider</a></div>
 </div>
 <div class="hvis">
-<div class="hphoto"><img src="home-forklift.jpg" alt="TMG technicians servicing a warehouse lift"></div>
+<div class="hp hp1"><img src="home-plumber.jpg" alt="TMG field technician on site"></div>
+<div class="hp hp2"><img src="home-forklift.jpg" alt="TMG technicians servicing a warehouse lift"></div>
+<div class="hp hp3"><img src="home-rooftop.jpg" alt="Rooftop HVAC units"></div>
 <div class="feed"><div class="fh">LIVE DISPATCH FEED <i></i></div><div class="fb">
-<div class="ad">ACTIVE DISPATCH</div><div class="meta">Cincinnati, OH &nbsp;|&nbsp; Warehouse Equipment &nbsp;|&nbsp; Priority 1</div>
+<div class="ad">ACTIVE DISPATCH</div><div class="meta">Cincinnati, OH &nbsp;|&nbsp; Commercial Plumbing &nbsp;|&nbsp; Priority 1</div>
 <div class="row">STATUS: <span class="tagg">TECH ON-SITE</span></div>
 <div class="row"><span class="chk">&#10003;</span> 100% PHOTO VERIFIED <span style="font-weight:400;color:#6b7280">via TriadX</span></div>
 </div></div>
-<div class="snap"><img src="home-rooftop.jpg" alt="Rooftop HVAC units"><span>Rooftop HVAC &middot; PM</span></div>
 </div>
 </div></section>
 
@@ -287,7 +326,7 @@ section .wrap{max-width:1200px}
 <div class="lbl">NEW NEAR YOU</div>
 <div class="job"><div class="top">Wendy's #102 <span class="pill o">P2</span></div><div class="sub">Plumbing &middot; West Chester, OH</div><span class="acc">Accept job</span></div>
 <div class="lbl">MY JOBS</div>
-<div class="job" style="border-left-color:#219591"><div class="top">Wendy's #117 <span class="pill">Checked in</span></div><div class="sub">HVAC &middot; Mason, OH</div></div>
+<div class="job" style="border-left-color:#111"><div class="top">Wendy's #117 <span class="pill">Checked in</span></div><div class="sub">HVAC &middot; Mason, OH</div></div>
 <div class="job" style="border-left-color:#9ca3af"><div class="top">Kroger #841 <span class="pill">Bill sent</span></div><div class="sub">Electrical &middot; Fairfield, OH</div></div>
 <div class="tabs"><span class="on">Jobs</span><span>Camera</span><span>Bills</span><span>Payouts</span></div>
 </div></div>
