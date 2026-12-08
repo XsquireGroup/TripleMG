@@ -167,6 +167,18 @@ section .wrap{max-width:1200px}
 
 .eyebrow{font-size:14px!important;letter-spacing:.14em}
 .hero .eyebrow{font-size:17px!important}
+
+/* COMPARE: bigger, TMG star + green checks (Dec 8) */
+.compare .wrap{max-width:1200px}
+.compare-head h2{font-size:clamp(30px,4vw,46px)}
+.compare-head .serif-italic{font-size:30px}
+.compare-col{padding:44px 40px}
+.compare-col h3{font-size:24px;margin-bottom:24px}
+.compare-item{font-size:19px;padding:18px 0;line-height:1.45}
+.compare-col.new h3.tmg-h{color:#fff;font-size:34px;display:flex;align-items:center;gap:12px;letter-spacing:.04em}
+.compare-col.new .compare-item{position:relative;padding-left:44px;color:#fff;font-weight:500}
+.compare-col.new .compare-item:before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:2px solid #22c55e;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+@media (max-width:520px){.compare-col{padding:30px 22px}.compare-item{font-size:17px}.compare-col.new h3.tmg-h{font-size:28px}}
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -314,7 +326,7 @@ section .wrap{max-width:1200px}
         <div class="compare-item">A fixed scope that doesn't flex with you</div>
       </div>
       <div class="compare-col new">
-        <h3>TMG</h3>
+        <h3 class="tmg-h"><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path fill="#fff" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>TMG</h3>
         <div class="compare-item">One point of contact, every state, every trade</div>
         <div class="compare-item">Clean, transparent invoicing &mdash; no surprises</div>
         <div class="compare-item">Real-time work order visibility, dispatch to closeout</div>
