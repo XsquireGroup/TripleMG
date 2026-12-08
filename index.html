@@ -9,7 +9,7 @@
 <style>
 :root{--crim:#950606;--off:#f4f2ed;--char:#0d0d0d}
 .gridbg{background-color:var(--char);background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px}
-header{position:sticky;top:0;z-index:50}
+
 .hero{color:#fff;padding:90px 0 100px;overflow:hidden}
 .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
 .hero .eyebrow{color:#e0554f}
@@ -84,7 +84,7 @@ header{position:sticky;top:0;z-index:50}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:70px}
 .split h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:10px 0 16px}
 .split p.c{color:#374151;margin:0 0 24px}
-.fmap{width:100%;max-width:380px;margin:0 auto;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.08))}
+.fmap{width:100%;max-width:500px;margin:0 auto;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.08))}
 .fmap use{stroke:#fff;stroke-width:.9;stroke-linejoin:round}
 .fmap .off{fill:#ebe8e0;stroke:#fff}
 .fmap .on{fill:var(--crim)}
@@ -96,14 +96,14 @@ header{position:sticky;top:0;z-index:50}
 .expand .stroke{position:absolute;left:-8px;bottom:-20px;width:calc(100% + 20px);height:24px;transform:rotate(-1.5deg)}
 .legend{display:flex;gap:20px;font-size:13px;color:var(--steel);margin-top:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
-.collage{position:relative;height:330px;margin:4px 0 28px}
+.collage{position:relative;height:780px;margin:10px 0 34px}
 .pol{position:absolute;background:#fff;padding:8px;box-shadow:0 12px 26px rgba(0,0,0,.18)}
 .pol img{display:block;width:100%;height:100%;object-fit:cover}
-.p1{left:0;top:10px;width:330px;height:220px;transform:rotate(-2deg);z-index:2}
-.p2{left:300px;top:0;width:200px;height:150px;transform:rotate(4deg);z-index:1}
-.p3{left:40px;top:205px;width:170px;height:120px;transform:rotate(3deg);z-index:3}
-.p4{left:250px;top:150px;width:150px;height:170px;transform:rotate(-4deg);z-index:4}
-.p5{left:390px;top:160px;width:150px;height:110px;transform:rotate(5deg);z-index:3}
+.p1{left:-6px;top:0;width:520px;height:340px;transform:rotate(-2deg);z-index:2}
+.p2{left:250px;top:300px;width:300px;height:220px;transform:rotate(4deg);z-index:3}
+.p3{left:0;top:330px;width:270px;height:190px;transform:rotate(-3deg);z-index:4}
+.p4{left:40px;top:500px;width:210px;height:260px;transform:rotate(3deg);z-index:5}
+.p5{left:300px;top:510px;width:230px;height:240px;transform:rotate(-4deg);z-index:5}
 .bridge{color:#fff;padding:90px 0;position:relative;overflow:hidden}
 .bridge:before{content:"";position:absolute;left:-10%;top:10%;width:55%;height:80%;background:radial-gradient(circle,rgba(149,6,6,.5),transparent 65%)}
 .br-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;position:relative}
@@ -163,12 +163,32 @@ nav{display:none}
 .stats{grid-template-columns:1fr 1fr;row-gap:30px}.stat:nth-child(3):before,.stat:nth-child(3):after{display:none}
 .stat b{font-size:46px}.stamp0 svg{width:130px;height:130px}
 .split{gap:60px}
-.collage{height:300px}.p1{width:230px;height:160px}.p2{left:190px;width:150px;height:115px}.p3{top:170px;width:140px;height:100px;left:0}.p4{left:150px;top:140px;width:120px;height:140px}.p5{display:none}
+.collage{height:540px}.p1{width:100%;max-width:340px;height:220px}.p2{left:150px;top:190px;width:200px;height:150px}.p3{left:0;top:215px;width:175px;height:125px}.p4{left:20px;top:345px;width:145px;height:175px}.p5{left:185px;top:355px;width:160px;height:160px}
 .stage{height:520px}.co{width:160px;font-size:11px}.co1{right:-10px}.co2{right:-14px}.co3{left:-10px}.co4{right:-4px;left:auto;top:400px}
 .ft-grid{grid-template-columns:1fr 1fr}.ft .bot{flex-direction:column;gap:6px}
 }
 @media (max-width:520px){.two{grid-template-columns:1fr;gap:18px}.pby{flex-wrap:wrap}.bcta{font-size:20px;flex-direction:column;gap:12px}.acts{gap:22px 12px}.acts .store{min-width:0;flex:1 1 140px}.acts .btn{order:-1;flex:1 1 100%;text-align:center}.ft-grid{grid-template-columns:1fr}.ft .lg img{height:32px!important}.tc{padding:18px 14px}.tc h4{font-size:16px}.tc p{font-size:13px}.tc svg{width:32px;height:32px}.anchor{padding:28px 22px}.anchor h3{font-size:24px}}
 @media (max-width:400px){ .store b { font-size:15px; } .store { padding-right:18px; gap:8px; } }
+
+/* READABILITY + WIDTH (Dec 8) */
+header{position:relative!important;top:auto!important}
+section .wrap{max-width:1200px}
+.hero p.lead{font-size:19px;line-height:1.6}
+.hero .tagline{font-size:32px}
+.feed .fb{font-size:14px}.feed .ad{font-size:20px}
+.sh p{font-size:18px}
+.anchor p{font-size:17.5px;line-height:1.6}.anchor li{font-size:17px}.anchor h3{font-size:34px}
+.tc h4{font-size:22px}.tc p{font-size:16.5px;line-height:1.55}
+.ic h3{font-size:22px}.ic p{font-size:16px;line-height:1.55}.ic .st{font-size:14px}
+.stat span{font-size:17px}
+.split p.c{font-size:18px;line-height:1.65}
+.legend{font-size:15px}
+.co{font-size:13.5px;width:220px}.co b{font-size:16px}
+.two li{font-size:16.5px}.two h5{font-size:15px}
+.bridge p.lead{font-size:18px}
+.ft p{font-size:16px}.ft h4{font-size:20px}.ft .bot{font-size:14px}
+@media (max-width:900px){.ic h3{font-size:17px}.ic p{font-size:14px}.co{width:165px;font-size:12px}.co b{font-size:14px}}
+@media (max-width:520px){.tc p{font-size:15px}.tc h4{font-size:18px}.anchor p{font-size:16.5px}.hero p.lead{font-size:17.5px}}
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
