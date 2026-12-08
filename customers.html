@@ -179,6 +179,23 @@ section .wrap{max-width:1200px}
 .compare-col.new .compare-item{position:relative;padding-left:44px;color:#fff;font-weight:500}
 .compare-col.new .compare-item:before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:2px solid #22c55e;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
 @media (max-width:520px){.compare-col{padding:30px 22px}.compare-item{font-size:17px}.compare-col.new h3.tmg-h{font-size:28px}}
+
+
+/* SITE FOOTER (shared, Dec 8) */
+footer.ft{background:#0a0a0a;color:#fff;padding:64px 0 30px;margin:0}
+footer.ft .wrap{max-width:1200px}
+footer.ft .ft-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:36px}
+footer.ft .lg{display:inline-block;background:#fff;padding:10px 14px;max-width:100%;box-sizing:border-box}
+footer.ft .lg img{height:52px;width:auto;max-width:100%;object-fit:contain;display:block}
+footer.ft .ft-tag{color:#a8a59c;font-size:15px;line-height:1.6;margin:16px 0 0}
+footer.ft h4{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:18px;letter-spacing:.06em;margin:0 0 14px;color:#fff}
+footer.ft p{color:#a8a59c;margin:0 0 10px;font-size:16px}
+footer.ft a{color:#fff;font-weight:500;text-decoration:none}
+footer.ft a:hover{color:#e0554f}
+footer.ft .bot{border-top:1px solid #262626;margin-top:44px;padding-top:20px;color:#8a877e;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+footer.ft .ft-legal{display:flex;gap:22px}footer.ft .ft-legal a{color:#c7c5be;font-weight:400}
+@media (max-width:900px){footer.ft .ft-grid{grid-template-columns:1fr 1fr}footer.ft .ft-brand{grid-column:span 2}}
+@media (max-width:520px){footer.ft .lg img{height:40px}footer.ft .ft-grid{grid-template-columns:1fr 1fr;gap:28px 18px}footer.ft .bot{flex-direction:column;align-items:flex-start;gap:8px}}
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -198,9 +215,10 @@ section .wrap{max-width:1200px}
       <a href="/services">Services</a>
       <a href="/providers">Providers</a>
       <a href="/customers" class="current">Customers</a>
+      <a href="/triadx">TriadX</a>
       <a href="/careers">Careers</a>
       <a href="/contact">Contact</a>
-      <a href="#" class="btn btn-primary nav-btn">Portal login</a>
+      <a href="/portal" class="btn btn-primary nav-btn">Portal login</a>
     </nav>
   </div>
 </header>
@@ -385,21 +403,15 @@ section .wrap{max-width:1200px}
     </div>
   </div>
 </div>
-<footer>
-  <div class="wrap">
-    <div class="grid4" style="margin-bottom:16px;">
-      <div><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:48px; width:auto; background:var(--paper); padding:8px 12px;"></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">COMPANY</p><p style="font-weight:400; margin-bottom:10px;"><a href="/about">About TMG</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="/careers">Careers</a></p><p style="font-weight:400;"><a href="/contact">Contact</a></p></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">WORK WITH US</p><p style="font-weight:400; margin-bottom:10px;"><a href="/customers">For customers</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="/providers">For providers</a></p><p style="font-weight:400;"><a href="#">Portal login</a></p></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">CONTACT</p><p style="font-weight:400;">513-346-0894</p></div>
-    </div>
-    <div class="footer-bottom">
-      <span>&copy; 2026 Triple Maintenance Group. All rights reserved.</span>
-      <div style="display:flex; gap:20px;"><a href="/privacy-policy">Privacy Policy</a><a href="/provider-terms">Provider Terms &amp; Conditions</a></div>
-      <span>Together we rise.</span>
-    </div>
-  </div>
-</footer>
+<footer class="ft"><div class="wrap">
+<div class="ft-grid">
+<div class="ft-brand"><a href="/" class="lg"><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group"></a><p class="ft-tag">Speed. Quality. Reliability.<br>Facility maintenance across 13 states.</p></div>
+<div><h4>Company</h4><p><a href="/about">About TMG</a></p><p><a href="/services">Services</a></p><p><a href="/careers">Careers</a></p><p><a href="/contact">Contact</a></p></div>
+<div><h4>Work with us</h4><p><a href="/customers">For customers</a></p><p><a href="/providers">For providers</a></p><p><a href="/triadx">TriadX app</a></p><p><a href="/portal">Portal login</a></p></div>
+<div><h4>Questions?</h4><p><a href="mailto:dispatch@triplemg.com">dispatch@triplemg.com</a></p><p>24/7 dispatch: <a href="tel:5133460894">513-346-0894</a></p><p><a href="/providers#faq">Provider FAQ</a></p></div>
+</div>
+<div class="bot"><span>&copy; 2026 Triple Maintenance Group. All rights reserved.</span><span class="ft-legal"><a href="/privacy-policy">Privacy Policy</a><a href="/provider-terms">Provider Terms</a></span><span>Together we rise.</span></div>
+</div></footer>
 
 <script>
 function toggleNav(btn){
