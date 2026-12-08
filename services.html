@@ -128,7 +128,7 @@ footer.ft .ft-legal{display:flex;gap:22px}footer.ft .ft-legal a{color:#c7c5be;fo
 <span class="eyebrow">Capabilities &amp; trades</span>
 <h1>One partner<br>for <span class="brush">every facility need.<svg class="stroke" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path filter="url(#dry)" d="M6 30 C70 16 150 12 230 15 C300 17 360 22 396 14 L392 26 C350 32 300 30 236 29 C160 28 90 33 14 42 Z" fill="#b30f0f"/><path filter="url(#dry)" d="M40 40 C120 34 210 34 300 37 L296 42 C210 41 130 42 46 45 Z" fill="#950606" opacity=".85"/></svg></span></h1>
 <p class="lead">TMG covers four core service lines today &mdash; and our scope expands as client needs do. Fast dispatch, full accountability, 100% verified.</p>
-<div class="jump"><div class="tabs"><a href="#building"><b>01</b>Building Maintenance</a><a href="#grounds"><b>02</b>Grounds Maintenance</a><a href="#janitorial"><b>03</b>Janitorial Services</a><a href="#project"><b>04</b>Project Management</a></div><a class="emg" href="tel:5133460894"><i></i>24/7 Emergency dispatch &middot; 513-346-0894</a></div>
+<div class="jump"><div class="tabs"><a href="/services-building-maintenance"><b>01</b>Building Maintenance</a><a href="/services-grounds-maintenance"><b>02</b>Grounds Maintenance</a><a href="/services-janitorial"><b>03</b>Janitorial Services</a><a href="/services-project-management"><b>04</b>Project Management</a></div><a class="emg" href="tel:5133460894"><i></i>24/7 Emergency dispatch &middot; 513-346-0894</a></div>
 </div></section>
 
 <section class="divs"><div class="wrap">
@@ -175,12 +175,6 @@ function toggleNav(btn){
   var open = nav.classList.toggle('nav-open');
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
-document.querySelectorAll('.tabs a').forEach(function(a){
-  a.addEventListener('click', function(e){
-    var t=document.querySelector(a.getAttribute('href'));
-    if(t){ e.preventDefault(); t.scrollIntoView({behavior:'smooth',block:'start'}); }
-  });
-});
 </script>
 </body>
 </html>
