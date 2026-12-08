@@ -4,230 +4,183 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>About | Triple Maintenance Group</title>
+<meta name="description" content="Triple Maintenance Group is a Cincinnati-based facility maintenance partner built on speed, quality and reliability, accountable for the outcome every time.">
 <link rel="stylesheet" href="base.css">
 <style>
-/* HERO - asymmetric, oversized, overlapping */
-.hero { position:relative; padding:100px 0 0; }
-.hero-grid { display:grid; grid-template-columns:1.1fr 0.9fr; gap:0; align-items:end; }
-.hero-text { padding-bottom:80px; z-index:2; }
-.hero-text .eyebrow { display:block; margin-bottom:18px; }
-.hero-text h1 { font-size:clamp(52px,8vw,108px); letter-spacing:-0.01em; margin-bottom:0; }
-.hero-text h1 span { display:block; }
-.hero-text .tag { font-size:clamp(22px,2.6vw,30px); margin:18px 0 26px; color:var(--red); }
-.hero-text p.lead { font-size:16px; color:var(--steel); max-width:440px; margin-bottom:28px; }
-.hero-photo-wrap { position:relative; height:520px; margin-left:-60px; }
-.hero-photo-wrap img { width:100%; height:100%; object-fit:cover; filter:brightness(1.3) contrast(1.02); }
-.hero-photo-wrap::after { content:''; position:absolute; inset:0; background:linear-gradient(200deg, rgba(10,10,10,0.0), rgba(10,10,10,0.1)); }
-.hero-bars { position:absolute; bottom:40px; left:-40px; display:flex; gap:8px; z-index:3; }
-.hero-bars span { width:14px; height:70px; background:var(--red); }
-.hero-bars span:nth-child(2) { background:var(--ink); }
-.hero-bars span:nth-child(3) { background:var(--red); }
-/* PILLARS - staggered, oversized letterforms */
-.pillars-section { padding:110px 0 90px; }
-.pillars-head { display:flex; align-items:baseline; gap:20px; margin-bottom:64px; flex-wrap:wrap; }
-.pillars-head h2 { font-size:clamp(30px,4vw,44px); }
-.pillars-head .serif-italic { font-size:22px; color:var(--steel); }
-.pillar-row { display:grid; grid-template-columns:120px 1fr; gap:28px; align-items:start; padding:34px 0; border-top:1px solid var(--border); }
-.pillar-row:last-child { border-bottom:1px solid var(--border); }
-.pillar-letter { font-family:'Oswald',sans-serif; font-size:88px; font-weight:700; color:var(--red); line-height:0.8; }
-.pillar-content h3 { font-size:22px; margin-bottom:8px; }
-.pillar-content p { font-size:15px; color:var(--steel); max-width:560px; }
-.pillar-row:nth-child(2) .pillar-content { margin-left:0; }
-.pillar-row:nth-child(3) .pillar-content { margin-left:0; }
-/* STANDARD BANNER - diagonal-feel dark section */
-.standard { background:var(--ink); color:#fff; padding:100px 0; position:relative; }
-.standard-head { text-align:center; margin-bottom:60px; }
-.standard-head .serif-italic { font-size:28px; color:#e0554f; display:block; margin-bottom:10px; }
-.standard-head h2 { font-size:clamp(26px,4vw,40px); }
-.standard-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:0; }
-.standard-col { padding:0 24px; border-left:1px solid #2a2a28; }
-.standard-col:first-child { border-left:none; padding-left:0; }
-.standard-col h3 { font-size:24px; color:var(--red); background:#fff; display:inline-block; padding:4px 12px; margin-bottom:18px; }
-.standard-col ul { list-style:disc; padding-left:18px; font-size:14px; color:#c7c5be; line-height:2; }
-.standard-col ul li::marker { color:var(--red); }
-/* LEADERSHIP - big pull quote style */
-.leader-section { padding:110px 0; }
-.leader-flex { display:grid; grid-template-columns:280px 1fr; gap:56px; align-items:center; }
-.leader-flex img { width:100%; border-radius:2px; filter:grayscale(15%); }
-.leader-name { font-size:clamp(28px,3.5vw,40px); margin-bottom:4px; }
-.leader-title { font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:0.18em; color:var(--red); margin-bottom:22px; display:block; }
-.leader-quote { font-size:clamp(20px,2.4vw,26px); line-height:1.4; margin-bottom:20px; }
-.leader-flex p.body { font-size:15px; color:var(--steel); max-width:560px; }
-/* HQ */
-.hq { background:var(--concrete); padding:90px 0; }
-.hq-grid { display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center; }
-.hq-grid img { width:100%; height:340px; object-fit:cover; }
-.hq-grid h2 { font-size:clamp(24px,3vw,34px); margin:14px 0 16px; }
-.hq-grid p { font-size:15px; color:var(--steel); margin-bottom:24px; max-width:440px; }
-/* CTA */
-.cta { text-align:center; padding:100px 0; }
-.cta .serif-italic { font-size:30px; display:block; margin-bottom:16px; }
-.cta h2 { font-size:clamp(30px,4vw,44px); margin-bottom:20px; }
-@media (max-width:900px){
-  .hero-grid,.leader-flex,.hq-grid { grid-template-columns:1fr; }
-  .hero-photo-wrap { margin-left:0; height:340px; }
-  .pillars-head,.standard-grid,.grid4 { grid-template-columns:1fr; }
-  .standard-col { border-left:none; padding-left:0; margin-bottom:36px; }
-  .pillar-row { grid-template-columns:70px 1fr; }
-  .pillar-letter { font-size:52px; }
-  .pillar-row:nth-child(2) .pillar-content { margin-left:0; }
-  nav { display:none; }
+:root{--crim:#950606;--off:#f4f2ed;--char:#0d0d0d}
+.gridbg{background-color:var(--char);background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px}
+section .wrap{max-width:1200px}
+.eyebrow{font-size:14px!important;letter-spacing:.14em}
+.ahero{color:#fff;padding:90px 0 100px;position:relative;overflow:hidden}
+.ahero:before{content:"TMG";position:absolute;right:-30px;bottom:-70px;font-family:'Oswald',sans-serif;font-weight:700;font-size:360px;line-height:1;color:rgba(255,255,255,.04);pointer-events:none}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;position:relative}
+.ahero .eyebrow{color:#e0554f;font-size:17px!important}
+.ahero h1{font-size:clamp(60px,8vw,112px);line-height:.92;margin:14px 0 34px}
+.brush{position:relative;display:inline-block}
+.brush .stroke{position:absolute;left:-8px;bottom:-20px;width:calc(100% + 24px);height:30px;transform:rotate(-1.5deg)}
+.ahero .tagline{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:30px;color:#e6e4dc;margin:0 0 12px}
+.ahero p.lead{color:#c7c5be;font-size:19px;line-height:1.6;max-width:520px;margin:0 0 32px}
+.hbtns{display:flex;gap:16px;flex-wrap:wrap}
+.avis{position:relative;height:470px}
+.apol{position:absolute;right:20px;top:10px;width:88%;height:400px;background:#fff;padding:10px;transform:rotate(2deg);box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.apol img{width:100%;height:100%;object-fit:cover;display:block}
+.abars{position:absolute;left:0;bottom:0;display:flex;gap:9px;z-index:2}
+.abars span{width:16px;height:96px;background:var(--crim)}.abars span:nth-child(2){background:#fff}
+.atag{position:absolute;right:0;bottom:6px;background:#fff;color:#111;padding:12px 18px;border-left:5px solid var(--crim);transform:rotate(-3deg);box-shadow:0 16px 30px rgba(0,0,0,.45);font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:20px;letter-spacing:.03em;z-index:2}
+.pillars{background:var(--off);padding:100px 0}
+.ph{text-align:center;margin-bottom:54px}
+.ph h2{font-size:clamp(36px,5vw,60px);margin:0}.ph h2 b{color:var(--crim)}
+.ph .serif-italic{font-size:28px;color:#4b5563}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.pc{position:relative;background:#fbfaf7;border:3px solid #111;padding:30px 28px 30px;box-shadow:9px 9px 0 var(--crim)}
+.pc:nth-child(1){transform:rotate(-1.5deg)}.pc:nth-child(2){transform:rotate(1deg);margin-top:26px;box-shadow:9px 9px 0 #111}.pc:nth-child(3){transform:rotate(-1deg)}
+.pc .L{font-family:'Oswald',sans-serif;font-weight:700;font-size:110px;line-height:.85;color:var(--crim);display:block;margin-bottom:12px}
+.pc h3{font-size:26px;margin:0 0 10px}
+.pc p{color:#4b5563;font-size:17px;line-height:1.6;margin:0}
+.std{color:#fff;padding:100px 0}
+.sh{text-align:center;margin-bottom:56px}
+.sh .serif-italic{font-size:28px;color:#e0554f;display:block;margin-bottom:10px}
+.sh h2{font-size:clamp(28px,3.6vw,42px);margin:0}
+.sh h2 span{display:block;font-size:1.7em;color:var(--crim);margin-top:4px;-webkit-text-stroke:1px #e0554f}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.sc{background:#151515;border:1px solid #2a2a2a;border-top:4px solid var(--crim);border-radius:8px;padding:26px 24px 22px}
+.sc .n{font-family:'Oswald',sans-serif;color:#e0554f;font-size:15px;font-weight:700}
+.sc h3{font-size:24px;margin:8px 0 16px;line-height:1.05}
+.sc h3 .x{color:var(--crim);font-size:1.5em}
+.sc ul{list-style:none;margin:0;padding:0}
+.sc li{position:relative;padding:10px 0 10px 20px;border-top:1px solid #262626;font-size:16.5px;line-height:1.5;color:#d6d3cb}
+.sc li:before{content:"";position:absolute;left:0;top:18px;width:8px;height:8px;background:var(--crim)}
+.hq{background:var(--off);padding:100px 0}
+.hgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:center}
+.hphoto{position:relative;border-radius:10px;overflow:hidden;height:400px;box-shadow:0 24px 50px rgba(0,0,0,.18);background:#ddd}
+.hphoto img{width:100%;height:100%;object-fit:cover;display:block}
+.hphoto .pin{position:absolute;left:16px;top:16px;background:rgba(10,10,10,.85);border-left:3px solid var(--crim);color:#fff;font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:14.5px;padding:9px 14px}
+.hq h2{font-size:clamp(32px,4vw,48px);margin:12px 0 14px}
+.hq .serif-italic{font-size:26px;color:var(--crim);display:block;margin-bottom:26px}
+.hstats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #d8d3c8;border-bottom:1px solid #d8d3c8}
+.hstats div{padding:18px 0;text-align:center}.hstats div+div{border-left:1px solid #d8d3c8}
+.hstats b{display:block;font-family:'Oswald',sans-serif;font-size:42px;color:var(--crim);line-height:1}
+.hstats span{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:#4b5563}
+.acta{background:var(--crim);color:#fff;text-align:center;padding:90px 0;position:relative;overflow:hidden}
+.acta .serif-italic{font-size:28px;display:block;margin-bottom:12px}
+.acta h2{font-size:clamp(40px,6vw,72px);margin:0 0 28px}
+.acta .btn{background:#fff;color:var(--crim);border-color:#fff}
+@media (max-width:1000px){.sgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){nav{display:none}.agrid,.hgrid{grid-template-columns:1fr;gap:40px}.pgrid{grid-template-columns:1fr;gap:34px}.pc:nth-child(n){margin:0}.avis{height:400px}.apol{height:330px}}
+@media (max-width:600px){
+.ahero{padding:56px 0 60px}.ahero p.lead{font-size:17.5px}.ahero .tagline{font-size:25px}.ahero:before{font-size:200px}
+.hbtns .btn{flex:1 1 100%;text-align:center}
+.avis{height:320px}.apol{width:92%;height:250px;right:6px}.abars span{height:70px;width:12px}.atag{font-size:16px}
+.pillars,.std,.hq{padding:64px 0}.pc .L{font-size:80px}.pc p{font-size:16px}
+.sgrid{grid-template-columns:1fr}.sc li{font-size:16px}
+.hphoto{height:260px}.hstats b{font-size:32px}.hstats span{font-size:11px}
 }
+
+/* SITE FOOTER (shared, Dec 8) */
+footer.ft{background:#0a0a0a;color:#fff;padding:64px 0 30px;margin:0}
+footer.ft .wrap{max-width:1200px}
+footer.ft .ft-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:36px}
+footer.ft .lg{display:inline-block;background:#fff;padding:10px 14px;max-width:100%;box-sizing:border-box}
+footer.ft .lg img{height:52px;width:auto;max-width:100%;object-fit:contain;display:block}
+footer.ft .ft-tag{color:#a8a59c;font-size:15px;line-height:1.6;margin:16px 0 0}
+footer.ft h4{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:18px;letter-spacing:.06em;margin:0 0 14px;color:#fff}
+footer.ft p{color:#a8a59c;margin:0 0 10px;font-size:16px}
+footer.ft a{color:#fff;font-weight:500;text-decoration:none}
+footer.ft a:hover{color:#e0554f}
+footer.ft .bot{border-top:1px solid #262626;margin-top:44px;padding-top:20px;color:#8a877e;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+footer.ft .ft-legal{display:flex;gap:22px}footer.ft .ft-legal a{color:#c7c5be;font-weight:400}
+@media (max-width:900px){footer.ft .ft-grid{grid-template-columns:1fr 1fr}footer.ft .ft-brand{grid-column:span 2}}
+@media (max-width:520px){footer.ft .lg img{height:40px}footer.ft .ft-grid{grid-template-columns:1fr 1fr;gap:28px 18px}footer.ft .bot{flex-direction:column;align-items:flex-start;gap:8px}}
+/* About hero collage */
+.avis{height:520px}
+.ap{position:absolute;background:#fff;padding:9px;box-shadow:0 26px 50px rgba(0,0,0,.6)}
+.ap img{width:100%;height:100%;object-fit:cover;display:block}
+.ap1{right:0;top:0;width:68%;height:290px;transform:rotate(2.5deg);z-index:1}
+.ap2{left:4%;top:200px;width:58%;height:250px;transform:rotate(-3deg);z-index:2}
+.ap3{right:4%;top:270px;width:30%;height:230px;transform:rotate(4deg);z-index:3}
+.ap3 img{object-position:50% 15%}
+.abars{left:-6px;bottom:auto;top:40px}
+.atag{right:auto;left:10%;bottom:0;z-index:4}
+@media (max-width:600px){.avis{height:430px}.ap1{width:80%;height:200px}.ap2{top:150px;width:64%;height:180px;left:0}.ap3{top:200px;width:38%;height:170px;right:0}.abars{display:none}.atag{left:4%;bottom:0}}
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><filter id="dry"><feTurbulence type="fractalNoise" baseFrequency="0.035 0.9" numOctaves="3" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="ink0"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="8" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.25" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency="0.05" seed="2"/><feDisplacementMap in="c" scale="3"/></filter></svg>
 
 <header>
   <div class="wrap header-inner">
-    <a href="index.html"><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:88px; width:auto;"></a>
+    <a href="/">
+      <img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:88px; width:auto;">
+    </a>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" onclick="toggleNav(this)">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
     <nav id="siteNav">
-      <a href="about.html" class="current">About</a>
-      <a href="services.html">Services</a>
-      <a href="providers.html">Providers</a>
-      <a href="customers.html">Customers</a>
-      <a href="careers.html">Careers</a>
-      <a href="contact.html">Contact</a>
-      <a href="#" class="btn btn-primary nav-btn">Portal login</a>
+      <a href="/about" class="current">About</a>
+      <a href="/services">Services</a>
+      <a href="/providers">Providers</a>
+      <a href="/customers">Customers</a>
+      <a href="/triadx">TriadX</a>
+      <a href="/careers">Careers</a>
+      <a href="/contact">Contact</a>
+      <a href="/portal" class="btn btn-primary nav-btn">Portal login</a>
     </nav>
   </div>
 </header>
+<section class="ahero gridbg"><div class="wrap agrid">
+<div>
+<span class="eyebrow">Who we are</span>
+<h1>About<br><span class="brush">us.<svg class="stroke" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path filter="url(#dry)" d="M6 30 C70 16 150 12 230 15 C300 17 360 22 396 14 L392 26 C350 32 300 30 236 29 C160 28 90 33 14 42 Z" fill="#b30f0f"/><path filter="url(#dry)" d="M40 40 C120 34 210 34 300 37 L296 42 C210 41 130 42 46 45 Z" fill="#950606" opacity=".85"/></svg></span></h1>
+<p class="tagline">Frictionless results, from the first call.</p>
+<p class="lead">Facility maintenance should be executed without friction. TMG was built as a partner accountable for the outcome, every time &mdash; not another vendor to manage.</p>
+<div class="hbtns"><a class="btn btn-primary" href="/careers">View jobs &amp; apply</a><a class="btn btn-ghost-light" href="/services">Our services</a></div>
+</div>
+<div class="avis">
+<div class="ap ap1"><img src="home-team.jpg" alt="The TMG team"></div>
+<div class="ap ap2"><img src="about-conference.jpg" alt="TMG team meeting at headquarters"></div>
+<div class="ap ap3"><img src="customers-2-a0e03f10db.webp" alt="TMG team member"></div>
+<div class="abars" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="atag">Together we rise.</div>
+</div>
+</div></section>
 
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-text">
-      <span class="eyebrow">Who we are</span>
-      <h1><span>About</span><span>us.</span></h1>
-      <p class="tag serif-italic">Frictionless results, from the first call.</p>
-      <p class="lead">Facility maintenance should be executed without friction. TMG was built as a partner accountable for the outcome, every time &mdash; not another vendor to manage.</p>
-      <a href="careers.html" class="btn btn-ghost" style="border-color:var(--ink);">View jobs &amp; apply</a>
-    </div>
-    <div class="hero-photo-wrap">
-      <img src="index-2-2be4459b71.jpg" alt="TMG team at work">
-      <div class="hero-bars"><span></span><span></span><span></span></div>
-    </div>
-  </div>
-</section>
+<section class="pillars"><div class="wrap">
+<div class="ph"><h2>TMG <b>&times;3</b></h2><span class="serif-italic">The standard we don&rsquo;t negotiate on.</span></div>
+<div class="pgrid">
+<div class="pc"><span class="L">S</span><h3>Speed</h3><p>Fast dispatch and rapid response, because downtime at your sites costs you every hour it continues.</p></div>
+<div class="pc"><span class="L">Q</span><h3>Quality</h3><p>Work done right the first time, backed by a vetted network that knows your standards.</p></div>
+<div class="pc"><span class="L">R</span><h3>Reliability</h3><p>Single-source accountability and transparent billing &mdash; no surprises, no finger-pointing.</p></div>
+</div></div></section>
 
-<section class="pillars-section">
-  <div class="wrap">
-    <div class="pillars-head">
-      <h2>TMG &times; 3</h2>
-      <span class="serif-italic">&mdash; the standard we don't negotiate on.</span>
-    </div>
+<section class="std gridbg"><div class="wrap">
+<div class="sh"><span class="serif-italic">Non-negotiable, from day one.</span><h2>TMG upholds<span>The Standard.</span></h2></div>
+<div class="sgrid">
+<div class="sc"><span class="n">01</span><h3>Own the outcome</h3><ul><li>Single point of accountability &mdash; no pointing elsewhere.</li><li>If it&rsquo;s not done right, it&rsquo;s not done.</li><li>Problems are ours to solve.</li></ul></div>
+<div class="sc"><span class="n">02</span><h3><span class="x">&times;3</span></h3><ul><li>Speed, Quality, Reliability move together.</li><li>Every trade, one standard.</li><li>Communicate before being asked.</li></ul></div>
+<div class="sc"><span class="n">03</span><h3>Deliver, don&rsquo;t report</h3><ul><li>Results over status updates.</li><li>Be resourceful, not reliant.</li><li>Urgency is the default.</li></ul></div>
+<div class="sc"><span class="n">04</span><h3>Earn trust in the open</h3><ul><li>Every call gets answered, urgently, not eventually.</li><li>Our work is visible &mdash; nothing gets quietly changed.</li><li>We lead with the truth, good news or bad.</li></ul></div>
+</div></div></section>
 
-    <div class="pillar-row">
-      <div class="pillar-letter">S</div>
-      <div class="pillar-content">
-        <h3>Speed</h3>
-        <p>Fast dispatch and rapid response, because downtime at your sites costs you every hour it continues.</p>
-      </div>
-    </div>
-    <div class="pillar-row">
-      <div class="pillar-letter">Q</div>
-      <div class="pillar-content">
-        <h3>Quality</h3>
-        <p>Work done right the first time, backed by a vetted network that knows your standards.</p>
-      </div>
-    </div>
-    <div class="pillar-row">
-      <div class="pillar-letter">R</div>
-      <div class="pillar-content">
-        <h3>Reliability</h3>
-        <p>Single-source accountability and transparent billing &mdash; no surprises, no finger-pointing.</p>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="hq"><div class="wrap hgrid">
+<div class="hphoto"><img src="about-3-e34b701d87.png" alt="TMG office conference room"><span class="pin">&#9679; Cincinnati, OH &middot; Headquarters</span></div>
+<div><span class="eyebrow">Headquarters</span><h2>Based in Cincinnati, OH</h2><span class="serif-italic">Rooted in Cincinnati. Built to serve the country.</span>
+<div class="hstats"><div><b>13+</b><span>States</span></div><div><b>24/7</b><span>Dispatch</span></div><div><b>1</b><span>Point of contact</span></div></div></div>
+</div></section>
 
-<section class="standard">
-  <div class="wrap">
-    <div class="standard-head">
-      <span class="serif-italic">Non-negotiable, from day one.</span>
-      <h2>TMG Upholds <span style="display:block; font-size:1.6em; color:var(--red); letter-spacing:0.02em; margin-top:6px;">The Standard.</span></h2>
-    </div>
-    <div class="standard-grid">
-      <div class="standard-col">
-        <h3>Own the Outcome</h3>
-        <ul>
-          <li>Single point of accountability &mdash; no pointing elsewhere.</li>
-          <li>If it's not done right, it's not done.</li>
-          <li>Problems are ours to solve.</li>
-        </ul>
-      </div>
-      <div class="standard-col">
-        <h3>&times;<span style="font-size:1.7em; color:var(--red); font-weight:700;">3</span></h3>
-        <ul>
-          <li>Speed, Quality, Reliability move together.</li>
-          <li>Every trade, one standard.</li>
-          <li>Communicate before being asked.</li>
-        </ul>
-      </div>
-      <div class="standard-col">
-        <h3>Deliver, Don't Report</h3>
-        <ul>
-          <li>Results over status updates.</li>
-          <li>Be resourceful, not reliant.</li>
-          <li>Urgency is the default.</li>
-        </ul>
-      </div>
-      <div class="standard-col">
-        <h3>Earn Trust in the Open</h3>
-        <ul>
-          <li>Every call gets answered, urgently, not eventually.</li>
-          <li>Our work is visible &mdash; nothing gets quietly changed.</li>
-          <li>We lead with the truth, good news or bad.</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="acta"><div class="wrap"><span class="serif-italic">Great service requires an exceptional team at every level.</span><h2>Together we rise.</h2><a class="btn btn-primary" href="/careers">View jobs &amp; apply</a></div></section>
 
-
-
-<section class="hq">
-  <div class="wrap hq-grid">
-    <img src="about-3-e34b701d87.png" alt="TMG office conference room">
-    <div>
-      <span class="eyebrow">Headquarters</span>
-      <h2>Based in Cincinnati, OH</h2>
-      <div style="display:flex; align-items:center; gap:8px; margin-top:14px;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#950606" stroke-width="1.8"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
-        <p class="serif-italic" style="font-size:18px; margin:0;">Rooted in Cincinnati. Built to serve the country.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="cta">
-  <div class="wrap">
-    <span class="serif-italic">Great service requires an exceptional team at every level.</span>
-    <h2>Together we rise.</h2>
-    <a href="careers.html" class="btn btn-primary">View jobs &amp; apply</a>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <div class="grid4" style="margin-bottom:16px;">
-      <div><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:48px; width:auto; background:var(--paper); padding:8px 12px;"></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">COMPANY</p><p style="font-weight:400; margin-bottom:10px;"><a href="#">About TMG</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="careers.html">Careers</a></p><p style="font-weight:400;"><a href="contact.html">Contact</a></p></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">WORK WITH US</p><p style="font-weight:400; margin-bottom:10px;"><a href="customers.html">For customers</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="providers.html">For providers</a></p><p style="font-weight:400;"><a href="#">Portal login</a></p></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">CONTACT</p><p style="font-weight:400;">513-346-0894</p></div>
-    </div>
-    <div class="footer-bottom">
-      <span>&copy; 2026 Triple Maintenance Group. All rights reserved.</span>
-      <div style="display:flex; gap:20px;"><a href="privacy-policy.html">Privacy Policy</a><a href="provider-terms.html">Provider Terms &amp; Conditions</a></div>
-      <span>Together we rise.</span>
-    </div>
-  </div>
-</footer>
-
+<footer class="ft"><div class="wrap">
+<div class="ft-grid">
+<div class="ft-brand"><a href="/" class="lg"><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group"></a><p class="ft-tag">Speed. Quality. Reliability.<br>Facility maintenance across 13 states.</p></div>
+<div><h4>Company</h4><p><a href="/about">About TMG</a></p><p><a href="/services">Services</a></p><p><a href="/careers">Careers</a></p><p><a href="/contact">Contact</a></p></div>
+<div><h4>Work with us</h4><p><a href="/customers">For customers</a></p><p><a href="/providers">For providers</a></p><p><a href="/triadx">TriadX app</a></p><p><a href="/portal">Portal login</a></p></div>
+<div><h4>Questions?</h4><p><a href="mailto:dispatch@triplemg.com">dispatch@triplemg.com</a></p><p>24/7 dispatch: <a href="tel:5133460894">513-346-0894</a></p><p><a href="/providers#faq">Provider FAQ</a></p></div>
+</div>
+<div class="bot"><span>&copy; 2026 Triple Maintenance Group. All rights reserved.</span><span class="ft-legal"><a href="/privacy-policy">Privacy Policy</a><a href="/provider-terms">Provider Terms</a></span><span>Together we rise.</span></div>
+</div></footer>
 <script>
 function toggleNav(btn){
   var nav = document.getElementById('siteNav');
