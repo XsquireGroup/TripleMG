@@ -1,118 +1,143 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Building Maintenance | Triple Maintenance Group</title>
+<meta name="description" content="Devoted to keeping facilities safe, compliant, and fully operational, TMG deploys dedicated site-based and mobile teams to handle routine upkeep, on-demand">
 <link rel="stylesheet" href="base.css">
 <style>
-.section { padding:72px 0; }
-.section.alt { background:var(--concrete); }
-/* Photo placeholder — styled brief, not a real stock photo (licensing) */
-.photo-ph { position:relative; background:linear-gradient(135deg,#950606 0%,#3a0303 55%,#0a0a0a 100%); border-radius:4px; display:flex; align-items:flex-end; overflow:hidden; }
-.photo-ph .cap { background:rgba(10,10,10,0.72); color:#f2f1ee; font-size:12px; font-style:italic; padding:10px 14px; width:100%; }
-.photo-ph svg { position:absolute; top:50%; left:50%; transform:translate(-50%,-60%); opacity:0.35; }
-.hero-photo { height:320px; }
-.hero-photo h1 { position:absolute; top:38%; left:0; right:0; text-align:center; color:#fff; font-size:clamp(30px,4.5vw,52px); padding:0 24px; }
-.hero-photo .sub { position:absolute; top:60%; left:0; right:0; text-align:center; color:#e6e4dc; font-size:15px; max-width:760px; margin:0 auto; padding:0 32px; }
-.bullets { columns:2; column-gap:36px; list-style:none; }
-.bullets li { break-inside:avoid; font-size:14px; padding:8px 0 8px 18px; position:relative; border-bottom:1px solid var(--border); }
-.bullets li::before { content:''; position:absolute; left:0; top:15px; width:7px; height:7px; background:var(--red); }
-@media (max-width:900px){ .grid4{grid-template-columns:repeat(2,1fr);} .bullets{columns:1;} nav{display:none;} }
-@media (max-width:900px){
-  .two-col { grid-template-columns:1fr !important; gap:28px !important; }
-  .hero-photo { height:auto !important; flex-direction:column; align-items:center !important; justify-content:center; padding:56px 24px; }
-  .hero-photo h1, .hero-photo .sub { position:static !important; margin-bottom:14px; }
+:root{--crim:#950606;--off:#f4f2ed;--char:#0d0d0d}
+.gridbg{background-color:var(--char);background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px}
+section .wrap,.subnav .wrap{max-width:1200px}
+.eyebrow{font-size:14px!important;letter-spacing:.14em}
+.subnav{background:#141414;border-bottom:1px solid #262626}
+.subnav .wrap{display:flex;align-items:center;gap:10px;padding-top:12px;padding-bottom:12px;overflow-x:auto}
+.subnav a{flex:none;color:#d6d3cb;text-decoration:none;font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.05em;font-size:14.5px;padding:9px 14px;border:1px solid #2e2e2e;border-radius:6px;background:#1b1b1b}
+.subnav a b{color:#e0554f;margin-right:6px}
+.subnav a.back{border-color:transparent;background:none;color:#fff;padding-left:0;margin-right:8px}
+.subnav a.on{background:var(--crim);border-color:var(--crim);color:#fff}.subnav a.on b{color:#fff}
+.subnav a:hover{border-color:var(--crim)}
+.dhero{color:#fff;padding:80px 0 90px;position:relative;overflow:hidden}
+.dhero:before{content:"TMG";position:absolute;left:-30px;bottom:-60px;font-family:'Oswald',sans-serif;font-weight:700;font-size:340px;line-height:1;color:rgba(255,255,255,.04);pointer-events:none}
+.dgrid{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center;position:relative}
+.crumb{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:15px;color:#e0554f}
+.crumb a{color:#e0554f;text-decoration:none}.crumb span{color:#8a877e;margin:0 8px}
+.dhero h1{font-size:clamp(50px,6.4vw,88px);line-height:.95;margin:16px 0 34px}
+.brush{position:relative;display:inline-block}
+.brush .stroke{position:absolute;left:-8px;bottom:-20px;width:calc(100% + 20px);height:28px;transform:rotate(-1.5deg)}
+.dhero p.lead{color:#c7c5be;font-size:19px;line-height:1.6;margin:0 0 30px;max-width:560px}
+.dphoto{position:relative;border-radius:10px;overflow:hidden;height:440px;box-shadow:0 30px 60px rgba(0,0,0,.55);border:1px solid #2a2a2a}
+.dphoto img{width:100%;height:100%;object-fit:cover;display:block}
+.dphoto .tag{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(10,10,10,.92) 40%);color:#fff;font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:15px;padding:40px 22px 18px}
+.trades{background:var(--off);padding:96px 0}
+.th{text-align:center;margin-bottom:46px}
+.th .serif-italic{font-size:26px;color:var(--crim);display:block;margin-bottom:8px}
+.th h2{font-size:clamp(30px,4vw,46px);margin:0 0 14px}
+.th p{color:#4b5563;font-size:18px;line-height:1.6;max-width:760px;margin:0 auto}
+.tgrid{display:grid;gap:24px}
+.tgrid.c2{grid-template-columns:1fr 1fr}.tgrid.c3{grid-template-columns:repeat(3,1fr)}
+.tc{background:#fff;border:1px solid #e2dfd7;border-radius:10px;padding:28px 28px 22px;box-shadow:0 2px 0 #e7e3d9,0 14px 30px rgba(0,0,0,.06)}
+.tc-h{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.tc-h i{flex:none;width:46px;height:46px;background:var(--crim);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-style:normal;font-weight:700;font-size:18px;border-radius:4px}
+.tc-h h3{font-size:22px;line-height:1.1;margin:0}
+.tc ul{list-style:none;margin:0;padding:0}
+.tc li{position:relative;padding:11px 0 11px 22px;border-top:1px solid #eeebe4;font-size:17px;color:#1f2937}
+.tc li:before{content:"";position:absolute;left:0;top:19px;width:8px;height:8px;background:var(--crim)}
+.tnote{text-align:center;color:#4b5563;font-size:17px;font-style:italic;margin:34px auto 0;max-width:760px}
+.band{color:#fff;padding:90px 0}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.bphoto{position:relative;border-radius:10px;overflow:hidden;height:380px;box-shadow:0 30px 60px rgba(0,0,0,.55);border:1px solid #2a2a2a}
+.bphoto img{width:100%;height:100%;object-fit:cover;display:block}
+.bphoto .tag{position:absolute;left:16px;top:16px;background:rgba(10,10,10,.85);border-left:3px solid var(--crim);color:#fff;font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:14.5px;padding:9px 14px}
+.band h2{font-size:clamp(32px,4vw,50px);line-height:1.02;margin:12px 0 16px}
+.band p{color:#c7c5be;font-size:19px;line-height:1.6;margin:0 0 30px}
+.band .eyebrow{color:#e0554f}
+@media (max-width:1000px){.tgrid.c3{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){nav{display:none}.dgrid,.bgrid{grid-template-columns:1fr;gap:36px}.dphoto{height:320px}.bphoto{height:280px}}
+@media (max-width:600px){
+.dhero{padding:44px 0 60px}.dhero p.lead{font-size:17.5px}.dhero:before{font-size:200px}
+.dphoto{height:240px}.dphoto .tag{font-size:13px;padding:30px 14px 12px}
+.tgrid.c2,.tgrid.c3{grid-template-columns:1fr}.tc{padding:22px 20px 16px}.tc li{font-size:16px}
+.trades,.band{padding:64px 0}.band .btn{width:100%;text-align:center}.band p{font-size:17px}
+.subnav a{font-size:13px;padding:8px 11px}
 }
-</style><link rel="icon" href="favicon.ico" sizes="any">
+
+/* SITE FOOTER (shared, Dec 8) */
+footer.ft{background:#0a0a0a;color:#fff;padding:64px 0 30px;margin:0}
+footer.ft .wrap{max-width:1200px}
+footer.ft .ft-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:36px}
+footer.ft .lg{display:inline-block;background:#fff;padding:10px 14px;max-width:100%;box-sizing:border-box}
+footer.ft .lg img{height:52px;width:auto;max-width:100%;object-fit:contain;display:block}
+footer.ft .ft-tag{color:#a8a59c;font-size:15px;line-height:1.6;margin:16px 0 0}
+footer.ft h4{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:18px;letter-spacing:.06em;margin:0 0 14px;color:#fff}
+footer.ft p{color:#a8a59c;margin:0 0 10px;font-size:16px}
+footer.ft a{color:#fff;font-weight:500;text-decoration:none}
+footer.ft a:hover{color:#e0554f}
+footer.ft .bot{border-top:1px solid #262626;margin-top:44px;padding-top:20px;color:#8a877e;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+footer.ft .ft-legal{display:flex;gap:22px}footer.ft .ft-legal a{color:#c7c5be;font-weight:400}
+@media (max-width:900px){footer.ft .ft-grid{grid-template-columns:1fr 1fr}footer.ft .ft-brand{grid-column:span 2}}
+@media (max-width:520px){footer.ft .lg img{height:40px}footer.ft .ft-grid{grid-template-columns:1fr 1fr;gap:28px 18px}footer.ft .bot{flex-direction:column;align-items:flex-start;gap:8px}}
+</style>
+<link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-</head><body>
-<header><div class="wrap header-inner">
-<a href="index.html"><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:88px;width:auto;"></a>
-<button class="nav-toggle" aria-label="Open menu" aria-expanded="false" onclick="toggleNav(this)">
-  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-</button>
-<nav id="siteNav">
-<a href="about.html">About</a>
-<a href="services.html" class="current">Services</a>
-<a href="providers.html">Providers</a>
-<a href="customers.html">Customers</a>
-<a href="careers.html">Careers</a>
-<a href="contact.html">Contact</a>
-<a href="#" class="btn btn-primary nav-btn">Portal login</a>
-</nav>
-</div></header>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="dry"><feTurbulence type="fractalNoise" baseFrequency="0.035 0.9" numOctaves="3" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="ink0"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="8" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.25" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency="0.05" seed="2"/><feDisplacementMap in="c" scale="3"/></filter></svg>
 
-<div class="photo-ph hero-photo" style="position:relative;">
-  <h1>BUILDING MAINTENANCE</h1>
-  <p class="sub">Devoted to keeping facilities safe, compliant, and fully operational, TMG deploys dedicated site-based and mobile teams to handle routine upkeep, on-demand repairs, and emergency response.</p>
+<header>
+  <div class="wrap header-inner">
+    <a href="/">
+      <img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:88px; width:auto;">
+    </a>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" onclick="toggleNav(this)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <nav id="siteNav">
+      <a href="/about">About</a>
+      <a href="/services" class="current">Services</a>
+      <a href="/providers">Providers</a>
+      <a href="/customers">Customers</a>
+      <a href="/triadx">TriadX</a>
+      <a href="/careers">Careers</a>
+      <a href="/contact">Contact</a>
+      <a href="/portal" class="btn btn-primary nav-btn">Portal login</a>
+    </nav>
+  </div>
+</header>
+<div class="subnav"><div class="wrap"><a class="back" href="/services">&larr; All services</a><a href="/services-building-maintenance" class="on"><b>01</b>Building</a><a href="/services-grounds-maintenance"><b>02</b>Grounds</a><a href="/services-janitorial"><b>03</b>Janitorial</a><a href="/services-project-management"><b>04</b>Project Management</a></div></div>
+
+<section class="dhero gridbg"><div class="wrap dgrid">
+<div>
+<div class="crumb"><a href="/services">Services</a><span>&bull;</span>Building Maintenance</div>
+<h1>Building<br><span class="brush">maintenance.<svg class="stroke" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path filter="url(#dry)" d="M6 30 C70 16 150 12 230 15 C300 17 360 22 396 14 L392 26 C350 32 300 30 236 29 C160 28 90 33 14 42 Z" fill="#b30f0f"/><path filter="url(#dry)" d="M40 40 C120 34 210 34 300 37 L296 42 C210 41 130 42 46 45 Z" fill="#950606" opacity=".85"/></svg></span></h1>
+<p class="lead">Devoted to keeping facilities safe, compliant, and fully operational, TMG deploys dedicated site-based and mobile teams to handle routine upkeep, on-demand repairs, and emergency response.</p>
+<a class="btn btn-primary" href="/contact">Request a building maintenance quote &rarr;</a>
 </div>
+<div class="dphoto"><img src="home-rooftop.jpg" alt="Commercial rooftop HVAC units serviced by TMG" style="object-position:50% 50%"><span class="tag">Rooftop HVAC &amp; MEP &middot; Preventive maintenance &middot; Tracked in TriadX</span></div>
+</div></section>
 
-<section class="section">
-  <div class="wrap two-col" style="display:grid; grid-template-columns:1.3fr 1fr; gap:48px; align-items:start;">
-    <div>
-      <p class="eyebrow">Building Maintenance</p>
-      <p style="font-size:16px; color:var(--steel); margin-top:12px; max-width:560px;">Whether you manage a single storefront or a multi-state portfolio, TMG is a single-source provider for every building system &mdash; backed by a cloud-based work order platform and technicians who know your sites.</p>
-    </div>
-    <div style="height:300px; border-radius:4px; overflow:hidden;"><img src="services-building-maintenance-2-40a0d8db40.jpg" alt="Commercial rooftop HVAC units serviced by TMG" style="width:100%; height:100%; object-fit:cover; display:block;"></div>
-  </div>
-</section>
+<section class="trades"><div class="wrap">
+<div class="th"><span class="serif-italic">Comprehensive capabilities across every trade</span><h2>Where we start &mdash; not where we stop</h2><p>Whether you manage a single storefront or a multi-state portfolio, TMG is a single-source provider for every building system &mdash; backed by a cloud-based work order platform and technicians who know your sites.</p></div>
+<div class="tgrid c2"><div class="tc"><div class="tc-h"><i>01</i><h3>Mechanical, HVAC &amp; MEP</h3></div><ul><li>Mechanical Systems</li><li>Commercial HVAC &amp; Controls</li><li>Electrical</li><li>Plumbing</li><li>Building Automation</li><li>Fire Suppression Systems</li><li>Backflow Testing &amp; Inspections</li><li>LED Lighting Upgrades</li></ul></div><div class="tc"><div class="tc-h"><i>02</i><h3>Building envelope &amp; security</h3></div><ul><li>Access Control &amp; Security Systems</li><li>Bay &amp; Dock Door Service</li><li>Doors &amp; Locks</li><li>Concrete &amp; Pavement</li><li>Equipment Repair</li></ul></div><div class="tc"><div class="tc-h"><i>03</i><h3>Interior, exterior &amp; finishes</h3></div><ul><li>Painting</li><li>Flooring</li><li>Drywall &amp; Interior Repairs</li><li>Pest Control</li><li>Water &amp; Mold Remediation</li></ul></div><div class="tc"><div class="tc-h"><i>04</i><h3>Dispatch, compliance &amp; specialty</h3></div><ul><li>On-Demand Service Requests</li><li>24/7 Emergency Dispatch</li><li>Preventive Maintenance Programs</li><li>Cloud-Based Work Order Tracking</li><li>Site Audits &amp; Inspections</li><li>Asset History &amp; Equipment Tracking</li></ul></div></div>
+<p class="tnote">This list keeps growing as our provider network and client needs expand &mdash; if it keeps your facility running, it&rsquo;s part of what TMG covers.</p>
+</div></section>
 
-<section class="section alt">
-  <div class="wrap">
-    <h2 style="font-size:24px; margin-bottom:24px;">Where we start — not where we stop</h2>
-    <ul class="bullets"><li>On-Demand Service Requests</li>
-<li>24/7 Emergency Dispatch</li>
-<li>Preventive Maintenance Programs</li>
-<li>Cloud-Based Work Order Tracking</li>
-<li>Site Audits &amp; Inspections</li>
-<li>Asset History &amp; Equipment Tracking</li>
-<li>Mechanical Systems</li>
-<li>Equipment Repair</li>
-<li>Commercial HVAC &amp; Controls</li>
-<li>Electrical</li>
-<li>Plumbing</li>
-<li>Access Control &amp; Security Systems</li>
-<li>Bay &amp; Dock Door Service</li>
-<li>LED Lighting Upgrades</li>
-<li>Building Automation</li>
-<li>Fire Suppression Systems</li>
-<li>Backflow Testing &amp; Inspections</li>
-<li>Painting</li>
-<li>Flooring</li>
-<li>Drywall &amp; Interior Repairs</li>
-<li>Concrete &amp; Pavement</li>
-<li>Doors &amp; Locks</li>
-<li>Pest Control</li>
-<li>Water &amp; Mold Remediation</li></ul>
-  </div>
-</section>
+<section class="band gridbg"><div class="wrap bgrid">
+<div class="bphoto"><img src="svc-truck.jpg" alt="TMG service truck at a commercial building"><span class="tag">TMG mobile field fleet &middot; 24/7 dispatch ready</span></div>
+<div><span class="eyebrow">Building Maintenance</span><h2>Ready to schedule service or preventive maintenance?</h2><p>Get single-source building maintenance from one accountable partner.</p><a class="btn btn-primary" href="/contact">Request a building maintenance quote &rarr;</a></div>
+</div></section>
 
-<section class="section" style="padding-bottom:0;">
-  <div class="wrap"><div style="border-radius:4px; overflow:hidden;"><img src="services-building-maintenance-3-ef56b702c5.jpg" alt="TMG service truck on site at a commercial building" style="width:100%; height:auto; display:block; aspect-ratio:2/1; object-fit:cover; object-position:center bottom;"></div></div>
-</section>
-
-<section class="section">
-  <div class="wrap two-col" style="display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center;">
-    <div style="height:260px; border-radius:4px; overflow:hidden;"><img src="services-building-maintenance-4-bae0a9fbb9.jpg" alt="TMG technician performing commercial plumbing service" style="width:100%; height:100%; object-fit:cover; display:block;"></div>
-    <div>
-      <p style="color:var(--steel); font-size:14px; margin-bottom:20px;">This list keeps growing as our provider network and client needs expand &mdash; if it keeps your facility running, it's part of what TMG covers.</p>
-      <a href="contact.html" class="btn btn-primary">Contact us today</a>
-    </div>
-  </div>
-</section>
-
-
-<footer><div class="wrap">
-<div class="grid4" style="margin-bottom:16px;">
-<div><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:48px;width:auto;background:var(--paper);padding:8px 12px;"></div>
-<div><p style="letter-spacing:0.04em;margin-bottom:16px;">COMPANY</p><p style="font-weight:400;margin-bottom:10px;"><a href="about.html">About TMG</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="careers.html">Careers</a></p><p style="font-weight:400;"><a href="contact.html">Contact</a></p></div>
-<div><p style="letter-spacing:0.04em;margin-bottom:16px;">WORK WITH US</p><p style="font-weight:400;margin-bottom:10px;"><a href="customers.html">For customers</a></p><p style="font-weight:400;margin-bottom:10px;"><a href="providers.html">For providers</a></p><p style="font-weight:400;"><a href="#">Portal login</a></p></div>
-<div><p style="letter-spacing:0.04em;margin-bottom:16px;">CONTACT</p><p style="font-weight:400;">513-346-0894</p></div>
+<footer class="ft"><div class="wrap">
+<div class="ft-grid">
+<div class="ft-brand"><a href="/" class="lg"><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group"></a><p class="ft-tag">Speed. Quality. Reliability.<br>Facility maintenance across 13 states.</p></div>
+<div><h4>Company</h4><p><a href="/about">About TMG</a></p><p><a href="/services">Services</a></p><p><a href="/careers">Careers</a></p><p><a href="/contact">Contact</a></p></div>
+<div><h4>Work with us</h4><p><a href="/customers">For customers</a></p><p><a href="/providers">For providers</a></p><p><a href="/triadx">TriadX app</a></p><p><a href="/portal">Portal login</a></p></div>
+<div><h4>Questions?</h4><p><a href="mailto:dispatch@triplemg.com">dispatch@triplemg.com</a></p><p>24/7 dispatch: <a href="tel:5133460894">513-346-0894</a></p><p><a href="/providers#faq">Provider FAQ</a></p></div>
 </div>
-<div class="footer-bottom">
-<span>&copy; 2026 Triple Maintenance Group. All rights reserved.</span>
-<div style="display:flex;gap:20px;"><a href="privacy-policy.html">Privacy Policy</a><a href="provider-terms.html">Provider Terms &amp; Conditions</a></div>
-<span>Together we rise.</span>
-</div></div></footer>
+<div class="bot"><span>&copy; 2026 Triple Maintenance Group. All rights reserved.</span><span class="ft-legal"><a href="/privacy-policy">Privacy Policy</a><a href="/provider-terms">Provider Terms</a></span><span>Together we rise.</span></div>
+</div></footer>
 
 <script>
 function toggleNav(btn){
@@ -121,4 +146,5 @@ function toggleNav(btn){
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 </script>
-</body></html>
+</body>
+</html>
