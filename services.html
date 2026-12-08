@@ -4,103 +4,133 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Services | Triple Maintenance Group</title>
+<meta name="description" content="Building maintenance, grounds maintenance, janitorial services and project management from one partner across 13 states.">
 <link rel="stylesheet" href="base.css">
 <style>
-.page-hero { background:var(--ink); color:var(--paper); padding:80px 0 56px; }
-.page-hero h1 { font-size:clamp(36px,5vw,56px); margin:14px 0 12px; }
-.page-hero p { color:#c7c5be; max-width:600px; font-size:16px; }
-.section { padding:72px 0; }
-.cat-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:28px; }
-.cat-card { position:relative; height:260px; border-radius:4px; overflow:hidden; background:linear-gradient(135deg,#950606 0%,#3a0303 55%,#0a0a0a 100%); display:flex; align-items:flex-end; }
-.cat-card .content { padding:24px; position:relative; z-index:2; }
-.cat-card h3 { color:#fff; font-size:22px; margin-bottom:8px; }
-.cat-card p { color:#e6e4dc; font-size:14px; max-width:340px; }
-.cat-card svg { position:absolute; top:40%; left:50%; transform:translate(-50%,-50%); opacity:0.18; }
-@media (max-width:900px){ .cat-grid,.grid4{grid-template-columns:1fr;} nav{display:none;} }
+:root{--crim:#950606;--off:#f4f2ed;--char:#0d0d0d}
+.gridbg{background-color:var(--char);background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px}
+section .wrap{max-width:1200px}
+.eyebrow{font-size:14px!important;letter-spacing:.14em}
+.shero{color:#fff;padding:90px 0 0}
+.shero .eyebrow{color:#e0554f;font-size:17px!important}
+.shero h1{font-size:clamp(44px,6vw,80px);line-height:1;margin:16px 0 30px}
+.brush{position:relative;display:inline-block}
+.brush .stroke{position:absolute;left:-8px;bottom:-20px;width:calc(100% + 20px);height:28px;transform:rotate(-1deg)}
+.shero p.lead{color:#c7c5be;font-size:19px;line-height:1.6;max-width:640px;margin:0 0 56px}
+.jump{border-top:1px solid #262626;padding:22px 0;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.tabs{display:flex;gap:10px;flex-wrap:wrap}
+.tabs a{display:inline-flex;align-items:center;gap:8px;background:#1a1a1a;border:1px solid #333;border-radius:6px;padding:10px 16px;color:#fff;font-family:Oswald;text-transform:uppercase;letter-spacing:.05em;font-size:15px;text-decoration:none;transition:.2s}
+.tabs a b{color:#e0554f}.tabs a:hover{border-color:var(--crim);background:#220606}
+.emg{display:inline-flex;align-items:center;gap:10px;background:var(--crim);color:#fff;border-radius:6px;padding:11px 18px;font-family:Oswald;text-transform:uppercase;letter-spacing:.05em;font-size:15px;text-decoration:none}
+.emg i{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.divs{background:var(--off);padding:90px 0 100px}
+.divs h2{font-size:clamp(30px,4vw,44px);margin:6px 0 40px}
+.divs .serif-italic{font-size:26px;color:var(--crim)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.dv{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;background:#fff;border:1px solid #e2dfd7;border-radius:10px;padding:26px;text-decoration:none;color:#111;box-shadow:0 2px 0 #e7e3d9,0 14px 30px rgba(0,0,0,.06);transition:.2s;scroll-margin-top:30px}
+.dv:hover{transform:translateY(-4px);box-shadow:0 2px 0 #e7e3d9,0 22px 40px rgba(0,0,0,.12);border-color:#cfc9bc}
+.dv-n{display:flex;align-items:center;gap:10px;font-family:Oswald;font-weight:700;color:var(--crim);font-size:17px}
+.dv-n:after{content:"";width:40px;height:3px;background:var(--crim)}
+.dv h3{font-size:26px;margin:10px 0 10px;line-height:1.05}
+.dv p{font-size:16.5px;line-height:1.55;color:#4b5563;margin:0 0 16px}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.pills span{background:#f1efe9;border:1px solid #e2dfd7;border-radius:20px;padding:5px 11px;font-size:13.5px;color:#374151}
+.dv-go{font-family:Oswald;text-transform:uppercase;letter-spacing:.06em;font-size:14px;color:var(--crim)}
+.dv-img{position:relative;border-radius:8px;overflow:hidden;min-height:260px;background:#111}
+.dv-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dv-img .badge{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(10,10,10,.85);color:#fff;font-family:Oswald;text-transform:uppercase;letter-spacing:.06em;font-size:13.5px;padding:8px 12px;border-left:3px solid var(--crim);backdrop-filter:blur(4px)}
+.scope{color:#fff;padding:70px 0}
+.scope .wrap{display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap}
+.scope h2{font-size:clamp(28px,3.4vw,40px);margin:0 0 10px}
+.scope p{color:#c7c5be;font-size:18px;margin:0}
+.ft{background:#0a0a0a;color:#fff;padding:60px 0 30px}
+.ft-grid{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:30px}
+.ft h4{font-family:Oswald;text-transform:uppercase;font-size:20px;margin:0 0 12px;letter-spacing:.03em}
+.ft p{color:#a8a59c;margin:0 0 8px;font-size:16px}.ft a{color:#fff;font-weight:600}
+.ft .lg{background:#fff;padding:8px 12px;display:inline-block}
+.ft .bot{border-top:1px solid #262626;margin-top:40px;padding-top:20px;color:#8a877e;font-size:14px;display:flex;justify-content:space-between}
+.tabs a{font-size:14px;padding:10px 13px}.emg{font-size:14px}
+@media (max-width:1000px){.grid2{grid-template-columns:1fr}}
+@media (max-width:900px){nav{display:none}}
+@media (max-width:600px){
+.shero{padding-top:56px}.shero p.lead{font-size:17.5px;margin-bottom:36px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.tabs a{font-size:13px;padding:10px 10px}
+.emg{width:100%;justify-content:center}
+.dv{grid-template-columns:1fr;padding:18px}.dv-img{order:-1;min-height:210px}
+.dv h3{font-size:23px}.dv p{font-size:16px}
+.scope .btn{width:100%;text-align:center}
+}
+@media (max-width:900px){.ft-grid{grid-template-columns:1fr 1fr}.ft .bot{flex-direction:column;gap:6px}}
+@media (max-width:600px){.ft-grid{grid-template-columns:1fr!important;gap:24px}.ft .bot{flex-direction:column;gap:6px}}
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><filter id="dry"><feTurbulence type="fractalNoise" baseFrequency="0.035 0.9" numOctaves="3" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="ink0"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="8" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.25" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency="0.05" seed="2"/><feDisplacementMap in="c" scale="3"/></filter></svg>
 
 <header>
   <div class="wrap header-inner">
-    <a href="index.html"><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:88px; width:auto;"></a>
+    <a href="/">
+      <img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:88px; width:auto;">
+    </a>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" onclick="toggleNav(this)">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
     <nav id="siteNav">
-      <a href="about.html">About</a>
-<a href="services.html" class="current">Services</a>
-<a href="providers.html">Providers</a>
-<a href="customers.html">Customers</a>
-<a href="careers.html">Careers</a>
-<a href="contact.html">Contact</a>
-<a href="#" class="btn btn-primary nav-btn">Portal login</a>
+      <a href="/about">About</a>
+<a href="/services" class="current">Services</a>
+<a href="/providers">Providers</a>
+<a href="/customers">Customers</a>
+<a href="/careers">Careers</a>
+<a href="/contact">Contact</a>
+<a href="/portal" class="btn btn-primary nav-btn">Portal login</a>
     </nav>
   </div>
 </header>
 
-<section class="page-hero">
-  <div class="wrap">
-    <p class="eyebrow">Services</p>
-    <h1>One partner for every facility need</h1>
-    <p>TMG covers four core service lines today &mdash; and our scope expands as client needs do. Explore each below.</p>
-  </div>
-</section>
+<section class="shero gridbg"><div class="wrap">
+<span class="eyebrow">Capabilities &amp; trades</span>
+<h1>One partner<br>for <span class="brush">every facility need.<svg class="stroke" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path filter="url(#dry)" d="M6 30 C70 16 150 12 230 15 C300 17 360 22 396 14 L392 26 C350 32 300 30 236 29 C160 28 90 33 14 42 Z" fill="#b30f0f"/><path filter="url(#dry)" d="M40 40 C120 34 210 34 300 37 L296 42 C210 41 130 42 46 45 Z" fill="#950606" opacity=".85"/></svg></span></h1>
+<p class="lead">TMG covers four core service lines today &mdash; and our scope expands as client needs do. Fast dispatch, full accountability, 100% verified.</p>
+<div class="jump"><div class="tabs"><a href="#building"><b>01</b>Building Maintenance</a><a href="#grounds"><b>02</b>Grounds Maintenance</a><a href="#janitorial"><b>03</b>Janitorial Services</a><a href="#project"><b>04</b>Project Management</a></div><a class="emg" href="tel:5133460894"><i></i>24/7 Emergency dispatch &middot; 513-346-0894</a></div>
+</div></section>
 
-<section class="section">
-  <div class="wrap">
-    <div class="cat-grid">
+<section class="divs"><div class="wrap">
+<span class="serif-italic">What we do</span>
+<h2>The four divisions</h2>
+<div class="grid2">
+<a class="dv" id="building" href="/services-building-maintenance">
+<div class="dv-txt"><span class="dv-n">01</span><h3>Building Maintenance</h3><p>HVAC, electrical, plumbing, equipment repair, and full-building preventive maintenance &mdash; on-demand and 24/7 emergency dispatch.</p><div class="pills"><span>HVAC</span><span>Electrical</span><span>Plumbing</span><span>Dock &amp; Door Systems</span><span>Preventive Maintenance</span></div><span class="dv-go">View division &rarr;</span></div>
+<div class="dv-img"><img src="svc-building.jpg" alt="Building Maintenance" style="object-position:50% 50%"><span class="badge">24/7 Emergency response</span></div>
+</a>
+<a class="dv" id="grounds" href="/services-grounds-maintenance">
+<div class="dv-txt"><span class="dv-n">02</span><h3>Grounds Maintenance</h3><p>Landscaping, turf care, and snow &amp; ice management &mdash; year-round curb appeal for every property.</p><div class="pills"><span>Snow &amp; Ice</span><span>Turf Care</span><span>Commercial Landscaping</span><span>Lot Sweeping</span></div><span class="dv-go">View division &rarr;</span></div>
+<div class="dv-img"><img src="svc-grounds.jpg" alt="Grounds Maintenance" style="object-position:50% 50%"><span class="badge">24/7 Snow &amp; ice response</span></div>
+</a>
+<a class="dv" id="janitorial" href="/services-janitorial">
+<div class="dv-txt"><span class="dv-n">03</span><h3>Janitorial Services</h3><p>Daily cleaning, floor care, and window service to a consistent standard across every site.</p><div class="pills"><span>Day Porter</span><span>Floor Restoration</span><span>Routine Disinfection</span><span>Glass &amp; Windows</span></div><span class="dv-go">View division &rarr;</span></div>
+<div class="dv-img"><img src="svc-janitorial.jpg" alt="Janitorial Services" style="object-position:50% 60%"><span class="badge">100% Photo closeout</span></div>
+</a>
+<a class="dv" id="project" href="/services-project-management">
+<div class="dv-txt"><span class="dv-n">04</span><h3>Project Management</h3><p>Multi-site rollouts and renovations, coordinated from scope to closeout by a single point of contact.</p><div class="pills"><span>Multi-Site Rollouts</span><span>Facility CapEx</span><span>Renovations</span><span>De-branding</span></div><span class="dv-go">View division &rarr;</span></div>
+<div class="dv-img"><img src="svc-project.jpg" alt="Project Management" style="object-position:50% 40%"><span class="badge">Single-source accountability</span></div>
+</a>
+</div>
+</div></section>
 
-      <a href="services-building-maintenance.html" class="cat-card" style="background-image:linear-gradient(rgba(10,10,10,0.35),rgba(10,10,10,0.75)),url('services-2-e07baf2d0f.jpg'); background-size:cover; background-position:center;">
-        <div class="content">
-          <h3>Building Maintenance</h3>
-          <p>HVAC, electrical, plumbing, equipment repair, and full-building preventive maintenance &mdash; on-demand and 24/7 emergency dispatch.</p>
-        </div>
-      </a>
+<section class="scope gridbg"><div class="wrap">
+<div><h2>Need a custom scope or multi-state rollout?</h2><p>Get a single-source proposal tailored to your sites across 13 states.</p></div>
+<a class="btn btn-primary" href="/contact">Build your scope &amp; request a quote &rarr;</a>
+</div></section>
 
-      <a href="services-grounds-maintenance.html" class="cat-card" style="background-image:linear-gradient(rgba(10,10,10,0.35),rgba(10,10,10,0.75)),url('services-3-38885c90ca.jpg'); background-size:cover; background-position:center;">
-        <div class="content">
-          <h3>Grounds Maintenance</h3>
-          <p>Landscaping, turf care, and snow &amp; ice management &mdash; year-round curb appeal for every property.</p>
-        </div>
-      </a>
-
-      <a href="services-janitorial.html" class="cat-card" style="background-image:linear-gradient(rgba(10,10,10,0.35),rgba(10,10,10,0.75)),url('services-4-d998b2bf7b.jpg'); background-size:cover; background-position:center;">
-        <div class="content">
-          <h3>Janitorial Services</h3>
-          <p>Daily cleaning, floor care, and window service to a consistent standard across every site.</p>
-        </div>
-      </a>
-
-      <a href="services-project-management.html" class="cat-card" style="background-image:linear-gradient(rgba(10,10,10,0.35),rgba(10,10,10,0.75)),url('services-5-99322798b7.jpg'); background-size:cover; background-position:center;">
-        <div class="content">
-          <h3>Project Management</h3>
-          <p>Multi-site rollouts and renovations, coordinated from scope to closeout by a single point of contact.</p>
-        </div>
-      </a>
-
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <div class="grid4" style="margin-bottom:16px;">
-      <div><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:48px; width:auto; background:var(--paper); padding:8px 12px;"></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">COMPANY</p><p style="font-weight:400; margin-bottom:10px;"><a href="#">About TMG</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="careers.html">Careers</a></p><p style="font-weight:400;"><a href="contact.html">Contact</a></p></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">WORK WITH US</p><p style="font-weight:400; margin-bottom:10px;"><a href="customers.html">For customers</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="providers.html">For providers</a></p><p style="font-weight:400;"><a href="#">Portal login</a></p></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">CONTACT</p><p style="font-weight:400;">513-346-0894</p></div>
-    </div>
-    <div class="footer-bottom">
-      <span>&copy; 2026 Triple Maintenance Group. All rights reserved.</span>
-      <div style="display:flex; gap:20px;"><a href="privacy-policy.html">Privacy Policy</a><a href="provider-terms.html">Provider Terms &amp; Conditions</a></div>
-      <span>Together we rise.</span>
-    </div>
-  </div>
-</footer>
+<footer class="ft"><div class="wrap"><div class="ft-grid">
+<div><span class="lg"><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:44px;display:block"></span></div>
+<div><h4>Questions?</h4><p>Email <a href="mailto:dispatch@triplemg.com">dispatch@triplemg.com</a></p><p>24/7 dispatch: <a href="tel:5133460894">513-346-0894</a></p></div>
+<div><h4>Provider &amp; client FAQ</h4><p>Common questions about joining &middot; <a href="/providers#faq">Read the FAQ</a></p><p><a href="/portal">Customer support portal</a></p></div>
+<div><h4>Policies</h4><p><a href="/privacy-policy">Privacy Policy</a> &middot; <a href="/provider-terms">Provider Terms</a></p></div>
+</div><div class="bot"><span>&copy; 2026 Triple Maintenance Group. All rights reserved.</span><span>Together we rise.</span></div></div></footer>
 
 <script>
 function toggleNav(btn){
@@ -108,6 +138,12 @@ function toggleNav(btn){
   var open = nav.classList.toggle('nav-open');
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
+document.querySelectorAll('.tabs a').forEach(function(a){
+  a.addEventListener('click', function(e){
+    var t=document.querySelector(a.getAttribute('href'));
+    if(t){ e.preventDefault(); t.scrollIntoView({behavior:'smooth',block:'start'}); }
+  });
+});
 </script>
 </body>
 </html>
