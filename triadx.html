@@ -21,7 +21,7 @@
 .phone:before{content:"";position:absolute;top:22px;left:50%;transform:translateX(-50%);width:84px;height:22px;background:#000;border-radius:14px;z-index:2}
 .scr{background:#f5f4f0;border-radius:32px;height:100%;overflow:hidden;color:#111;font-family:Inter;font-size:11px}
 .sb{display:flex;justify-content:space-between;padding:14px 22px 6px;font-weight:600;font-size:10px}
-.ah{background:#0a0a0a;color:#fff;padding:12px 16px 14px;display:flex;justify-content:space-between;align-items:center}
+.ah{background:#fff;color:#111;border-bottom:3px solid #950606;padding:6px 16px;display:flex;justify-content:space-between;align-items:center}
 .ah b{font-family:Oswald;font-size:16px;letter-spacing:.04em}.ah b span{color:#e0554f}
 .ah i{width:24px;height:24px;border-radius:50%;background:#950606;display:block}
 .sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
@@ -33,16 +33,16 @@
 .job{background:#fff;margin:6px 12px;border-radius:10px;padding:10px 12px;border-left:4px solid #950606;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .job .top{display:flex;justify-content:space-between;font-weight:700}
 .job .sub{color:#6b7280;font-size:10px;margin-top:2px}
-.pill{font-size:9px;font-weight:700;padding:2px 7px;border-radius:9px;background:#e6f4f3;color:#147a76}
+.pill{font-size:9px;font-weight:700;padding:2px 7px;border-radius:9px;background:#e7f5ec;color:#15803d}
 .pill.o{background:#fdecec;color:#950606}
-.acc{display:block;margin-top:8px;background:#219591;color:#fff;text-align:center;border-radius:7px;padding:6px;font-weight:700;font-size:10px}
+.acc{display:block;margin-top:8px;background:#950606;color:#fff;text-align:center;border-radius:7px;padding:6px;font-weight:700;font-size:10px}
 .tabs{position:absolute;bottom:12px;left:12px;right:12px;height:54px;background:#fff;border-radius:0 0 30px 30px;border-top:1px solid #e5e3dc;display:flex;justify-content:space-around;align-items:center;font-size:9px;color:#6b7280}
 .tabs span.on{color:#950606;font-weight:700}
 .alert{position:absolute;right:-30px;top:150px;background:#fff;color:#111;border-radius:14px;padding:12px 14px;width:220px;box-shadow:0 20px 40px rgba(0,0,0,.45);font-size:12px;transform:rotate(2deg)}
 .alert b{display:block;font-size:13px}.alert small{color:#6b7280}
 .alert:before{content:"TriadX";display:block;font-family:Oswald;font-size:10px;letter-spacing:.1em;color:#950606;margin-bottom:4px}
 .paid{position:absolute;left:10px;bottom:70px;background:#fff;color:#111;border-radius:14px;padding:12px 16px;box-shadow:0 20px 40px rgba(0,0,0,.45);transform:rotate(-3deg);font-size:12px}
-.paid b{font-family:Oswald;font-size:22px;color:#147a76;display:block}
+.paid b{font-family:Oswald;font-size:22px;color:#15803d;display:block}
 .sec{padding:84px 0}
 .sec-head{text-align:center;margin-bottom:50px}
 .sec-head .serif-italic{font-size:26px;color:var(--red);display:block;margin-bottom:8px}
@@ -50,8 +50,8 @@
 .cards{display:flex;justify-content:center;align-items:flex-start;gap:26px;position:relative}
 .card{width:240px;background:#f7f5ef;border:3px solid #111;padding:22px 20px 24px;position:relative;box-shadow:8px 8px 0 #950606}
 .card:nth-child(1){transform:rotate(-3deg);margin-top:20px}
-.card:nth-child(2){transform:rotate(2deg)}
-.card:nth-child(3){transform:rotate(-1.5deg);margin-top:34px;box-shadow:8px 8px 0 #219591}
+.card:nth-child(2){transform:rotate(2deg);box-shadow:8px 8px 0 #111}
+.card:nth-child(3){transform:rotate(-1.5deg);margin-top:34px}
 .card:nth-child(4){transform:rotate(3deg);margin-top:8px;box-shadow:8px 8px 0 #111}
 .card .st{position:absolute;top:10px;right:12px;width:18px}
 .card svg.ic{width:96px;height:96px;display:block;margin:4px auto 14px}
@@ -85,7 +85,7 @@
 .store { display:inline-flex; align-items:center; gap:10px; border:1px solid #555; border-radius:8px; padding:7px 26px 7px 14px; color:#fff; text-decoration:none; position:relative; min-width:150px; }
 .store svg { width:22px; height:22px; fill:#fff; flex:none; }
 .store small { display:block; font-size:10px; line-height:1.1; }
-.store b { display:block; font-size:17px; line-height:1.15; font-weight:600; }
+.store b { display:block; font-size:17px; line-height:1.15; font-weight:600; white-space:nowrap; }
 .store .soon { position:absolute; top:-9px; right:-8px; background:var(--red); color:#fff; font-family:Oswald,sans-serif; font-size:10px; letter-spacing:.06em; padding:2px 6px; }
 .store[aria-disabled="true"] { cursor:default; }
 
@@ -107,7 +107,7 @@
 @media (max-width:600px){
 .cards{gap:26px 14px}
 .card{padding:16px 12px;border-width:2px;box-shadow:5px 5px 0 #950606}
-.card:nth-child(3){box-shadow:5px 5px 0 #219591}.card:nth-child(4){box-shadow:5px 5px 0 #111}
+.card:nth-child(2){box-shadow:5px 5px 0 #111}.card:nth-child(4){box-shadow:5px 5px 0 #111}
 .card svg.ic{width:56px;height:56px;margin:2px auto 8px}
 .card .st{width:14px;top:8px;right:8px}
 .card h3{font-size:15px;line-height:1.15}
@@ -115,6 +115,7 @@
 }
 @media (max-width:520px){.alert,.paid{transform:scale(.85)}.sec{padding:64px 0}.qp{padding:30px 24px}}
 @media (max-width:900px){ .grid4 { grid-template-columns:1fr; } nav { display:none; } }
+@media (max-width:400px){ .store b { font-size:15px; } .store { padding-right:18px; gap:8px; } }
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -161,12 +162,12 @@
 <div class="glow"></div>
 <div class="phone" aria-hidden="true"><div class="scr">
 <div class="sb"><span>9:41</span><span>&#9679;&#9679;&#9679; 5G</span></div>
-<div class="ah"><b>TRIAD<span>X</span></b><i></i></div>
+<div class="ah"><img src="triadx-logo.png" alt="TriadX" style="height:34px;display:block"><i></i></div>
 <div class="sum"><div><small>Open jobs</small><strong>6</strong></div><div class="r"><small>Pending pay</small><strong>$1,840</strong></div></div>
 <div class="lbl">NEW NEAR YOU</div>
 <div class="job"><div class="top">Wendy's #102 <span class="pill o">P2</span></div><div class="sub">Plumbing &middot; West Chester, OH</div><span class="acc">Accept job</span></div>
 <div class="lbl">MY JOBS</div>
-<div class="job" style="border-left-color:#219591"><div class="top">Wendy's #117 <span class="pill">Checked in</span></div><div class="sub">HVAC &middot; Mason, OH</div></div>
+<div class="job" style="border-left-color:#111"><div class="top">Wendy's #117 <span class="pill">Checked in</span></div><div class="sub">HVAC &middot; Mason, OH</div></div>
 <div class="job" style="border-left-color:#9ca3af"><div class="top">Kroger #841 <span class="pill">Bill sent</span></div><div class="sub">Electrical &middot; Fairfield, OH</div></div>
 <div class="tabs"><span class="on">Jobs</span><span>Camera</span><span>Bills</span><span>Payouts</span></div>
 </div></div>
@@ -182,12 +183,12 @@
 <svg class="ic" viewBox="0 0 100 100" filter="url(#rough)" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="14" width="40" height="72" rx="7" fill="#fff"/><rect x="36" y="24" width="28" height="46" fill="#f3d9d9"/><path d="M44 80h12"/><path d="M76 26c6 5 6 15 0 20M82 20c10 9 10 23 0 32" stroke="#950606"/><circle cx="50" cy="47" r="7" fill="#950606" stroke="none"/></svg>
 <h3>Jobs on your phone</h3><p>Alerts the moment work opens in your trade and area. Accept the ones you want.</p></div>
 <div class="card"><svg class="st" viewBox="0 0 24 24"><use href="#star" fill="#950606"/></svg>
-<svg class="ic" viewBox="0 0 100 100" filter="url(#rough)" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 34h16l6-10h28l6 10h16v46H14z" fill="#d1d5db"/><circle cx="50" cy="56" r="17" fill="#fff"/><circle cx="50" cy="56" r="9" fill="#219591"/><circle cx="76" cy="44" r="3" fill="#950606" stroke="none"/></svg>
+<svg class="ic" viewBox="0 0 100 100" filter="url(#rough)" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 34h16l6-10h28l6 10h16v46H14z" fill="#d1d5db"/><circle cx="50" cy="56" r="17" fill="#fff"/><circle cx="50" cy="56" r="9" fill="#950606"/><circle cx="76" cy="44" r="3" fill="#950606" stroke="none"/></svg>
 <h3>Check in &amp; the TMG camera</h3><p>One-tap check-in on site. Shoot every photo in one go, then send.</p></div>
 <div class="card"><svg class="st" viewBox="0 0 24 24"><use href="#star" fill="#111"/></svg>
 <svg class="ic" viewBox="0 0 100 100" filter="url(#rough)" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="16" width="50" height="66" fill="#fff"/><path d="M28 32h30M28 44h30M28 56h18"/><path d="M58 76l26-26 8 8-26 26-11 3z" fill="#e9c46a"/><path d="M78 56l8 8" /><path d="M24 12l3 7M14 22l7 3" stroke="#219591"/></svg>
 <h3>A.R.C.H. writes it up</h3><p>TMG's AI turns a few rough notes into a clean, professional bill.</p></div>
-<div class="card"><svg class="st" viewBox="0 0 24 24"><use href="#star" fill="#219591"/></svg>
+<div class="card"><svg class="st" viewBox="0 0 24 24"><use href="#star" fill="#950606"/></svg>
 <svg class="ic" viewBox="0 0 100 100" filter="url(#rough)" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M38 28c-4-8 4-14 12-8 8-6 16 0 12 8" fill="#c9a86a"/><path d="M36 30h28M38 30C20 46 18 84 50 86c32-2 30-40 12-56" fill="#d9b97a"/><path d="M56 48c-3-4-14-4-14 3 0 8 15 4 15 12 0 7-12 7-15 2M50 42v4M50 70v4" stroke="#111"/></svg>
 <h3>Track every payout</h3><p>See what's pending, approved and paid, any time.</p></div>
 
