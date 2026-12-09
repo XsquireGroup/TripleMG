@@ -473,7 +473,23 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     cache: { cacheLocation: ON_PHONE ? 'localStorage' : 'sessionStorage' }
   });
 
-  function signIn() { app.loginRedirect({ scopes: SCOPES }); }
+  // A sign-in that never came back (e.g. Microsoft showed an error page) leaves MSAL's "sign-in started" note behind,
+  // and every later click is silently refused. Clear the old note and start sign-in anyway (Dec 9 2026).
+  function clearStuckSignIn() {
+    [window.sessionStorage, window.localStorage].forEach(function (st) {
+      try { Object.keys(st).forEach(function (k) { if (/interaction\.status$/.test(k)) st.removeItem(k); }); } catch (e) { /* storage blocked */ }
+    });
+  }
+  function signIn() {
+    var go = function () { return app.loginRedirect({ scopes: SCOPES }); };
+    Promise.resolve().then(go).catch(function (e) {
+      if (e && /interaction_in_progress/.test((e.errorCode || '') + ' ' + (e.message || '')) && !/[#&?]code=/.test(window.location.href)) {
+        clearStuckSignIn();
+        return go();
+      }
+      throw e;
+    }).catch(function (e) { alert('Sign-in could not start. Close this window, open a new one and try again.'); });
+  }
   document.getElementById('signIn').onclick = signIn;
   document.getElementById('tryAgain').onclick = signIn;
   document.getElementById('signOut').onclick = async function () {
