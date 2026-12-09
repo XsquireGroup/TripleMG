@@ -219,6 +219,21 @@ body.sheet-lock { overflow:hidden; }
 .jgtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 4px}.jgtop input,.jgtop select{padding:9px;border:1px solid var(--border);font:inherit;font-size:15px;background:#fff}.jgtop input{flex:1;min-width:160px}.jgtop select{width:auto}
 .mx{position:sticky;top:0;float:right;margin:-12px -12px 4px 8px;width:34px;height:34px;border-radius:50%;border:0;background:#b91c1c;color:#fff;font-size:24px;line-height:34px;padding:0;cursor:pointer;z-index:3;font-family:Arial,sans-serif}
 .mx:hover{background:#991b1b}
+.ann-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.ann label.l{display:block;font-size:12px;font-weight:600;color:var(--steel);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.ann input[type=text],.ann input[type=number],.ann select,.ann textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border);font:inherit;background:var(--paper)}
+.ann textarea{min-height:240px;line-height:1.5}
+.ann .reach{margin:10px 0 0;font-weight:700}
+.ann .brow{display:grid;grid-template-columns:1fr 2fr auto;gap:8px;margin:6px 0}
+.ann .acts2{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.ann .sendbtn{background:var(--red);color:#fff;border:0;font-family:'Oswald',sans-serif;letter-spacing:.06em;text-transform:uppercase;font-weight:600;padding:11px 20px;cursor:pointer}
+.ann .sug{border:2px solid #1d4ed8;background:#eff4ff;padding:14px;margin:12px 0}
+.ann .sug ul{margin:6px 0 10px 18px;padding:0}
+.ann .nrow{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.ann .nrow input[type=number]{width:80px}
+.mdl .box.annpv{max-width:700px}
+.annpv iframe{width:100%;height:65vh;border:1px solid var(--border);background:#f4f2ed}
+@media (max-width:640px){.ann-grid{grid-template-columns:1fr}.ann .brow{grid-template-columns:1fr}.ann input,.ann select,.ann textarea{font-size:16px}}
 .mdl h3{font-family:'Oswald',sans-serif;font-size:22px;margin:0 0 8px}
 .mdl p{font-size:16px;margin:8px 0}
 .mdl textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--border);font:inherit;font-size:16px;box-sizing:border-box}
@@ -362,7 +377,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   <img src="index-1-ce390515eb.png" alt="Triple Maintenance Group">
   <button class="linkbtn" id="signOut" hidden>Sign out</button>
 </div></div>
-<div class="bar" id="bar" hidden><div class="wrap"><span class="on" data-tab="tickets">Tickets</span><span data-tab="customers">Customers<i class="cnt" id="cntCust" hidden></i></span><span data-tab="providers">Providers<i class="cnt" id="cntProv" hidden></i></span><span data-tab="team" id="teamTab" hidden>Team</span><span data-tab="reports" id="repTab" hidden>Reports</span><span data-tab="payouts" id="payTab" hidden>Payouts</span><span data-tab="arch" id="archTab" hidden>A.R.C.H.</span></div></div>
+<div class="bar" id="bar" hidden><div class="wrap"><span class="on" data-tab="tickets">Tickets</span><span data-tab="customers">Customers<i class="cnt" id="cntCust" hidden></i></span><span data-tab="providers">Providers<i class="cnt" id="cntProv" hidden></i></span><span data-tab="team" id="teamTab" hidden>Team</span><span data-tab="reports" id="repTab" hidden>Reports</span><span data-tab="payouts" id="payTab" hidden>Payouts</span><span data-tab="arch" id="archTab" hidden>A.R.C.H.</span><span data-tab="announce" id="annTab" hidden>Announcements</span></div></div>
 
 <div class="wrap">
   <div class="card" id="signedOut" hidden>
@@ -762,12 +777,40 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     <div id="viewTeam" hidden>
       <div class="panel">
         <h2>Team</h2>
-        <p class="small">You can always mark providers Preferred. Allow others here. A person appears after their first sign-in.</p>
-        <table class="t" id="teamTable"><thead><tr><th>Emp #</th><th>Name</th><th>Role</th><th>Can mark Preferred</th><th></th></tr></thead><tbody></tbody></table>
+        <table class="t" id="teamTable"><thead><tr><th>Emp #</th><th>Name</th><th>Role</th><th>Can mark Preferred</th><th>Can send announcements</th></tr></thead><tbody></tbody></table>
         <form class="f" id="teamForm">
           <div><label for="tNum">Or enter employee number</label><input id="tNum" type="number" min="1" required></div>
           <div><button type="submit">Allow</button></div>
         </form>
+      </div>
+    </div>
+
+    <div id="viewAnnounce" hidden>
+      <div class="panel ann">
+        <h2>New announcement</h2>
+        <p class="small" id="annFrom"></p>
+        <div class="ann-grid">
+          <div><label class="l" for="annAud">Who gets it</label><select id="annAud"><option value="providers">Providers</option><option value="customers">Customer logins</option><option value="both">Providers and customers</option></select></div>
+          <div><label class="l" for="annState">State (optional)</label><input type="text" id="annState" maxlength="2" placeholder="All states"></div>
+          <div><label class="l" for="annCust">Customer (optional)</label><select id="annCust"><option value="">All customers</option></select></div>
+        </div>
+        <p class="reach" id="annReach"></p>
+        <label class="l" for="annSubj">Subject</label><input type="text" id="annSubj" maxlength="150">
+        <label class="l" for="annBody">Message</label><textarea id="annBody" maxlength="8000"></textarea>
+        <p class="small">Blank line = new paragraph &middot; start a line with - for a bullet &middot; **word** = bold &middot; {name} = first name</p>
+        <label class="l" for="annAsk">Ask A.R.C.H.</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="annAsk" maxlength="400" placeholder="Optional: what to change, e.g. shorter, friendlier" style="flex:1;min-width:220px"><button type="button" class="ai-btn" id="annSuggest">A.R.C.H. suggest edits</button></div>
+        <div id="annSug"></div>
+        <label class="l">Buttons</label>
+        <div id="annBtns"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><select id="annAddPick" style="max-width:320px"></select><button type="button" class="btn-sm" id="annUpBtn">Upload a PDF</button><input type="file" id="annUpFile" accept="application/pdf" hidden></div>
+        <div class="nrow"><label><input type="checkbox" id="annNotice"> Also show it in the portal for</label><input type="number" id="annDays" min="1" max="90" value="14"> days</div>
+        <div class="acts2"><button type="button" class="btn-sm" id="annPreview">Preview</button><button type="button" class="btn-sm" id="annTest">Send me a test</button><button type="button" class="sendbtn" id="annSend">Send</button></div>
+      </div>
+      <div class="panel">
+        <h2>Sent</h2>
+        <table class="t" id="annHist"><thead><tr><th>Date</th><th>Subject</th><th>To</th><th>Sent</th><th>Failed</th><th>By</th></tr></thead><tbody></tbody></table>
+        <p class="small" id="annEmpty" hidden>Nothing sent yet.</p>
       </div>
     </div>
 
@@ -1961,6 +2004,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     if ((h === '#reports' || h === '#report') && me && me.role === 'owner') return loadReports();
     if (h.indexOf('#payouts') === 0 && me && me.role === 'owner') return loadPayouts();
     if (h === '#arch' && me && me.role === 'owner') return loadArch();
+    if (h === '#announcements' && me && me.canAnnounce) return loadAnnounce();
     if ((m = /^#ticket\/([0-9a-fA-F-]{36})$/.exec(h))) return openTicket(m[1]);
     if (h === '#new-ticket') return startWizard();
     return loadTickets();
@@ -1974,9 +2018,9 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
 
   // ---- tabs ----
   function view(name) {
-    ['viewTickets', 'viewWizard', 'viewTicket', 'viewCustomers', 'viewCustomer', 'viewProviders', 'viewProvider', 'viewTeam', 'viewReports', 'viewReportResult', 'viewPayouts', 'viewArch'].forEach(function (v) { $(v).hidden = true; });
+    ['viewTickets', 'viewWizard', 'viewTicket', 'viewCustomers', 'viewCustomer', 'viewProviders', 'viewProvider', 'viewTeam', 'viewReports', 'viewReportResult', 'viewPayouts', 'viewArch', 'viewAnnounce'].forEach(function (v) { $(v).hidden = true; });
     $(name).hidden = false; loadCounts(false);
-    var tab = ({viewTickets:'tickets', viewWizard:'tickets', viewTicket:'tickets', viewProviders:'providers', viewProvider:'providers', viewTeam:'team', viewReports:'reports', viewReportResult:'reports', viewPayouts:'payouts', viewArch:'arch'})[name] || 'customers';
+    var tab = ({viewTickets:'tickets', viewWizard:'tickets', viewTicket:'tickets', viewProviders:'providers', viewProvider:'providers', viewTeam:'team', viewReports:'reports', viewReportResult:'reports', viewPayouts:'payouts', viewArch:'arch', viewAnnounce:'announce'})[name] || 'customers';
     document.querySelectorAll('.bar span[data-tab]').forEach(function (s) {
       s.className = (s.getAttribute('data-tab') === tab) ? 'on' : '';
     });
@@ -1997,7 +2041,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     s.onclick = function () {
       if (stayToPost()) return;
       var t = s.getAttribute('data-tab');
-      if (t === 'customers') loadCustomers(); else if (t === 'providers') loadProviders(); else if (t === 'team') loadTeam(); else if (t === 'reports') loadReports(); else if (t === 'payouts') loadPayouts(); else if (t === 'arch') loadArch(); else loadTickets();
+      if (t === 'customers') loadCustomers(); else if (t === 'providers') loadProviders(); else if (t === 'team') loadTeam(); else if (t === 'reports') loadReports(); else if (t === 'payouts') loadPayouts(); else if (t === 'arch') loadArch(); else if (t === 'announce') loadAnnounce(); else loadTickets();
     };
   });
 
@@ -2076,20 +2120,20 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   // ---- A.R.C.H. data download ----
   function last90(f, t) { if (!$(t).value) { var d = new Date(); $(t).value = d.toISOString().slice(0, 10); d.setDate(d.getDate() - 90); $(f).value = d.toISOString().slice(0, 10); } }
   function archDefaults() { last90('axFrom', 'axTo'); }
-  async function dlFile(path, name, msgEl, btnEl) {
+  async function dlCsv(path, name, msgEl, btnEl) {
     btnEl.disabled = true; if (msgEl) msgEl.textContent = 'Building the spreadsheet…';
     try {
       var blob = await apiBlob(path), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       if (msgEl) msgEl.textContent = 'Downloaded.';
-    } catch (e) { if (msgEl) msgEl.textContent = 'The download didn’t work. Try again, or check that v101 is deployed.'; else flash('The download didn’t work.', false); }
+    } catch (e) { if (msgEl) msgEl.textContent = 'The download didn’t work. Try again, or try again in a moment.'; else flash('The download didn’t work.', false); }
     btnEl.disabled = false;
   }
   $('axGo').onclick = function () {
     var f = $('axFrom').value, t = $('axTo').value;
     if (!f || !t || f > t) { $('axMsg').textContent = 'Pick a From and To date.'; return; }
     var anon = $('axAnon').checked;
-    dlFile('/staff/reports/arch-export?from=' + f + '&to=' + t + (anon ? '&anon=1' : ''), 'TMG-ARCH-data-' + f + '-to-' + t + (anon ? '-anon' : '') + '.csv', $('axMsg'), $('axGo'));
+    dlCsv('/staff/reports/arch-export?from=' + f + '&to=' + t + (anon ? '&anon=1' : ''), 'TMG-ARCH-data-' + f + '-to-' + t + (anon ? '-anon' : '') + '.csv', $('axMsg'), $('axGo'));
   };
   // ---- Response times (Owner only, clock time) ----
   var rtReady = false;
@@ -2150,7 +2194,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   $('rtCsv').onclick = function () {
     var f = $('rtFrom').value, t = $('rtTo').value;
     if (!f || !t || f > t) { flash('Pick a From and To date.', false); return; }
-    dlFile('/staff/reports/response-times' + rtQs() + '&format=csv', 'TMG-response-times-' + f + '-to-' + t + '.csv', null, $('rtCsv'));
+    dlCsv('/staff/reports/response-times' + rtQs() + '&format=csv', 'TMG-response-times-' + f + '-to-' + t + '.csv', null, $('rtCsv'));
   };
   async function runCardPayments() {
     var qs = '?q=' + encodeURIComponent($('cpQ').value) + '&from=' + $('cpFrom').value + '&to=' + $('cpTo').value;
@@ -4675,13 +4719,19 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       d.team.forEach(function (m) {
         var tr = document.createElement('tr');
         tr.appendChild(td(m.employee_number)); tr.appendChild(td(m.display_name)); tr.appendChild(td(m.role));
-        tr.appendChild(td(m.role === 'owner' ? 'Always' : (m.can_mark_preferred ? 'Yes' : 'No')));
-        var c = document.createElement('td');
-        if (m.role !== 'owner') c.appendChild(btn(m.can_mark_preferred ? 'Remove' : 'Allow', async function () {
-          try { await api('/staff/team/preferred-permission', 'POST', { staffId: m.id, allowed: !m.can_mark_preferred }); loadTeam(); }
-          catch (e) { flash(e.message, false); }
-        }));
-        tr.appendChild(c); body.appendChild(tr);
+        [['can_mark_preferred', '/staff/team/preferred-permission'], ['can_send_announcements', '/staff/team/announce-permission']].forEach(function (p) {
+          var c = document.createElement('td');
+          if (m.role === 'owner') { c.textContent = 'Always'; }
+          else {
+            c.appendChild(document.createTextNode((m[p[0]] ? 'Yes' : 'No') + ' '));
+            c.appendChild(btn(m[p[0]] ? 'Remove' : 'Allow', async function () {
+              try { await api(p[1], 'POST', { staffId: m.id, allowed: !m[p[0]] }); loadTeam(); }
+              catch (e) { flash(e.message, false); }
+            }));
+          }
+          tr.appendChild(c);
+        });
+        body.appendChild(tr);
       });
     } catch (e) { flash(e.message, false); }
   }
@@ -4693,16 +4743,180 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     } catch (e) { flash(e.message, false); }
   };
 
+  // ---- announcements (Owner + staff the Owner allows) ----
+  var ann = { d: null, btns: [], count: null, countKey: '' };
+  function annDraft() {
+    return { audience: $('annAud').value, state: $('annState').value.trim().toUpperCase(), customerId: $('annAud').value === 'providers' ? '' : $('annCust').value,
+      subject: $('annSubj').value, body: $('annBody').value, buttons: ann.btns.map(function (b) { return { label: b.label, url: b.url }; }),
+      portalNotice: $('annNotice').checked, noticeDays: Number($('annDays').value) };
+  }
+  function annDrawBtns() {
+    var box = $('annBtns'); clear(box);
+    ann.btns.forEach(function (b, i) {
+      var r = mk('div', 'brow'), l = document.createElement('input'), u = document.createElement('input');
+      l.type = 'text'; l.maxLength = 40; l.placeholder = 'Button label'; l.value = b.label; l.oninput = function () { b.label = l.value; };
+      u.type = 'text'; u.maxLength = 500; u.placeholder = 'https://'; u.value = b.url; u.oninput = function () { b.url = u.value.trim(); };
+      r.appendChild(l); r.appendChild(u); r.appendChild(btn('Remove', function () { ann.btns.splice(i, 1); annDrawBtns(); })); box.appendChild(r);
+    });
+  }
+  function annFillPick() {
+    var s = $('annAddPick'); clear(s);
+    var add = function (lab, val, grp) { var o = document.createElement('option'); o.textContent = lab; o.value = val; (grp || s).appendChild(o); };
+    add('+ Add a button…', '');
+    var g1 = document.createElement('optgroup'); g1.label = 'Website'; ann.d.quickLinks.forEach(function (q, i) { add(q.label, 'q' + i, g1); }); s.appendChild(g1);
+    if (ann.d.docs.length) { var g2 = document.createElement('optgroup'); g2.label = 'Documents'; ann.d.docs.forEach(function (x, i) { add(x.name, 'd' + i, g2); }); s.appendChild(g2); }
+    add('Custom link', 'c');
+  }
+  $('annAddPick').onchange = function () {
+    var v = this.value; this.value = ''; if (!v) return;
+    if (ann.btns.length >= 4) { flash('Use 4 buttons or fewer.', false); return; }
+    if (v[0] === 'q') { var q = ann.d.quickLinks[+v.slice(1)]; ann.btns.push({ label: q.label, url: q.url }); }
+    else if (v[0] === 'd') { var x = ann.d.docs[+v.slice(1)]; ann.btns.push({ label: 'View ' + x.name, url: x.url }); }
+    else ann.btns.push({ label: '', url: 'https://' });
+    annDrawBtns();
+  };
+  $('annUpBtn').onclick = function () { $('annUpFile').value = ''; $('annUpFile').click(); };
+  $('annUpFile').onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    if (f.size > 10 * 1024 * 1024) { flash('That file is over 10 MB.', false); return; }
+    var nm = document.createElement('input'); nm.type = 'text'; nm.maxLength = 120; nm.value = f.name.replace(/\.pdf$/i, '');
+    var acts = mk('div', 'acts'), close;
+    acts.appendChild(mbtn('Upload', 'grn', async function () {
+      var b64 = await new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1]); }; r.onerror = rej; r.readAsDataURL(f); });
+      try {
+        var d = await api('/staff/announcement-docs', 'POST', { name: nm.value, dataBase64: b64 });
+        close(); ann.d.docs.unshift({ name: d.name, url: d.url }); annFillPick();
+        if (ann.btns.length < 4) { ann.btns.push({ label: 'View ' + d.name, url: d.url }); annDrawBtns(); }
+        flash('Uploaded. A button for it was added.', true);
+      } catch (e) { flash(e.message, false); }
+    }));
+    acts.appendChild(mbtn('Cancel', '', function () { close(); }));
+    close = openModal('Name this document', [mk('p', '', 'Recipients see this name on the button.'), nm, acts]);
+    nm.focus();
+  };
+  var annCountTimer = null;
+  async function annCount() {
+    var d = annDraft(), key = [d.audience, d.state, d.customerId].join('|');
+    $('annCust').disabled = d.audience === 'providers';
+    if (d.state && !/^[A-Z]{2}$/.test(d.state)) { $('annReach').textContent = 'State must be 2 letters.'; ann.count = null; return; }
+    $('annReach').textContent = 'Counting…';
+    try {
+      var c = await api('/staff/announcements/count', 'POST', { audience: d.audience, state: d.state, customerId: d.customerId });
+      if (key !== [annDraft().audience, annDraft().state, annDraft().customerId].join('|')) return;
+      ann.count = c.total; ann.countKey = key;
+      $('annReach').textContent = 'Reaches ' + c.total + (c.total === 1 ? ' person' : ' people') + (d.audience === 'both' ? ' (' + c.providers + ' provider, ' + c.customers + ' customer)' : '') + '.';
+    } catch (e) { ann.count = null; $('annReach').textContent = e.message; }
+  }
+  function annQueueCount() { clearTimeout(annCountTimer); annCountTimer = setTimeout(annCount, 350); }
+  ['annAud', 'annCust'].forEach(function (k) { $(k).onchange = annQueueCount; });
+  $('annState').oninput = annQueueCount;
+  $('annSuggest').onclick = async function () {
+    var b = this, box = $('annSug'); b.disabled = true; b.textContent = 'A.R.C.H. is working…';
+    try {
+      var d = annDraft(), s = await api('/staff/announcements/suggest', 'POST', { subject: d.subject, body: d.body, audience: d.audience, instruction: $('annAsk').value });
+      clear(box); var p = mk('div', 'sug');
+      p.appendChild(mk('strong', '', 'A.R.C.H. suggests'));
+      if (s.changes.length) { var ul = document.createElement('ul'); s.changes.forEach(function (c) { ul.appendChild(mk('li', '', c)); }); p.appendChild(ul); }
+      var su = document.createElement('input'); su.type = 'text'; su.value = s.subject; su.maxLength = 150;
+      var bo = document.createElement('textarea'); bo.value = s.body; bo.maxLength = 8000;
+      p.appendChild(mk('label', 'l', 'Subject')); p.appendChild(su); p.appendChild(mk('label', 'l', 'Message')); p.appendChild(bo);
+      var a = mk('div', 'acts2');
+      a.appendChild(btn('Use this', function () { $('annSubj').value = su.value; $('annBody').value = bo.value; clear(box); }, 'ai-go'));
+      a.appendChild(btn('Keep mine', function () { clear(box); }, 'ai-no'));
+      p.appendChild(a); box.appendChild(p);
+    } catch (e) { flash(e.message, false); }
+    b.disabled = false; b.textContent = 'A.R.C.H. suggest edits';
+  };
+  $('annPreview').onclick = async function () {
+    try {
+      var r = await api('/staff/announcements/preview', 'POST', annDraft());
+      var fr = document.createElement('iframe'); fr.setAttribute('sandbox', ''); fr.srcdoc = r.html;
+      var close = openModal('From ' + r.sender, [fr, mk('div', 'acts')]);
+      fr.parentNode.className = 'box annpv';
+      fr.nextSibling.appendChild(mbtn('Close', '', function () { close(); }));
+    } catch (e) { flash(e.message, false); }
+  };
+  $('annTest').onclick = async function () {
+    var b = this; b.disabled = true;
+    try { var r = await api('/staff/announcements/test', 'POST', annDraft()); flash('Test sent to ' + r.sentTo + '.', true); }
+    catch (e) { flash(e.message, false); }
+    b.disabled = false;
+  };
+  $('annSend').onclick = async function () {
+    var d = annDraft();
+    try { await api('/staff/announcements/preview', 'POST', d); } catch (e) { flash(e.message, false); return; }
+    await annCount();
+    if (!ann.count) { flash('Nobody matches who you picked.', false); return; }
+    var n = ann.count, acts = mk('div', 'acts'), close;
+    acts.appendChild(mbtn('Send to ' + n, 'red', async function () {
+      this.disabled = true;
+      try {
+        var r = await api('/staff/announcements/send', 'POST', Object.assign(annDraft(), { expectedCount: n }));
+        close(); flash('Sending to ' + r.total + '. It finishes in about ' + r.minutes + (r.minutes === 1 ? ' minute.' : ' minutes.'), true);
+        $('annSubj').value = ''; $('annBody').value = ''; $('annAsk').value = ''; ann.btns = []; annDrawBtns(); $('annNotice').checked = false; clear($('annSug'));
+        loadAnnounce();
+      } catch (e) { close(); flash(e.message, false); if (e.status === 409) annCount(); }
+    }));
+    acts.appendChild(mbtn('Cancel', '', function () { close(); }));
+    close = openModal('Send this announcement?', [mk('p', '', '“' + d.subject.trim() + '” goes to ' + n + (n === 1 ? ' person' : ' people') + ' from ' + ann.d.sender + '.' + (d.portalNotice ? ' It also shows in the portal for ' + d.noticeDays + ' days.' : '')), acts]);
+  };
+  async function annOpen(id) {
+    try {
+      var d = await api('/staff/announcements/' + id), a = d.announcement, nodes = [];
+      var sent = d.recipients.filter(function (r) { return r.status === 'sent'; }).length, failed = d.recipients.filter(function (r) { return r.status === 'failed'; });
+      var waiting = d.recipients.length - sent - failed.length;
+      nodes.push(mk('p', '', new Date(a.created_at).toLocaleString() + ' · by ' + (a.created_by_name || a.created_by) + ' · from ' + a.sender));
+      nodes.push(mk('p', '', sent + ' sent' + (failed.length ? ', ' + failed.length + ' failed' : '') + (waiting ? ', ' + waiting + ' still sending' : '') + '.'));
+      if (a.portal_notice) nodes.push(mk('p', '', a.notice_ended_at ? 'Portal notice ended.' : 'Portal notice showing until ' + new Date(a.notice_until).toLocaleDateString() + '.'));
+      var acts = mk('div', 'acts'), close;
+      acts.appendChild(mbtn('Preview', '', async function () {
+        try { var r = await api('/staff/announcements/preview', 'POST', { audience: a.audience, subject: a.subject, body: a.body, buttons: a.buttons }); var fr = document.createElement('iframe'); fr.setAttribute('sandbox', ''); fr.srcdoc = r.html; var c2 = openModal(a.subject, [fr, mk('div', 'acts')]); fr.parentNode.className = 'box annpv'; fr.nextSibling.appendChild(mbtn('Close', '', function () { c2(); })); }
+        catch (e) { flash(e.message, false); }
+      }));
+      if (failed.length) {
+        var fl = document.createElement('ul'); failed.slice(0, 50).forEach(function (r) { fl.appendChild(mk('li', '', r.email + (r.error ? ' — ' + r.error.slice(0, 120) : ''))); }); nodes.push(fl);
+        acts.appendChild(mbtn('Retry failed', 'grn', async function () { try { var r = await api('/staff/announcements/' + id + '/retry', 'POST', {}); close(); flash(r.queued + ' put back in the queue.', true); loadAnnounce(); } catch (e) { flash(e.message, false); } }));
+      }
+      if (a.portal_notice && !a.notice_ended_at && new Date(a.notice_until) > new Date()) acts.appendChild(mbtn('End portal notice', '', async function () { try { await api('/staff/announcements/' + id + '/notice-off', 'POST', {}); close(); flash('Portal notice ended.', true); loadAnnounce(); } catch (e) { flash(e.message, false); } }));
+      acts.appendChild(mbtn('Close', '', function () { close(); }));
+      nodes.push(acts);
+      close = openModal(a.subject, nodes);
+    } catch (e) { flash(e.message, false); }
+  }
+  async function loadAnnounce() {
+    setHash('#announcements');
+    view('viewAnnounce');
+    try {
+      var d = await api('/staff/announcements'); ann.d = d;
+      $('annFrom').textContent = 'Sends from ' + d.sender;
+      $('annSuggest').hidden = !d.aiReady;
+      var cs = $('annCust'), keep = cs.value; clear(cs);
+      var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'All customers'; cs.appendChild(o0);
+      d.customers.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.name; cs.appendChild(o); }); cs.value = keep;
+      annFillPick(); annDrawBtns(); annCount();
+      var body = $('annHist').tBodies[0]; clear(body);
+      $('annEmpty').hidden = d.history.length > 0;
+      var AUD = { providers: 'Providers', customers: 'Customers', both: 'Providers + customers' };
+      d.history.forEach(function (h) {
+        var tr = document.createElement('tr'); tr.className = 'row';
+        var to = AUD[h.audience] + (h.filter_state ? ' · ' + h.filter_state : '') + (h.customer_name ? ' · ' + h.customer_name : '');
+        [new Date(h.created_at).toLocaleDateString(), h.subject, to, h.sent_count + ' of ' + h.recipient_count, h.failed_count || '', h.created_by_name || ''].forEach(function (v) { tr.appendChild(td(v)); });
+        tr.onclick = function () { annOpen(h.id); }; body.appendChild(tr);
+      });
+      if (d.history.some(function (h) { return h.status === 'sending'; })) { clearTimeout(ann.poll); ann.poll = setTimeout(function () { if (!$('viewAnnounce').hidden) loadAnnounce(); }, 30000); }
+    } catch (e) { flash(e.message, false); }
+  }
+
   // ---- start ----
   async function enter(acct) {
     account = acct;
     show('loading');
     try {
       me = await api('/staff/me');
-      $('teamTab').hidden = (me.role !== 'owner'); $('repTab').hidden = (me.role !== 'owner'); $('payTab').hidden = (me.role !== 'owner'); $('archTab').hidden = (me.role !== 'owner');
+      $('teamTab').hidden = (me.role !== 'owner'); $('repTab').hidden = (me.role !== 'owner'); $('payTab').hidden = (me.role !== 'owner'); $('archTab').hidden = (me.role !== 'owner'); $('annTab').hidden = !me.canAnnounce;
       $('welcome').textContent = 'Welcome, ' + me.name;
       $('role').textContent = me.role;
-      if (!/^#(ticket|customer|provider)\/|^#(customers|providers|team|reports|new-ticket)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#tickets');
+      if (!/^#(ticket|customer|provider)\/|^#(customers|providers|team|reports|announcements|new-ticket)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#tickets');
       route(location.hash);
       show('home');
     } catch (e) {

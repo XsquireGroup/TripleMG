@@ -2347,11 +2347,38 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
 
   // A "Add your bank account" link from a TMG email lands on portal.html#bank; remember it through the sign-in redirect.
   try { if (location.hash === '#bank') sessionStorage.setItem('tmgGo', 'bank'); } catch (e) { /* ignore */ }
+  // Announcement notice (sent by TMG from the staff page). Shows once per announcement until closed.
+  function showNotice(n) {
+    if (!n || !n.id) return;
+    try { if (localStorage.getItem('tmgNoticeSeen') === n.id) return; } catch (e) { /* ignore */ }
+    var old = document.getElementById('tmgNotice'); if (old) old.remove();
+    var w = document.createElement('div'); w.id = 'tmgNotice'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Announcement from TMG');
+    w.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px';
+    var bx = document.createElement('div');
+    bx.style.cssText = 'background:#fff;max-width:560px;width:100%;max-height:88vh;overflow:auto;border-top:6px solid #950606;border-radius:8px;padding:24px 24px 18px;font-size:16px;line-height:1.55;color:#1a1a1a';
+    var tag = document.createElement('div'); tag.textContent = 'Announcement from TMG'; tag.style.cssText = 'font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:#950606;margin-bottom:6px';
+    var h = document.createElement('h2'); h.textContent = n.subject; h.style.cssText = 'margin:0 0 12px;font-size:22px;line-height:1.25';
+    bx.appendChild(tag); bx.appendChild(h);
+    String(n.body || '').replace(/\{name\}/gi, 'there').split(/\n\s*\n/).forEach(function (para) {
+      var p = document.createElement('p'); p.style.margin = '0 0 12px'; p.style.whiteSpace = 'pre-line'; p.textContent = para.replace(/\*\*(.+?)\*\*/g, '$1').trim(); if (p.textContent) bx.appendChild(p);
+    });
+    (n.buttons || []).forEach(function (b) {
+      if (!/^(https:\/\/|mailto:|tel:)/i.test(b.url || '')) return;
+      var a = document.createElement('a'); a.href = b.url; a.textContent = b.label; a.target = '_blank'; a.rel = 'noopener';
+      a.style.cssText = 'display:inline-block;background:#950606;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:4px;margin:0 8px 10px 0';
+      bx.appendChild(a);
+    });
+    var ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'Got it';
+    ok.style.cssText = 'display:block;width:100%;margin-top:10px;padding:12px;font:inherit;font-weight:700;border:2px solid #0d0d0d;background:#fff;cursor:pointer';
+    ok.onclick = function () { try { localStorage.setItem('tmgNoticeSeen', n.id); } catch (e) { /* ignore */ } w.remove(); };
+    bx.appendChild(ok); w.appendChild(bx); document.body.appendChild(w); ok.focus();
+  }
   async function enter(account) {
     acct = account;
     show('loading');
     try {
       var data = await api('/external/me');
+      setTimeout(function () { showNotice(data.notice); }, 400);
       if (data.kind === 'provider') {
         $('welcome2').textContent = 'Welcome, ' + data.name;
         $('role2').textContent = 'Provider';
