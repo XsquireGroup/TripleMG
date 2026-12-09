@@ -4,132 +4,142 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Contact | Triple Maintenance Group</title>
+<meta name="description" content="Contact Triple Maintenance Group: 24/7 dispatch at 513-346-0894, dispatch@triplemg.com, or send us a message.">
 <link rel="stylesheet" href="base.css">
 <style>
-.hero { background:var(--ink); color:#fff; padding:100px 0 70px; }
-.hero .eyebrow { color:#e0554f; margin-bottom:16px; display:block; }
-.hero h1 { font-size:clamp(44px,6.5vw,76px); margin-bottom:14px; }
-.hero p.lead { color:#c7c5be; font-size:16px; max-width:560px; }
-.contact-section { padding:90px 0; }
-.contact-grid { display:grid; grid-template-columns:1fr 1.2fr; gap:64px; align-items:start; }
-.info-block { border-top:1px solid var(--border); padding:22px 0; }
-.info-block:first-child { border-top:none; padding-top:0; }
-.info-block h3 { font-size:14px; letter-spacing:0.06em; color:var(--red); margin-bottom:8px; }
-.info-block p { font-size:16px; }
-.info-block .serif-italic { color:var(--steel); font-size:16px; margin-top:6px; display:block; }
-form { display:flex; flex-direction:column; gap:18px; }
-.field label { font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--steel); display:block; margin-bottom:8px; }
-.field input, .field select, .field textarea { width:100%; padding:14px; border:1px solid var(--border); font-family:'Inter',sans-serif; font-size:15px; background:var(--concrete); }
-.field textarea { resize:vertical; min-height:120px; }
-.form-note { font-size:12px; color:var(--steel); font-style:italic; }
-@media (max-width:900px){ .contact-grid,.grid4{grid-template-columns:1fr;} nav{display:none;} }
-.hero { position:relative; overflow:hidden; }
-.hero .wrap { position:relative; z-index:2; }
-.hero-mark { position:absolute; top:0; bottom:0; right:0; width:40%; background:var(--concrete); clip-path:polygon(26% 0,100% 0,100% 100%,0 100%); display:flex; align-items:center; justify-content:center; padding-left:14%; z-index:0; }
-.mark-bars { width:min(210px,62%); height:auto; display:block; }
-@media (max-width:900px){
-  .hero-mark { position:static; clip-path:none; width:auto; height:150px; margin:36px 0 -70px; padding:0; }
-  .mark-bars { width:110px; }
-}
+:root{--crim:#950606;--off:#f4f2ed;--char:#0d0d0d}
+.gridbg{background-color:var(--char);background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px}
+section .wrap{max-width:1200px}
+.eyebrow{font-size:14px!important;letter-spacing:.14em}
+.chero{color:#fff;padding:84px 0 90px;position:relative;overflow:hidden}
+.chero:before{content:"TMG";position:absolute;right:-30px;bottom:-70px;font-family:'Oswald',sans-serif;font-weight:700;font-size:340px;line-height:1;color:rgba(255,255,255,.04);pointer-events:none}
+.chero .eyebrow{color:#e0554f;font-size:17px!important}
+.chero h1{font-size:clamp(56px,7.5vw,104px);line-height:.95;margin:14px 0 30px}
+.brush{position:relative;display:inline-block}
+.brush .stroke{position:absolute;left:-8px;bottom:-20px;width:calc(100% + 22px);height:30px;transform:rotate(-1.5deg)}
+.chero p.lead{color:#c7c5be;font-size:19px;line-height:1.6;max-width:620px;margin:0 0 34px}
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:980px;position:relative}
+.qc{display:block;text-decoration:none;color:#fff;background:#151515;border:1px solid #2a2a2a;border-top:4px solid var(--crim);border-radius:8px;padding:20px 22px;transition:.2s}
+.qc:hover{border-color:var(--crim);transform:translateY(-3px)}
+.qc span{display:block;font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:13px;color:#e0554f;margin-bottom:6px}
+.qc b{display:block;font-family:'Oswald',sans-serif;font-size:24px;letter-spacing:.02em}
+.qc small{display:block;color:#a8a59c;font-size:14.5px;margin-top:4px}
+.qc.hot{background:var(--crim);border-color:var(--crim)}.qc.hot span{color:#fff}.qc.hot small{color:#fde8e8}
+.cbody{background:var(--off);padding:90px 0}
+.cgrid{display:grid;grid-template-columns:1fr 1.25fr;gap:56px;align-items:start}
+.side h2{font-size:clamp(30px,3.6vw,42px);margin:10px 0 14px}
+.side p{color:#374151;font-size:18px;line-height:1.6;margin:0 0 26px}
+.who{display:grid;gap:14px}
+.who div{background:#fff;border:1px solid #e2dfd7;border-left:5px solid var(--crim);border-radius:6px;padding:16px 18px}
+.who b{display:block;font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:18px;margin-bottom:4px}
+.who p{margin:0;font-size:16px;color:#4b5563}
+.who a{color:var(--crim);font-weight:600}
+.hq{margin-top:22px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;color:var(--crim)}
+.fcard{background:#fff;border:1px solid #e2dfd7;border-top:6px solid var(--crim);border-radius:10px;padding:36px 34px;box-shadow:0 2px 0 #e7e3d9,0 18px 40px rgba(0,0,0,.07)}
+.fcard h3{font-size:28px;margin:0 0 20px}
+#contactForm{display:flex;flex-direction:column;gap:16px}
+.field label{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#4b5563;display:block;margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;padding:14px;border:1px solid #e2dfd7;font-family:'Inter',sans-serif;font-size:16px;background:#f7f5ef;border-radius:4px;box-sizing:border-box}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--crim);outline-offset:-1px;background:#fff}
+.field textarea{resize:vertical;min-height:140px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-note{font-size:15px;color:#4b5563;margin:0}
+#ct-btn{align-self:flex-start}
+@media (max-width:900px){nav{display:none}.cgrid{grid-template-columns:1fr;gap:40px}.qgrid{grid-template-columns:1fr}}
+@media (max-width:600px){.chero{padding:52px 0 60px}.chero:before{font-size:200px}.chero p.lead{font-size:17.5px}.cbody{padding:60px 0}.fcard{padding:26px 20px}.frow{grid-template-columns:1fr}#ct-btn{align-self:stretch;text-align:center}}
+
+/* SITE FOOTER (shared, Dec 8) */
+footer.ft{background:#0a0a0a;color:#fff;padding:64px 0 30px;margin:0}
+footer.ft .wrap{max-width:1200px}
+footer.ft .ft-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:36px}
+footer.ft .lg{display:inline-block;background:#fff;padding:10px 14px;max-width:100%;box-sizing:border-box}
+footer.ft .lg img{height:52px;width:auto;max-width:100%;object-fit:contain;display:block}
+footer.ft .ft-tag{color:#a8a59c;font-size:15px;line-height:1.6;margin:16px 0 0}
+footer.ft h4{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:18px;letter-spacing:.06em;margin:0 0 14px;color:#fff}
+footer.ft p{color:#a8a59c;margin:0 0 10px;font-size:16px}
+footer.ft a{color:#fff;font-weight:500;text-decoration:none}
+footer.ft a:hover{color:#e0554f}
+footer.ft .bot{border-top:1px solid #262626;margin-top:44px;padding-top:20px;color:#8a877e;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+footer.ft .ft-legal{display:flex;gap:22px}footer.ft .ft-legal a{color:#c7c5be;font-weight:400}
+@media (max-width:900px){footer.ft .ft-grid{grid-template-columns:1fr 1fr}footer.ft .ft-brand{grid-column:span 2}}
+@media (max-width:520px){footer.ft .lg img{height:40px}footer.ft .ft-grid{grid-template-columns:1fr 1fr;gap:28px 18px}footer.ft .bot{flex-direction:column;align-items:flex-start;gap:8px}}
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><filter id="dry"><feTurbulence type="fractalNoise" baseFrequency="0.035 0.9" numOctaves="3" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="ink0"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="8" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.25" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency="0.05" seed="2"/><feDisplacementMap in="c" scale="3"/></filter></svg>
 
 <header>
   <div class="wrap header-inner">
-    <a href="index.html"><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:88px; width:auto;"></a>
+    <a href="/">
+      <img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:88px; width:auto;">
+    </a>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" onclick="toggleNav(this)">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
     <nav id="siteNav">
-      <a href="about.html">About</a>
-      <a href="services.html">Services</a>
-      <a href="providers.html">Providers</a>
-      <a href="customers.html">Customers</a>
-      <a href="careers.html">Careers</a>
-      <a href="contact.html" class="current">Contact</a>
-      <a href="#" class="btn btn-primary nav-btn">Portal login</a>
+      <a href="/about">About</a>
+      <a href="/services">Services</a>
+      <a href="/providers">Providers</a>
+      <a href="/customers">Customers</a>
+      <a href="/triadx">TriadX</a>
+      <a href="/careers">Careers</a>
+      <a href="/contact" class="current">Contact</a>
+      <a href="/portal" class="btn btn-primary nav-btn">Portal login</a>
     </nav>
   </div>
 </header>
+<section class="chero gridbg"><div class="wrap">
+<span class="eyebrow">Contact</span>
+<h1>Let&rsquo;s <span class="brush">talk.<svg class="stroke" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path filter="url(#dry)" d="M6 30 C70 16 150 12 230 15 C300 17 360 22 396 14 L392 26 C350 32 300 30 236 29 C160 28 90 33 14 42 Z" fill="#b30f0f"/><path filter="url(#dry)" d="M40 40 C120 34 210 34 300 37 L296 42 C210 41 130 42 46 45 Z" fill="#950606" opacity=".85"/></svg></span></h1>
+<p class="lead">Whether you&rsquo;re evaluating TMG as a facility partner, applying to join our provider network, or exploring a role on the team &mdash; we&rsquo;re a call or a message away.</p>
+<div class="qgrid">
+<a class="qc hot" href="tel:5133460894"><span>24/7 dispatch</span><b>513-346-0894</b><small>Emergencies, any hour</small></a>
+<a class="qc" href="mailto:dispatch@triplemg.com"><span>Email</span><b>dispatch@triplemg.com</b><small>Service and provider questions</small></a>
+<a class="qc" href="/portal"><span>Customers &amp; providers</span><b>Portal login</b><small>Request, track and bill work</small></a>
+</div>
+</div></section>
 
-<section class="hero">
-  <div class="wrap">
-    <span class="eyebrow">Contact</span>
-    <h1>Let's talk.</h1>
-    <p class="lead">Whether you're evaluating TMG as a facility partner, applying to join our provider network, or exploring a role on the team &mdash; reach out below.</p>
-  </div>
-  <div class="hero-mark" aria-hidden="true">
-    <svg class="mark-bars" viewBox="0 0 74 93.5" role="presentation" focusable="false"><rect x="0" y="0" width="74" height="16.5" fill="#111111"/><rect x="0" y="38.5" width="74" height="16.5" fill="#111111"/><rect x="0" y="77" width="74" height="16.5" fill="#950606"/></svg>
-  </div>
-</section>
+<section class="cbody"><div class="wrap cgrid">
+<div class="side">
+<span class="eyebrow">Get in touch</span>
+<h2>The right person, fast.</h2>
+<p>Tell us who you are and what you need. Every message is read by a person at TMG.</p>
+<div class="who">
+<div><b>Customers</b><p>Exploring TMG for your sites? <a href="/customers">See how we work</a> or send a message.</p></div>
+<div><b>Providers</b><p>Want to join the network? <a href="/providers">Apply online</a> &mdash; payment questions come here.</p></div>
+<div><b>Careers</b><p>Looking for a role? <a href="/careers">View open positions</a>.</p></div>
+</div>
+<p class="hq">Headquartered in Cincinnati, Ohio. The standard doesn&rsquo;t stay local.</p>
+</div>
+<div class="fcard">
+<h3>Send a message</h3>
+<form id="contactForm" novalidate>
+<div class="field"><label for="ct-role">I am a&hellip;</label><select id="ct-role" name="role"><option>Prospective customer</option><option>Prospective provider</option><option>Current provider</option><option>Job applicant</option><option>Other</option></select></div>
+<div class="frow">
+<div class="field"><label for="ct-name">Name</label><input id="ct-name" name="name" type="text" autocomplete="name" required></div>
+<div class="field"><label for="ct-phone">Phone</label><input id="ct-phone" name="phone" type="tel" autocomplete="tel"></div>
+</div>
+<div class="field"><label for="ct-email">Email</label><input id="ct-email" name="email" type="email" autocomplete="email" required></div>
+<div class="field"><label for="ct-msg">Message</label><textarea id="ct-msg" name="message" required></textarea></div>
+<div style="position:absolute;left:-9999px;" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<button type="submit" id="ct-btn" class="btn btn-primary">Send message</button>
+<p class="form-note" id="ct-status" role="status" aria-live="polite"></p>
+</form>
+</div>
+</div></section>
 
-<section class="contact-section">
-  <div class="wrap contact-grid">
-    <div>
-      <div class="info-block">
-        <h3>PHONE</h3>
-        <p>513-346-0894</p>
-      </div>
-      <div class="info-block">
-        <h3>HEADQUARTERS</h3>
-        <p>Cincinnati, Ohio</p>
-        <span class="serif-italic">The standard doesn't stay local.</span>
-      </div>
-    </div>
-
-    <form id="contactForm" novalidate>
-      <div class="field">
-        <label for="ct-role">I am a...</label>
-        <select id="ct-role" name="role">
-          <option>Prospective customer</option>
-          <option>Prospective provider</option>
-          <option>Job applicant</option>
-          <option>Other</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="ct-name">Name</label>
-        <input id="ct-name" name="name" type="text" autocomplete="name" required>
-      </div>
-      <div class="field">
-        <label for="ct-email">Email</label>
-        <input id="ct-email" name="email" type="email" autocomplete="email" required>
-      </div>
-      <div class="field">
-        <label for="ct-phone">Phone</label>
-        <input id="ct-phone" name="phone" type="tel" autocomplete="tel">
-      </div>
-      <div class="field">
-        <label for="ct-msg">Message</label>
-        <textarea id="ct-msg" name="message" required></textarea>
-      </div>
-      <div style="position:absolute;left:-9999px;" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-      <button type="submit" id="ct-btn" class="btn btn-primary" style="align-self:flex-start;">Send message</button>
-      <p class="form-note" id="ct-status" role="status" aria-live="polite"></p>
-    </form>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <div class="grid4" style="margin-bottom:16px;">
-      <div><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group" style="height:48px; width:auto; background:var(--paper); padding:8px 12px;"></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">COMPANY</p><p style="font-weight:400; margin-bottom:10px;"><a href="about.html">About TMG</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="careers.html">Careers</a></p><p style="font-weight:400;"><a href="contact.html">Contact</a></p></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">WORK WITH US</p><p style="font-weight:400; margin-bottom:10px;"><a href="customers.html">For customers</a></p><p style="font-weight:400; margin-bottom:10px;"><a href="providers.html">For providers</a></p><p style="font-weight:400;"><a href="#">Portal login</a></p></div>
-      <div><p style="letter-spacing:0.04em; margin-bottom:16px;">CONTACT</p><p style="font-weight:400;">513-346-0894</p></div>
-    </div>
-    <div class="footer-bottom">
-      <span>&copy; 2026 Triple Maintenance Group. All rights reserved.</span>
-      <div style="display:flex; gap:20px;"><a href="privacy-policy.html">Privacy Policy</a><a href="provider-terms.html">Provider Terms &amp; Conditions</a></div>
-      <span>Together we rise.</span>
-    </div>
-  </div>
-</footer>
-
+<footer class="ft"><div class="wrap">
+<div class="ft-grid">
+<div class="ft-brand"><a href="/" class="lg"><img src="index-1-ce390515eb.png" alt="Triple Maintenance Group"></a><p class="ft-tag">Speed. Quality. Reliability.<br>Facility maintenance across 13 states.</p></div>
+<div><h4>Company</h4><p><a href="/about">About TMG</a></p><p><a href="/services">Services</a></p><p><a href="/careers">Careers</a></p><p><a href="/contact">Contact</a></p></div>
+<div><h4>Work with us</h4><p><a href="/customers">For customers</a></p><p><a href="/providers">For providers</a></p><p><a href="/triadx">TriadX app</a></p><p><a href="/portal">Portal login</a></p></div>
+<div><h4>Questions?</h4><p><a href="mailto:dispatch@triplemg.com">dispatch@triplemg.com</a></p><p>24/7 dispatch: <a href="tel:5133460894">513-346-0894</a></p><p><a href="/providers#faq">Provider FAQ</a></p></div>
+</div>
+<div class="bot"><span>&copy; 2026 Triple Maintenance Group. All rights reserved.</span><span class="ft-legal"><a href="/privacy-policy">Privacy Policy</a><a href="/provider-terms">Provider Terms</a></span><span>Together we rise.</span></div>
+</div></footer>
 <script>
 function toggleNav(btn){
   var nav = document.getElementById('siteNav');
