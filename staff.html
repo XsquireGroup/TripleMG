@@ -556,13 +556,44 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
           <label for="askQ" style="display:block;font-weight:700;margin-bottom:6px">Ask A.R.C.H. for a report</label>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="askQ" maxlength="600" style="flex:1;min-width:260px" placeholder="Example: every unpaid invoice over 45 days, by customer"><button type="button" class="ai-btn" id="askGo">A.R.C.H.</button></div>
         </div>
-        <div class="subtabs" id="repSub" style="display:flex;gap:18px;margin:6px 0 10px"><b data-sub="fin" class="on">Financial summary</b><b data-sub="all">All tickets</b><b data-sub="card">Card payments</b></div>
+        <div class="subtabs" id="repSub" style="display:flex;gap:18px;margin:6px 0 10px"><b data-sub="fin" class="on">Financial summary</b><b data-sub="all">All tickets</b><b data-sub="card">Card payments</b><b data-sub="rt">Response times</b><b data-sub="arch">A.R.C.H. data</b></div>
         <div id="repFin">
           <div class="per" id="repPer" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"></div>
           <div id="repCustom" hidden style="display:flex;gap:10px;align-items:flex-end;margin-bottom:10px"><div><label for="finFrom">From</label><input id="finFrom" type="date"></div><div><label for="finTo">To</label><input id="finTo" type="date"></div><button type="button" id="finGo">Show</button></div>
           <p class="small" id="finRange"></p>
           <div id="finCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0"></div>
           <div id="finBody"></div>
+        </div>
+        <div id="repRt" hidden>
+          <div class="relrow" style="flex-wrap:wrap">
+            <div class="nf"><label for="rtFrom">From</label><input id="rtFrom" type="date"></div>
+            <div class="nf"><label for="rtTo">To</label><input id="rtTo" type="date"></div>
+            <div class="nf"><label for="rtCust">Customer</label><input id="rtCust" maxlength="100"></div>
+            <div class="nf"><label for="rtSite">Site</label><input id="rtSite" maxlength="100"></div>
+            <div class="nf"><label for="rtProv">Provider</label><input id="rtProv" maxlength="100"></div>
+            <div class="nf"><label for="rtCity">City</label><input id="rtCity" maxlength="100"></div>
+            <div class="nf" style="max-width:90px"><label for="rtState">State</label><input id="rtState" maxlength="2" placeholder="OH"></div>
+            <div class="nf"><label for="rtTrade">Trade</label><select id="rtTrade"><option value="">All</option></select></div>
+            <div class="nf"><label for="rtPrio">Priority</label><select id="rtPrio"><option value="">All</option><option value="emergency">Emergency</option><option value="urgent">Urgent</option><option value="normal">Normal</option></select></div>
+            <div class="nf"><label for="rtEmp">Employee</label><input id="rtEmp" maxlength="100"></div>
+            <div class="nf"><label for="rtGroup">Compare by</label><select id="rtGroup"><option value="">—</option><option value="customer">Customer</option><option value="site">Site</option><option value="provider">Provider</option><option value="city">City</option><option value="state">State</option><option value="trade">Trade</option><option value="priority">Priority</option><option value="employee">Employee</option><option value="month">Month</option></select></div>
+            <div class="nf" style="max-width:150px"><label for="rtTarget">Emergency on-site target (hrs)</label><input id="rtTarget" type="number" min="0.5" step="0.5" value="4"></div>
+            <div class="go"><button type="button" id="rtGo">Show</button></div>
+            <div class="go"><button type="button" id="rtCsv" class="btn-sm">Download spreadsheet</button></div>
+          </div>
+          <div id="rtCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"></div>
+          <div id="rtFacts" style="display:flex;gap:18px;flex-wrap:wrap;font-weight:700;margin:4px 0 10px"></div>
+          <div id="rtGroups"></div>
+          <div id="rtRows"></div>
+        </div>
+        <div id="repArch" hidden>
+          <div class="relrow">
+            <div class="nf"><label for="axFrom">From</label><input id="axFrom" type="date"></div>
+            <div class="nf"><label for="axTo">To</label><input id="axTo" type="date"></div>
+            <div class="nf" style="align-self:flex-end"><label style="display:flex;gap:8px;align-items:center;text-transform:none;font-weight:600"><input type="checkbox" id="axAnon" style="width:auto"> Hide customer, site and provider names</label></div>
+            <div class="go"><button type="button" id="axGo">Download spreadsheet</button></div>
+          </div>
+          <p id="axMsg" style="margin-top:8px;font-weight:700"></p>
         </div>
         <div id="repCard" hidden>
           <p class="small">Every company card payment to a credit card provider, by customer and ticket. Voided payments stay listed.</p>
@@ -1124,8 +1155,18 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     node.style.whiteSpace = 'normal';
     if (d.main) s(d.main, 'display:block;white-space:pre-wrap');
     if (d.lines.length) {
-      s('Answers to A.R.C.H. questions', 'display:block;font-weight:700;margin-top:' + (d.main ? '14px' : '0') + ';margin-bottom:4px');
-      d.lines.forEach(function (l) { s(l, 'display:block;padding:2px 0'); });
+      // Own box: teal label, question in gray on the left, the answer in bold on the right (Dec 7 2026).
+      var bx = document.createElement('span'); bx.style.cssText = 'display:block;background:#f3f4f6;border-left:4px solid #219591;padding:10px 14px;margin-top:' + (d.main ? '14px' : '0');
+      var hd = document.createElement('span'); hd.style.cssText = 'display:block;font-size:12px;font-weight:700;letter-spacing:.06em;color:#219591;margin-bottom:4px'; hd.textContent = 'A.R.C.H. ANSWERS'; bx.appendChild(hd);
+      d.lines.forEach(function (l, i) {
+        var k = l.indexOf(' \u2014 '), q, a;
+        if (k >= 0) { q = l.slice(0, k); a = l.slice(k + 3); } else { k = l.indexOf('? '); q = k >= 0 ? l.slice(0, k + 1) : l; a = k >= 0 ? l.slice(k + 2) : ''; }
+        var row = document.createElement('span'); row.style.cssText = 'display:flex;gap:16px;justify-content:space-between;align-items:baseline;padding:6px 0;font-size:14px' + (i < d.lines.length - 1 ? ';border-bottom:1px solid #e5e7eb' : '');
+        var qs = document.createElement('span'); qs.style.cssText = 'color:#4b5563;flex:1 1 auto'; qs.textContent = q;
+        var as = document.createElement('span'); as.style.cssText = 'font-weight:700;color:#111;text-align:right;flex:0 1 45%;white-space:pre-wrap'; as.textContent = a;
+        row.appendChild(qs); row.appendChild(as); bx.appendChild(row);
+      });
+      node.appendChild(bx);
     }
     return node;
   }
@@ -2028,10 +2069,89 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   function showSub(k) {
     repSubCur = k;
     document.querySelectorAll('#repSub b').forEach(function (x) { x.className = x.getAttribute('data-sub') === k ? 'on' : ''; x.style.cssText = 'cursor:pointer;font-size:14px;text-transform:uppercase;padding-bottom:3px;border-bottom:3px solid ' + (x.getAttribute('data-sub') === k ? '#950606' : 'transparent'); });
-    $('repFin').hidden = k !== 'fin'; $('repAll').hidden = k !== 'all'; $('repCard').hidden = k !== 'card';
-    if (k === 'all') runReport(); else if (k === 'card') runCardPayments(); else runFinancial();
+    $('repFin').hidden = k !== 'fin'; $('repAll').hidden = k !== 'all'; $('repCard').hidden = k !== 'card'; $('repArch').hidden = k !== 'arch'; $('repRt').hidden = k !== 'rt';
+    if (k === 'all') runReport(); else if (k === 'card') runCardPayments(); else if (k === 'arch') archDefaults(); else if (k === 'rt') rtStart(); else runFinancial();
   }
   document.querySelectorAll('#repSub b').forEach(function (x) { x.onclick = function () { showSub(x.getAttribute('data-sub')); }; });
+  // ---- A.R.C.H. data download ----
+  function last90(f, t) { if (!$(t).value) { var d = new Date(); $(t).value = d.toISOString().slice(0, 10); d.setDate(d.getDate() - 90); $(f).value = d.toISOString().slice(0, 10); } }
+  function archDefaults() { last90('axFrom', 'axTo'); }
+  async function dlFile(path, name, msgEl, btnEl) {
+    btnEl.disabled = true; if (msgEl) msgEl.textContent = 'Building the spreadsheet…';
+    try {
+      var blob = await apiBlob(path), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      if (msgEl) msgEl.textContent = 'Downloaded.';
+    } catch (e) { if (msgEl) msgEl.textContent = 'The download didn’t work. Try again, or check that v101 is deployed.'; else flash('The download didn’t work.', false); }
+    btnEl.disabled = false;
+  }
+  $('axGo').onclick = function () {
+    var f = $('axFrom').value, t = $('axTo').value;
+    if (!f || !t || f > t) { $('axMsg').textContent = 'Pick a From and To date.'; return; }
+    var anon = $('axAnon').checked;
+    dlFile('/staff/reports/arch-export?from=' + f + '&to=' + t + (anon ? '&anon=1' : ''), 'TMG-ARCH-data-' + f + '-to-' + t + (anon ? '-anon' : '') + '.csv', $('axMsg'), $('axGo'));
+  };
+  // ---- Response times (Owner only, clock time) ----
+  var rtReady = false;
+  function rtStart() {
+    if (!rtReady) { rtReady = true; TRADES.forEach(function (t) { var o = document.createElement('option'); o.value = t; o.textContent = t; $('rtTrade').appendChild(o); }); last90('rtFrom', 'rtTo'); }
+    runRt();
+  }
+  function rtQs() {
+    var m = { from: 'rtFrom', to: 'rtTo', customer: 'rtCust', site: 'rtSite', provider: 'rtProv', city: 'rtCity', state: 'rtState', trade: 'rtTrade', priority: 'rtPrio', employee: 'rtEmp', group: 'rtGroup' }, q = [];
+    Object.keys(m).forEach(function (k) { var v = $(m[k]).value.trim(); if (v) q.push(k + '=' + encodeURIComponent(v)); });
+    return '?' + q.join('&');
+  }
+  function dur(v, unit) {
+    if (v === null || v === undefined) return '—';
+    if (unit === 'd') return (Math.round(v * 10) / 10) + (v === 1 ? ' day' : ' days');
+    if (v < 1) return Math.round(v * 60) + 'm';
+    var h = Math.floor(v), m = Math.round((v - h) * 60); if (m === 60) { h++; m = 0; }
+    return h >= 48 ? (Math.round(v / 24 * 10) / 10) + ' days' : h + 'h' + (m ? ' ' + m + 'm' : '');
+  }
+  async function runRt() {
+    var f = $('rtFrom').value, t = $('rtTo').value;
+    if (!f || !t || f > t) { flash('Pick a From and To date.', false); return; }
+    var d;
+    try { d = await api('/staff/reports/response-times' + rtQs()); } catch (e) { flash(e.message, false); return; }
+    var units = {}; d.stages.forEach(function (s) { units[s[0]] = s[2]; });
+    var cards = $('rtCards'); clear(cards);
+    d.stages.forEach(function (s) {
+      var st = d.summary.stages[s[0]], c = mk('div'); c.style.cssText = 'border:1px solid #ddd;border-top:4px solid #950606;padding:10px 12px;background:#fff';
+      c.appendChild(mk('div', null, s[1])).style.cssText = 'font-size:12px;text-transform:uppercase;color:#555;font-weight:700';
+      c.appendChild(mk('div', null, dur(st.avg, s[2]))).style.cssText = 'font-size:24px;font-weight:800;margin:4px 0';
+      c.appendChild(mk('div', null, 'Typical ' + dur(st.median, s[2]) + ' · ' + st.n + ' jobs')).style.cssText = 'font-size:12px;color:#555';
+      cards.appendChild(c);
+    });
+    var target = Number($('rtTarget').value) || 4;
+    var over = d.rows.filter(function (r) { return r.priority === 'emergency' && r.arrival !== null && r.arrival > target; }).length;
+    var emerg = d.rows.filter(function (r) { return r.priority === 'emergency' && r.arrival !== null; }).length;
+    var fx = $('rtFacts'); clear(fx);
+    var fc = d.failedCharges ? (d.failedCharges.card + d.failedCharges.bank) : '—';
+    [[d.summary.jobs, 'jobs'], [d.summary.invoiced, 'invoiced'], [d.summary.paidLate, 'paid late'], [d.summary.overdueNow, 'unpaid past due' + (d.summary.avgOverdueDays ? ' (avg ' + dur(d.summary.avgOverdueDays, 'd') + ')' : '')],
+     [fc, 'failed charges'], [over + ' of ' + emerg, 'emergencies over ' + target + 'h to on site'], [d.summary.repeatVisits, 'repeat visits (30 days)'], [d.summary.nteRequests, 'NTE increase requests']]
+      .forEach(function (x) { var sp = mk('span', null, x[0] + ' ' + x[1]); if (/over/.test(x[1]) && over) sp.style.color = '#950606'; fx.appendChild(sp); });
+    var gb = $('rtGroups'); clear(gb);
+    if (d.groups.length) {
+      var keys = ['release', 'assign', 'arrival', 'total', 'billing', 'payment', 'late'];
+      finTable(gb, 'Compared by ' + $('rtGroup').selectedOptions[0].textContent.toLowerCase(), ['Name', 'Jobs', 'To release', 'To assign', 'To on site', 'To verified', 'To invoice', 'To paid', 'Days late'],
+        d.groups.map(function (g) { return [g.name, g.jobs].concat(keys.map(function (k) { return dur(g.stages[k].avg, units[k]); })); }));
+    }
+    var rb = $('rtRows'); clear(rb);
+    finTable(rb, 'Jobs' + (d.more ? ' (first 1,000 — download for all)' : ''), ['Job #', 'Customer / site', 'Provider', 'Priority', 'To release', 'To assign', 'To on site', 'On site', 'To verified', 'To invoice', 'To paid', 'Days late'],
+      d.rows.map(function (r) {
+        var a = document.createElement('a'); a.href = '#ticket/' + r.id; a.textContent = r.job_number; var c0 = document.createElement('td'); c0.appendChild(a);
+        var arr = td(dur(r.arrival, 'h')); if (r.priority === 'emergency' && r.arrival !== null && r.arrival > target) arr.style.cssText = 'color:#950606;font-weight:700';
+        var late = td(r.late ? dur(r.late, 'd') : (r.overdue_days ? dur(r.overdue_days, 'd') + ' overdue' : '—')); if (r.late || r.overdue_days) late.style.cssText = 'color:#950606;font-weight:700';
+        return [c0, (r.customer_name || '') + (r.site ? ' · ' + r.site : ''), r.provider_name || '—', r.priority, dur(r.release, 'h'), dur(r.assign, 'h'), arr, dur(r.onsite, 'h'), dur(r.total, 'h'), dur(r.billing, 'd'), dur(r.payment, 'd'), late];
+      }));
+  }
+  $('rtGo').onclick = runRt;
+  $('rtCsv').onclick = function () {
+    var f = $('rtFrom').value, t = $('rtTo').value;
+    if (!f || !t || f > t) { flash('Pick a From and To date.', false); return; }
+    dlFile('/staff/reports/response-times' + rtQs() + '&format=csv', 'TMG-response-times-' + f + '-to-' + t + '.csv', null, $('rtCsv'));
+  };
   async function runCardPayments() {
     var qs = '?q=' + encodeURIComponent($('cpQ').value) + '&from=' + $('cpFrom').value + '&to=' + $('cpTo').value;
     try {
@@ -4453,7 +4573,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   // The answers go under the cleaned-up description so the provider sees them on the job.
   function archAnswerText(answers) {
     if (!answers || !answers.length) return '';
-    return '\n\nAnswers to A.R.C.H. questions:\n' + answers.map(function (a) { return '- ' + a.q + ' ' + a.a; }).join('\n');
+    return '\n\nAnswers to A.R.C.H. questions:\n' + answers.map(function (a) { return '- ' + a.q + ' \u2014 ' + a.a; }).join('\n');
   }
   // ---- A.R.C.H. job list (Owner only, Rich Dec 4 2026) ----
   var jgJobs = [];
