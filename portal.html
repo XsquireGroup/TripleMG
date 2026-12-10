@@ -365,6 +365,19 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     <div class="cpanel cform" id="setSites"></div>
     <div class="cpanel cform" id="setTeam"></div>
     <div class="cpanel cform" id="setContacts"></div>
+    <div class="cpanel" id="cSetDel">
+      <h2>Delete my account</h2>
+      <p style="margin:0 0 12px">Ask TMG to close your account and delete your information. We'll finish any open jobs and invoices, then close it within 30 days and email you when it's done. Records the law requires us to keep (invoices, tax records, signed agreements) are kept as our <a href="/privacy-policy#delete-account" target="_blank" rel="noopener">Privacy Policy</a> explains.</p>
+      <button type="button" class="b b-red-o" id="cSetDelOpen">Delete my account</button>
+      <div id="cSetDelForm" hidden style="margin-top:14px;max-width:520px">
+        <label for="cSetDelWhy" style="display:block;font-weight:600;margin-bottom:4px">Why are you leaving? (optional)</label>
+        <textarea id="cSetDelWhy" maxlength="500" rows="3" style="width:100%;box-sizing:border-box"></textarea>
+        <label for="cSetDelType" style="display:block;font-weight:600;margin:12px 0 4px">Type DELETE to confirm</label>
+        <input id="cSetDelType" autocomplete="off" autocapitalize="characters" style="width:100%;box-sizing:border-box">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" class="b b-red" id="cSetDelGo" data-kind="customer">Send deletion request</button><button type="button" class="b" id="cSetDelCancel">Cancel</button></div>
+      </div>
+      <p id="cSetDelDone" hidden style="margin:12px 0 0;font-weight:600"></p>
+    </div>
   </div>
 
   <div class="cwrap" id="provSettings" hidden>
@@ -376,6 +389,19 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     <div class="cpanel cform" id="pSetDocs"></div>
     <div class="cpanel cform" id="pSetProfile"></div>
     <div class="cpanel cform" id="pSetBank"></div>
+    <div class="cpanel" id="pSetDel">
+      <h2>Delete my account</h2>
+      <p style="margin:0 0 12px">Ask TMG to close your account and delete your information. We'll finish any open jobs and invoices, then close it within 30 days and email you when it's done. Records the law requires us to keep (invoices, tax records, signed agreements) are kept as our <a href="/privacy-policy#delete-account" target="_blank" rel="noopener">Privacy Policy</a> explains.</p>
+      <button type="button" class="b b-red-o" id="pSetDelOpen">Delete my account</button>
+      <div id="pSetDelForm" hidden style="margin-top:14px;max-width:520px">
+        <label for="pSetDelWhy" style="display:block;font-weight:600;margin-bottom:4px">Why are you leaving? (optional)</label>
+        <textarea id="pSetDelWhy" maxlength="500" rows="3" style="width:100%;box-sizing:border-box"></textarea>
+        <label for="pSetDelType" style="display:block;font-weight:600;margin:12px 0 4px">Type DELETE to confirm</label>
+        <input id="pSetDelType" autocomplete="off" autocapitalize="characters" style="width:100%;box-sizing:border-box">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" class="b b-red" id="pSetDelGo" data-kind="provider">Send deletion request</button><button type="button" class="b" id="pSetDelCancel">Cancel</button></div>
+      </div>
+      <p id="pSetDelDone" hidden style="margin:12px 0 0;font-weight:600"></p>
+    </div>
   </div>
 
   <div class="cwrap" id="custCard" hidden>
@@ -1559,6 +1585,24 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     show('provSettings'); history.pushState({ v: 'psettings' }, ''); window.scrollTo(0, 0);
     await loadProvSettings();
   }
+  // "Delete my account" in customer and provider settings (Rich, Dec 10 2026; Apple and Google require it).
+  ['cSet', 'pSet'].forEach(function (pre) {
+    var open = $(pre + 'DelOpen'), form = $(pre + 'DelForm'), go = $(pre + 'DelGo'), done = $(pre + 'DelDone');
+    if (!open) return;
+    open.onclick = function () { form.hidden = false; open.hidden = true; $(pre + 'DelType').focus(); };
+    $(pre + 'DelCancel').onclick = function () { form.hidden = true; open.hidden = false; $(pre + 'DelType').value = ''; };
+    go.onclick = async function () {
+      if ($(pre + 'DelType').value.trim().toUpperCase() !== 'DELETE') { flash('Type DELETE to confirm.', false); $(pre + 'DelType').focus(); return; }
+      go.disabled = true;
+      try {
+        var r = await api('/' + go.getAttribute('data-kind') + '/account/delete-request', 'POST', { confirm: 'DELETE', reason: $(pre + 'DelWhy').value });
+        form.hidden = true;
+        done.textContent = r.already ? 'You already asked us to delete your account. TMG will close it within 30 days of that request and email you when it is done.' : 'Request received. TMG will close your account within 30 days and email you when it is done. A confirmation is on its way to your email.';
+        done.hidden = false;
+      } catch (e) { flash(e.message, false); }
+      go.disabled = false;
+    };
+  });
   async function loadProvSettings() {
     try { pSet = await api('/provider/settings'); } catch (e) { return cflash('msg8', e.message || 'Could not load settings.', false); }
     $('pSetWho').textContent = pSet.profile.business_name || '';
