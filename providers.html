@@ -92,6 +92,8 @@
 .mf.has-error .terms-cta { outline:3px solid var(--red); outline-offset:2px; }
 .sign-body { border:1px solid var(--border); padding:16px 18px; max-height:42vh; overflow:auto; font-size:14.5px; line-height:1.55; margin:0 0 18px; background:#fff; }
 .sign-body h1 { font-size:20px; margin:0 0 4px; } .sign-body p { margin:0 0 12px; } .sign-body ul { margin:0 0 12px 20px; }
+.sign-body h2 { font-size:16px; margin:18px 0 8px; text-transform:uppercase; letter-spacing:.03em; } .sign-body h2 span { color:#950606; margin-right:8px; }
+.sign-body .sb-ver { font-weight:700; color:#555; } .sign-body .tw { overflow-x:auto; }
 .sign-body table { border-collapse:collapse; width:100%; margin:8px 0 14px; font-size:13.5px; } .sign-body th, .sign-body td { border:1px solid var(--border); padding:6px 8px; text-align:left; vertical-align:top; }
 .mf-err { display:none; color:var(--red); font-size:12px; margin-top:5px; }
 .mf.has-error .mf-err { display:block; }
@@ -503,9 +505,11 @@ var signModal = document.getElementById('signModal'), termsLoaded = false, signe
 function loadTermsText(){
   var body = document.getElementById('signBody');
   fetch('provider-terms.html', {cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(html){
-    var doc = new DOMParser().parseFromString(html, 'text/html'), main = doc.querySelector('main.terms');
+    var doc = new DOMParser().parseFromString(html, 'text/html'), main = doc.querySelector('article.doc') || doc.querySelector('main.terms');
     if(!main) throw 0;
     body.textContent = '';
+    var ver = doc.querySelector('.lhero .ver');
+    if(ver){ var vp = document.createElement('p'); vp.className = 'sb-ver'; vp.textContent = Array.prototype.map.call(ver.children.length ? ver.children : [ver], function(x){ return x.textContent.trim(); }).join(' ').replace(/\s+/g, ' '); body.appendChild(vp); }
     Array.prototype.slice.call(main.children).forEach(function(n){
       if(n.classList.contains('sign') || n.classList.contains('back')) return;
       body.appendChild(document.importNode(n, true));
