@@ -1976,22 +1976,31 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       var addEqC = btn('Add equipment line', function () { addMat({ kind: 'equipment' }); upd(); }, 'ai-btn'); addEqC.style.cssText += ';margin:8px 0 0 8px';
       body.appendChild(addH); body.appendChild(addM); body.appendChild(addEqC);
     }
+    // Customer Terms 4.4 / 4.7 (Rich, Dec 14 2026): one rate tier per bill (no stacking) and the fuel surcharge on the trip charge.
+    var tierRow = mk('div'); tierRow.style.cssText = 'display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:12px';
+    var tierSel = mk('select'); tierSel.disabled = !edit; (d.tiers || [{ key: 'standard', label: 'Standard rate', mult: 1 }]).forEach(function (t) { opt(tierSel, t.key, t.label); });
+    tierSel.value = cs.rateTier || 'standard'; tierRow.appendChild(tierSel);
+    var fuelL = mk('label'); fuelL.style.cssText = 'display:flex;gap:6px;align-items:center;margin:0';
+    var fuelCb = document.createElement('input'); fuelCb.type = 'checkbox'; fuelCb.style.width = 'auto'; fuelCb.checked = cs.fuel === true; fuelCb.disabled = !edit;
+    fuelL.appendChild(fuelCb); fuelL.appendChild(document.createTextNode(' Fuel surcharge (+50% trip)' + (d.fuelPrice ? ' \u00b7 EIA ' + money2(d.fuelPrice.price) + '/gal, week of ' + fmt(d.fuelPrice.weekOf) : '')));
+    tierRow.appendChild(fuelL); body.appendChild(tierRow);
+    function tierMult() { var t = (d.tiers || []).filter(function (x) { return x.key === tierSel.value; })[0]; return t ? Number(t.mult) : 1; }
     var tot = mk('div'); tot.style.marginTop = '14px'; body.appendChild(tot);
     var warn = mk('div'); body.appendChild(warn);
     function vals() {
-      return { tripCharge: trip.value, hours: hours.value || 0, rate: cRate.value, helperRate: cHelp.value,
+      return { rateTier: tierSel.value, fuel: fuelCb.checked, tripCharge: trip.value, hours: hours.value || 0, rate: cRate.value, helperRate: cHelp.value,
         helpers: helpers.filter(function (o) { return o.hrs.value; }).map(function (o) { return { hours: o.hrs.value }; }),
         materials: mats.filter(function (o) { return o.desc.value.trim() || o.qty.value || o.unit.value; }).map(function (o) { return { description: o.desc.value, quantity: o.qty.value, unitPrice: o.unit.value, kind: o.kind }; }) };
     }
     function upd() {
-      var mt = 0, custLabor = 0;
-      tripAmt.textContent = dollars(Number(trip.value) || 0);
+      var mt = 0, custLabor = 0, lm = tierMult(), tripC = r2((Number(trip.value) || 0) * (fuelCb.checked ? (d.fuelMult || 1.5) : 1));
+      tripAmt.textContent = dollars(tripC);
       var lead = r2((Number(hours.value) || 0) * d.rate);
-      var leadC = cRate.value !== '' ? r2((Number(hours.value) || 0) * Number(cRate.value)) : r2(lead / 0.80);
+      var leadC = r2((cRate.value !== '' ? (Number(hours.value) || 0) * Number(cRate.value) : lead / 0.80) * lm);
       labAmt.textContent = dollars(leadC); custLabor = leadC;
-      helpers.forEach(function (o) { var a = r2((Number(o.hrs.value) || 0) * d.helperRate); var c = cHelp.value !== '' ? r2((Number(o.hrs.value) || 0) * Number(cHelp.value)) : r2(a / 0.80); custLabor = r2(custLabor + c); o.a.textContent = dollars(c); });
+      helpers.forEach(function (o) { var a = r2((Number(o.hrs.value) || 0) * d.helperRate); var c = r2((cHelp.value !== '' ? (Number(o.hrs.value) || 0) * Number(cHelp.value) : a / 0.80) * lm); custLabor = r2(custLabor + c); o.a.textContent = dollars(c); });
       mats.forEach(function (o) { var a = r2((Number(o.qty.value) || 0) * (Number(o.unit.value) || 0)); mt += a; o.a.textContent = dollars(r2(1.10 * a / 0.80)); });
-      var ct = r2((Number(trip.value) || 0) + custLabor + (1.10 * mt) / 0.80);
+      var ct = r2(tripC + custLabor + (1.10 * mt) / 0.80);
       var m = ct > 0 ? r2((ct - PT) / ct * 100) : (PT > 0 ? -100 : 0);
       clear(tot);
       [['cust', 'Customer total', dollars(ct)], ['nte', '', ''], ['prov', 'Provider total (locked)', dollars(PT)], ['mar', 'Margin', m + '%']].forEach(function (x) {
@@ -2003,6 +2012,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       if (m < d.minMargin) warn.appendChild(mk('p', 'bill-warn', 'Margin is under ' + d.minMargin + '%. The Owner will see this flag.'));
     }
     [trip, hours, cRate, cHelp].forEach(function (i) { i.oninput = upd; });
+    tierSel.onchange = upd; fuelCb.onchange = upd;
     upd();
     buildBar(vals);
     function buildBar(vals) {
@@ -2595,25 +2605,28 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     if (o.sendbackNote && o.status === 'sent_back') nodes.push(onbLine('Your note to them', o.sendbackNote));
     nodes.push(mk('h4', null, 'Progress')); nodes.push(onbSteps(o.progress));
 
-    nodes.push(mk('h4', null, 'Master service agreement'));
+    nodes.push(mk('h4', null, 'Agreement'));
     if (o.msaFile) {
-      var ms = onbLine(o.msaMode === 'executed' ? 'Already signed (uploaded)' : 'For the customer to sign', o.msaFile); nodes.push(ms);
-      nodes.push(btn('Download MSA', async function () { try { await dlFile('/staff/onboarding/' + id + '/msa', o.msaFile); } catch (e) { flash(e.message, false); } }, 'ai-btn'));
+      var ms = onbLine(o.msaMode === 'executed' ? 'Already signed (uploaded)' : o.msaStandard ? 'TMG Customer Terms, for the customer to sign' : 'Negotiated MSA, for the customer to sign', o.msaFile); nodes.push(ms);
+      nodes.push(btn('Download', async function () { try { await dlFile('/staff/onboarding/' + id + '/msa', o.msaFile); } catch (e) { flash(e.message, false); } }, 'ai-btn'));
       if (o.msaSignedAt) nodes.push(onbLine('Signed in the portal', o.msaSignedName + (o.msaSignedTitle ? ', ' + o.msaSignedTitle : '') + ' on ' + new Date(o.msaSignedAt).toLocaleString()));
-    } else nodes.push(mk('p', 'small', 'No MSA uploaded yet. Upload it before sending the link.'));
+    } else nodes.push(mk('p', 'small', 'No agreement attached yet. TMG Customer Terms are attached when you send the link.'));
     var editable = !o.msaSignedAt && ['draft', 'sent', 'in_progress', 'sent_back'].indexOf(o.status) >= 0;
     if (editable) {
       var up = mk('div'); up.style.cssText = 'border:1px dashed #bbb;border-radius:8px;padding:10px;margin:8px 0';
       var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'application/pdf,.pdf';
       var exl = mk('label'); exl.style.cssText = 'display:block;margin:8px 0'; var ex = document.createElement('input'); ex.type = 'checkbox'; ex.style.width = 'auto'; ex.checked = o.msaMode === 'executed';
       exl.appendChild(ex); exl.appendChild(document.createTextNode(' Already executed (signed outside the portal). The customer skips the signing step.'));
-      up.appendChild(mk('div', 'small', o.msaFile ? 'Replace the MSA:' : 'Upload the negotiated MSA (PDF):')); up.appendChild(fi); up.appendChild(exl);
-      up.appendChild(btn(o.msaFile ? 'Replace MSA' : 'Upload MSA', async function () {
+      up.appendChild(mk('div', 'small', 'Use a negotiated MSA instead (PDF):')); up.appendChild(fi); up.appendChild(exl);
+      up.appendChild(btn('Upload MSA', async function () {
         var f = fi.files && fi.files[0]; if (!f) return flash('Choose the MSA PDF first.', false);
         try {
           var data = await new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(',')[1]); }; fr.onerror = function () { rej(new Error('The file could not be read.')); }; fr.readAsDataURL(f); });
           await api('/staff/onboarding/' + id + '/msa', 'POST', { filename: f.name, dataBase64: data, executed: ex.checked }); flash('MSA uploaded.', true); refresh();
         } catch (e) { flash(e.message, false); }
+      }, 'ai-btn'));
+      if (!o.msaStandard) up.appendChild(btn('Use TMG Customer Terms', async function () {
+        try { await api('/staff/onboarding/' + id + '/msa', 'POST', { standard: true }); flash('TMG Customer Terms attached.', true); refresh(); } catch (e) { flash(e.message, false); }
       }, 'ai-btn'));
       nodes.push(up);
     }

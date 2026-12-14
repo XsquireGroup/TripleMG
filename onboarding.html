@@ -564,7 +564,8 @@ body { background: var(--concrete); }
 
   function msa(body, msg) {
     var m = D.msa;
-    body.appendChild(el('h2', null, 'Master service agreement'));
+    var docTitle = m.standard ? 'Customer terms and conditions' : 'Master service agreement';
+    body.appendChild(el('h2', null, m.standard ? 'Customer Terms and Conditions' : 'Master service agreement'));
     if (m.mode === 'executed') {
       body.appendChild(el('p', null, 'Your signed agreement with TMG is already on file. Nothing to do here.'));
     } else if (m.signedAt) {
@@ -573,16 +574,16 @@ body { background: var(--concrete); }
     } else if (!m.file) {
       body.appendChild(el('p', null, 'Your agreement is not ready yet. Please call TMG at 513-346-0894.'));
     } else {
-      body.appendChild(el('p', null, 'This is the agreement prepared for ' + D.company + '. Please read it before signing.'));
+      body.appendChild(el('p', null, (m.standard ? 'These are the terms for working with TMG. Please read them before signing. You will get a signed copy by email.' : 'This is the agreement prepared for ' + D.company + '. Please read it before signing. You will get a signed copy by email.')));
       var url = API + '/onboarding/' + TOKEN + '/msa';
-      var fr = document.createElement('iframe'); fr.src = url; fr.title = 'Master service agreement'; fr.style.cssText = 'width:100%;height:520px;border:1px solid var(--border);background:#fff'; body.appendChild(fr);
+      var fr = document.createElement('iframe'); fr.src = url; fr.title = docTitle; fr.style.cssText = 'width:100%;height:520px;border:1px solid var(--border);background:#fff'; body.appendChild(fr);
       var links = el('p', 'small'); var o1 = el('a', null, 'Open the agreement in a new tab'); o1.href = url; o1.target = '_blank'; o1.rel = 'noopener';
       var o2 = el('a', null, 'Download PDF'); o2.href = url + '?download=1'; links.appendChild(o1); links.appendChild(document.createTextNode('  ·  ')); links.appendChild(o2); body.appendChild(links);
       var g = el('div', 'grid');
       g.appendChild(input('Your full name', 'mName', D.contactName, { maxlength: 150, autocomplete: 'name' }));
       g.appendChild(input('Your title', 'mTitle', '', { maxlength: 150, autocomplete: 'organization-title' }));
       body.appendChild(g);
-      var ag = check('I have authority to sign for ' + D.company + ' and agree to this Master Service Agreement.', 'mAgree', false); ag.style.marginTop = '16px'; body.appendChild(ag);
+      var ag = check('I have authority to sign for ' + D.company + ' and agree to ' + (m.standard ? 'these Customer Terms and Conditions.' : 'this Master Service Agreement.'), 'mAgree', false); ag.style.marginTop = '16px'; body.appendChild(ag);
     }
     var bar = el('div', 'bar');
     bar.appendChild(btn('Back', 'gray', function () { go('payment'); }));
