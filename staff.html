@@ -689,6 +689,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
           <div><label for="onbName">Contact name</label><input id="onbName" maxlength="150" required></div>
           <div><label for="onbEmail">Contact email</label><input id="onbEmail" type="email" maxlength="200" required></div>
           <div><label for="onbPhone">Contact phone</label><input id="onbPhone" maxlength="40"></div>
+          <div><label for="onbRet">Retainer ($)</label><input id="onbRet" type="number" min="0" step="0.01" placeholder="Blank = $100 deposit"></div>
           <div><label for="onbWaive" style="display:flex;gap:8px;align-items:center"><input id="onbWaive" type="checkbox" style="width:auto"> Waive the $100 check and retainer (exception)</label></div>
           <div><button type="submit">Start onboarding</button></div>
         </form>
@@ -2562,8 +2563,8 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   $('onbForm').onsubmit = async function (ev) {
     ev.preventDefault();
     try {
-      var d = await api('/staff/onboarding', 'POST', { company: $('onbCo').value, contactName: $('onbName').value, contactEmail: $('onbEmail').value, contactPhone: $('onbPhone').value, waiveDeposit: $('onbWaive').checked });
-      ['onbCo', 'onbName', 'onbEmail', 'onbPhone'].forEach(function (k) { $(k).value = ''; }); $('onbWaive').checked = false;
+      var d = await api('/staff/onboarding', 'POST', { company: $('onbCo').value, contactName: $('onbName').value, contactEmail: $('onbEmail').value, contactPhone: $('onbPhone').value, waiveDeposit: $('onbWaive').checked, retainer: $('onbRet').value });
+      ['onbCo', 'onbName', 'onbEmail', 'onbPhone', 'onbRet'].forEach(function (k) { $(k).value = ''; }); $('onbWaive').checked = false;
       flash('Onboarding started. Upload the MSA, then send the link.', true); loadOnboardings(); openOnboarding(d.id);
     } catch (e) { flash(e.message, false); }
   };
@@ -2606,6 +2607,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     nodes.push(mk('h4', null, 'Progress')); nodes.push(onbSteps(o.progress));
 
     nodes.push(mk('h4', null, 'Agreement'));
+    nodes.push(onbLine('Deposit or retainer', o.depositWaived ? 'Waived' : o.retainer > 0 ? money2(o.retainer) + ' retainer' : '$100 deposit'));
     if (o.msaFile) {
       var ms = onbLine(o.msaMode === 'executed' ? 'Already signed (uploaded)' : o.msaStandard ? 'TMG Customer Terms, for the customer to sign' : 'Negotiated MSA, for the customer to sign', o.msaFile); nodes.push(ms);
       nodes.push(btn('Download', async function () { try { await dlFile('/staff/onboarding/' + id + '/msa', o.msaFile); } catch (e) { flash(e.message, false); } }, 'ai-btn'));
@@ -3968,8 +3970,8 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       var b = $('cRetSave'); b.disabled = true;
       try {
         var v = $('cRetAmt').value.trim();
-        await api('/staff/customers/' + id + '/retainer', 'POST', { amount: v === '' ? null : Number(v), required: $('cRetReq').checked });
-        flash('Retainer saved.', true); loadCustCard(id);
+        var r = await api('/staff/customers/' + id + '/retainer', 'POST', { amount: v === '' ? null : Number(v), required: $('cRetReq').checked });
+        flash(r && r.agreementUpdated ? 'Retainer saved. Their unsigned agreement now shows it.' : 'Retainer saved.', true); loadCustCard(id);
       } catch (e) { flash(e.message, false); }
       b.disabled = false;
     };
