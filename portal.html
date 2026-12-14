@@ -389,6 +389,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     <div class="cpanel cform" id="pSetDocs"></div>
     <div class="cpanel cform" id="pSetProfile"></div>
     <div class="cpanel cform" id="pSetBank"></div>
+    <div class="cpanel cform" id="pSetTeam"></div>
     <div class="cpanel" id="pSetDel">
       <h2>Delete my account</h2>
       <p style="margin:0 0 12px">Ask TMG to close your account and delete your information. We'll finish any open jobs and invoices, then close it within 30 days and email you when it's done. Records the law requires us to keep (invoices, tax records, signed agreements) are kept as our <a href="/privacy-policy#delete-account" target="_blank" rel="noopener">Privacy Policy</a> explains.</p>
@@ -935,6 +936,13 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
 
   var CLOSED_STATES = ['billed', 'closed'];
   var boardTab = null, boardData = { offers: [], mine: [] };
+  // Field tech logins (Rich, Dec 14 2026): assigned jobs only. No offers, pay, bills, payouts, settings or team.
+  var isTech = false;
+  function applyTechView() {
+    ['tbOpen', 'tbPay'].forEach(function (i) { $(i).hidden = isTech; });
+    ['kOpen', 'kPend', 'kPaid'].forEach(function (i) { $(i).parentNode.hidden = isTech; });
+    $('pGearDot').hidden = true;
+  }
   function badgesFor(j, offer) {
     var b = [];
     if (j.priority && j.priority !== 'normal') b.push(['bdg ' + j.priority, j.priority]);
@@ -1040,7 +1048,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       L.appendChild(cb);
     }
     // Right column: only the Provider NTE, then the main action.
-    var nte = el('div', 'nte'); nte.appendChild(el('span', null, 'Provider NTE:')); nte.appendChild(document.createTextNode(money(j.pay))); R.appendChild(nte);
+    if (j.pay != null) { var nte = el('div', 'nte'); nte.appendChild(el('span', null, 'Provider NTE:')); nte.appendChild(document.createTextNode(money(j.pay))); R.appendChild(nte); }
     jc.appendChild(L); jc.appendChild(R); card.appendChild(jc);
     var panels = [];
     var addPanel = function () { var p = el('div', 'xp'); p.hidden = true; card.appendChild(p); panels.push(p); return p; };
@@ -1143,7 +1151,8 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     $('kPend').textContent = money(sum(d.mine, 'bill_pending_total')); $('kPaid').textContent = money(sum(d.mine, 'bill_approved_total'));
     var pb = d.priorBills || [];
     $('nOpen').textContent = d.offers.length; $('nActive').textContent = active.length + pb.length; $('nDone').textContent = done.length + (d.settlements || []).length;
-    if (boardTab === null) boardTab = d.offers.length || !active.length ? 'open' : 'active';
+    if (boardTab === null) boardTab = isTech ? 'active' : (d.offers.length || !active.length ? 'open' : 'active');
+    if (isTech && (boardTab === 'open' || boardTab === 'pay')) boardTab = 'active';
     ['open', 'active', 'done', 'pay'].forEach(function (t) { var b = $('jobTabs').querySelector('[data-t=' + t + ']'); b.className = boardTab === t ? 'on' : ''; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', boardTab === t ? 'true' : 'false'); });
     var list = $('jobList'); list.textContent = '';
     if (boardTab === 'pay') { $('listEmpty').hidden = true; drawPayouts(list); return; }
@@ -1603,7 +1612,45 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       go.disabled = false;
     };
   });
+  // Team logins (Rich, Dec 14 2026): the provider's owner login adds field tech logins, live right away, up to the company's limit (1 extra by default).
+  async function loadPTeam() {
+    var box = $('pSetTeam'); box.textContent = '';
+    var d; try { d = await api('/provider/team'); } catch (e) { box.hidden = true; return; }
+    box.hidden = false;
+    box.appendChild(el('h2', '', 'Team logins'));
+    box.appendChild(el('p', 'small', 'Add a field tech so they can sign in and work your assigned jobs: check in and out, upload photos and mark work complete. Field techs can\'t see pay, bills, payouts, bank details or settings, and they don\'t get new job offers. Your company can have ' + d.limit + ' logins (' + d.used + ' in use). Need more? Call TMG at 513-346-0894.'));
+    d.logins.forEach(function (l) {
+      var row = el('div', 'setrow'), m = el('div', 'sm'); m.appendChild(el('strong', '', (l.name || l.email) + (l.tech ? ' (field tech)' : l.me ? ' (you)' : ''))); m.appendChild(el('small', '', l.email)); row.appendChild(m);
+      if (l.tech) {
+        var sb = el('div', 'sb'), rm = el('button', 'sbtn no', 'Remove'); rm.type = 'button';
+        rm.onclick = async function () { if (!window.confirm('Remove ' + (l.name || l.email) + '\'s login? They will no longer be able to sign in.')) return; try { await api('/provider/team/users/remove', 'POST', { email: l.email }); cflash('msg8', 'Login removed.', true); loadPTeam(); } catch (er) { cflash('msg8', er.message, false); } };
+        sb.appendChild(rm); row.appendChild(sb);
+      }
+      box.appendChild(row);
+    });
+    var fb = el('div'); box.appendChild(fb);
+    var full = d.used >= d.limit;
+    var open = el('button', 'sbtn go', full ? 'All ' + d.limit + ' logins are in use' : '+ Add a field tech'); open.type = 'button'; open.style.marginTop = '10px';
+    open.onclick = function () {
+      if (full) return cflash('msg8', 'All ' + d.limit + ' logins are in use. Remove one first, or call TMG to ask for more.', false);
+      open.hidden = true; fb.textContent = '';
+      var f = el('div'); f.style.cssText = 'margin:12px 0;padding:14px;border:1px solid var(--border, #d6d6d2);background:#fafaf8';
+      var l1 = el('label', '', 'Name'), n = el('input'); n.id = 'pt_name'; n.maxLength = 150; l1.htmlFor = 'pt_name';
+      var l2 = el('label', '', 'Email they will sign in with'), e = el('input'); e.id = 'pt_email'; e.type = 'email'; e.maxLength = 200; l2.htmlFor = 'pt_email';
+      f.appendChild(l1); f.appendChild(n); f.appendChild(l2); f.appendChild(e);
+      var bar = el('div', 'sb'); bar.style.marginTop = '12px';
+      var go = el('button', 'sbtn go', 'Add field tech'); go.type = 'button';
+      go.onclick = async function () { go.disabled = true; try { await api('/provider/team/users', 'POST', { displayName: n.value, email: e.value }); cflash('msg8', 'Login added. We emailed ' + e.value + ' how to sign in.', true); loadPTeam(); } catch (er) { go.disabled = false; cflash('msg8', er.message, false); } };
+      var no = el('button', 'sbtn', 'Cancel'); no.type = 'button'; no.onclick = function () { fb.textContent = ''; open.hidden = false; };
+      bar.appendChild(go); bar.appendChild(no); f.appendChild(bar); fb.appendChild(f); n.focus();
+    };
+    box.appendChild(open);
+  }
   async function loadProvSettings() {
+    ['pSetRates', 'pSetDocs', 'pSetProfile', 'pSetBank'].forEach(function (i) { $(i).hidden = isTech; });
+    if (isTech) { $('pSetIns').hidden = true; $('pSetTeam').hidden = true; }
+    if (isTech) { $('pSetWho').textContent = 'Field tech login. Your company\'s account owner manages the company settings, pay and team.'; return; }
+    loadPTeam();
     try { pSet = await api('/provider/settings'); } catch (e) { return cflash('msg8', e.message || 'Could not load settings.', false); }
     $('pSetWho').textContent = pSet.profile.business_name || '';
     renderPIns(); renderPRates(); renderPDocs(); renderPProfile(); renderPBank();
@@ -1856,7 +1903,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
   }
   $('pGear').onclick = openProvSettings;
   $('pSetBack').onclick = function () { show('board'); loadBoard(); };
-  async function checkInsuranceDot() { try { var d = await api('/provider/settings'); $('pGearDot').hidden = !(d.insurance && d.insurance.warn); } catch (e) { /* optional */ } }
+  async function checkInsuranceDot() { if (isTech) return; try { var d = await api('/provider/settings'); $('pGearDot').hidden = !(d.insurance && d.insurance.warn); } catch (e) { /* optional */ } }
 
   function loadSquareSdk(url) {
     if (sqLoaded) return sqLoaded;
@@ -2469,10 +2516,12 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       setTimeout(function () { showNotice(data.notice); }, 400);
       if (data.kind === 'provider') {
         $('welcome2').textContent = 'Welcome, ' + data.name;
-        $('role2').textContent = 'Provider';
+        isTech = data.role === 'tech';
+        $('role2').textContent = isTech ? 'Provider \u00b7 Field tech' : 'Provider';
+        applyTechView();
         show('board'); loadBoard(); loadSms(); setupPush();
         var go = null; try { go = sessionStorage.getItem('tmgGo'); sessionStorage.removeItem('tmgGo'); } catch (e) { /* ignore */ }
-        if (go === 'bank') openProvSettings().then(function () { var bb = $('pSetBank'); if (bb && bb.scrollIntoView) bb.scrollIntoView({ block: 'start' }); });
+        if (go === 'bank' && !isTech) openProvSettings().then(function () { var bb = $('pSetBank'); if (bb && bb.scrollIntoView) bb.scrollIntoView({ block: 'start' }); });
         return;
       }
       if (data.kind === 'customer') {

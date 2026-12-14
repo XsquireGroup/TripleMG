@@ -4199,6 +4199,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         var b = document.createElement('span');
         if (a.ticket_id) b.appendChild(btn('Open', function () { openTicket(a.ticket_id); }));
         else if (a.kind === 'customer_login_request' && a.ref_id) b.appendChild(btn('Open', function () { openCustomer(a.ref_id); }));
+        else if (a.kind === 'provider_team_login' && a.ref_id) b.appendChild(btn('Open', function () { openProvider(a.ref_id); }));
         b.appendChild(btn('Clear', async function () { try { await api('/staff/alerts/' + a.id + '/dismiss', 'POST'); loadAlerts(); } catch (e) { flash(e.message, false); } }));
         r.appendChild(b); box.appendChild(r);
       });
@@ -4555,14 +4556,14 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       });
 
       var active = d.logins.filter(function (l) { return l.active; }).length;
-      $('pLimit').textContent = active + ' of ' + p.max_logins + ' logins in use. More logins need a request that a manager approves.';
+      $('pLimit').textContent = active + ' of ' + p.max_logins + ' logins in use. The provider can add field tech logins up to this limit in their Settings. Raise the limit here to allow more.';
       $('limN').value = p.max_logins;
       document.querySelectorAll('[data-mgr]').forEach(function (f) { f.hidden = !isMgr(); });
       var lb = $('plTable').tBodies[0]; clear(lb);
       $('plEmpty').hidden = d.logins.length > 0;
       d.logins.forEach(function (l) {
         var tr = document.createElement('tr');
-        tr.appendChild(td(l.email)); tr.appendChild(td(l.display_name));
+        tr.appendChild(td(l.email)); tr.appendChild(td((l.display_name || '') + (l.provider_role === 'tech' ? ' (field tech)' : '')));
         var st = document.createElement('td'); var pill = document.createElement('span');
         pill.className = 'pill' + (l.active ? '' : ' off');
         pill.textContent = l.active ? (l.has_signed_in ? 'Active' : 'Approved, not signed in yet') : 'Turned off';
@@ -4990,6 +4991,28 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   }).catch(function () {
     problem('Sign-in was interrupted. Please try again.');
   });
+})();
+</script>
+<script>
+/* Remove-file ×: every single-file picker on this page (MSA, documents, W-9s) gets an × next to it once a file is chosen,
+   so a wrong file can be cleared before uploading (Rich, Dec 14 2026). Photo pickers already have their own × per photo. */
+(function () {
+  function sync(fi) { if (fi._clr) fi._clr.hidden = !(fi.files && fi.files.length); }
+  function wire(fi) {
+    if (fi._clr || fi.multiple || fi.hidden || fi.type !== 'file') return;
+    var x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.hidden = true;
+    x.title = 'Remove this file'; x.setAttribute('aria-label', 'Remove the selected file');
+    x.style.cssText = 'margin-left:6px;width:28px;height:28px;padding:0;border:2px solid #950606;background:#fff;color:#950606;font-size:18px;font-weight:700;line-height:1;border-radius:50%;cursor:pointer;vertical-align:middle';
+    x.onclick = function () { fi.value = ''; sync(fi); fi.dispatchEvent(new Event('change', { bubbles: true })); };
+    fi._clr = x; fi.insertAdjacentElement('afterend', x);
+    fi.addEventListener('change', function () { sync(fi); });
+  }
+  function scan(root) { (root.querySelectorAll ? root.querySelectorAll('input[type=file]') : []).forEach(wire); }
+  scan(document);
+  new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('input[type=file]')) wire(n); scan(n); } }); }); })
+    .observe(document.body, { childList: true, subtree: true });
+  // After an upload the page clears the picker without a change event; re-check on every click.
+  document.addEventListener('click', function () { setTimeout(function () { document.querySelectorAll('input[type=file]').forEach(sync); }, 0); }, true);
 })();
 </script>
 </body>
