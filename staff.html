@@ -4502,6 +4502,8 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     else {
       ag.appendChild(mk('p', '', [a.name, a.agency, a.email, a.phone].filter(Boolean).join(' · ')));
       if (a.flags && a.flags.length) { var w = mk('p', 'err', 'RED FLAG: ' + a.flags.join('; ') + '. Look up the agency on the state insurance license lookup and call the insurer before approving.'); ag.appendChild(w); }
+      ag.appendChild(mk('p', d.attachments ? 'small' : 'err', d.attachments ? 'Attachments A (insurance release) and B (ACH) signed by ' + d.attachments.signer + (d.attachments.title ? ', ' + d.attachments.title : '') + ' on ' + fmt(d.attachments.signedAt) + '. ' + (d.attachments.via || '') : 'Attachments A and B are not signed. The agent cannot be emailed until the provider signs them (they are prompted in TriadX).'));
+      if (d.attachments && isMgr()) ['A', 'B'].forEach(function (w) { ag.appendChild(btn('Attachment ' + w + ' (PDF)', async function () { try { await dlFile('/staff/providers/' + id + '/attachment/' + w, 'Attachment-' + w + '.pdf'); } catch (e) { flash(e.message, false); } })); });
       ag.appendChild(mk('p', 'small', (a.requestedAt ? 'Agent link emailed ' + fmt(a.requestedAt) + '. ' : '') + (a.confirmedAt ? 'Agent confirmed coverage is active on ' + fmt(a.confirmedAt) + '.' : 'Agent has not confirmed coverage yet.')));
       if (isMgr()) ag.appendChild(btn('Resend agent link', async function () { try { await api('/staff/providers/' + id + '/compliance/agent-link', 'POST', {}); flash('Sent to ' + a.email + '.', true); loadCompliance(id); } catch (e) { flash(e.message, false); } }));
     }
@@ -4517,7 +4519,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     if (d.documents && d.documents.length) {
       dc.appendChild(mk('strong', '', 'Insurance and license documents'));
       var SRC = { agent: 'FROM AGENT', provider: 'from provider', staff: 'added by staff' };
-      var T = { insurance_coi: 'Certificate', insurance_endorsement: 'Endorsement', trade_license: 'License' };
+      var T = { insurance_coi: 'Certificate', insurance_endorsement: 'Endorsement', trade_license: 'License', insurance_authorization: 'Release authorization' };
       d.documents.forEach(function (x) {
         var r = mk('p', 'small', (T[x.type] || x.type) + ': ' + x.filename + ' · ' + fmt(x.uploadedAt) + (x.expiresOn ? ' · expires ' + x.expiresOn : '') + ' · ');
         r.appendChild(mk('strong', '', SRC[x.source] || x.source)); dc.appendChild(r);
@@ -4643,7 +4645,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       var db = $('docTable').tBodies[0]; clear(db);
       var ownerV = !!(me && me.role === 'owner'); var dth = $('docTable').tHead.rows[0].cells[3]; if (dth) dth.hidden = !ownerV;
       $('docEmpty').hidden = d.documents.length > 0;
-      var DOCL = { insurance_coi: 'Certificate of insurance', insurance_endorsement: 'Insurance endorsement', w9: 'W-9', trade_license: 'Trade license', other: 'Other' };
+      var DOCL = { insurance_coi: 'Certificate of insurance', insurance_endorsement: 'Insurance endorsement', insurance_authorization: 'Release authorization (signed)', w9: 'W-9', trade_license: 'Trade license', other: 'Other' };
       d.documents.forEach(function (x) {
         var tr = document.createElement('tr');
         tr.appendChild(td(DOCL[x.document_type] || x.document_type)); tr.appendChild(td(x.original_filename)); tr.appendChild(td(fmt(x.uploaded_at))); var ec = td(fmt(x.expires_on)); ec.hidden = !ownerV; tr.appendChild(ec);

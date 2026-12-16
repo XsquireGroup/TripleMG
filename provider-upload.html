@@ -40,13 +40,21 @@ body{background:#fff;color:#0a0a0a;font-family:'Inter',Arial,sans-serif;line-hei
   <div class="card" id="agentCard" hidden>
     <form id="af" novalidate>
       <h2 style="font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:18px;margin:0 0 6px;">Your insurance agent</h2>
-      <p class="hint" style="margin-top:0">TMG needs your certificate of insurance and endorsements sent directly from your insurance agent. Enter your agent below and we will email them a request automatically. Use your agent's work email, not your own.</p>
+      <p class="hint" style="margin-top:0">TMG needs your certificate of insurance and endorsements sent directly from your insurance agent. Enter your agent below. We will email your agent a request with your signed insurance release (Attachment A to the Provider Terms) attached. Use your agent's work email, not your own.</p>
       <label for="ab">Business type</label>
       <select id="ab"><option value="">Choose&hellip;</option><option value="individual">Individual / sole proprietor</option><option value="single_llc">Single-member LLC</option><option value="one_owner_corp">Corporation with one owner</option><option value="other">Company with more than one owner</option></select>
       <label for="an">Agent name</label><input id="an" maxlength="120" autocomplete="off">
       <label for="aa">Agency</label><input id="aa" maxlength="160" autocomplete="off">
       <label for="ae">Agent email</label><input id="ae" type="email" maxlength="254" autocomplete="off">
       <label for="ap">Agent phone</label><input id="ap" type="tel" maxlength="30" autocomplete="off">
+      <div id="sigBox" hidden>
+      <h3 style="font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:15px;margin:18px 0 6px;">Sign Attachments A and B</h3>
+      <p class="hint" style="margin-top:0">These two authorizations are part of the TMG Provider Terms. The version you signed did not include them yet, so please sign them here once.</p>
+      <div style="max-height:190px;overflow:auto;border:1px solid #dedcd5;background:#faf9f6;padding:10px 12px;font-size:13px;line-height:1.5"><p style="margin:0 0 6px"><b>Attachment A: Insurance Information Release Authorization</b></p><p style="margin:0 0 6px">Provider (the “Insured”) authorizes and instructs each of its insurance agents and brokers, including any agent or broker the Insured identifies to TMG, and every insurer that provides coverage to the Insured, to:</p><ol style="margin:0 0 6px;padding-left:20px"><li>Release to TMG the Insured’s certificates of insurance, policy endorsements (including additional insured, primary and non-contributory, and waiver of subrogation endorsements), declarations pages, and other policy information TMG requests.</li><li>Send TMG notice of any cancellation, non-renewal, or material reduction of the Insured’s coverage.</li><li>Answer TMG’s questions to verify that the Insured’s coverage is in force and meets TMG’s requirements.</li></ol><p style="margin:0 0 12px">This authorization stays in effect while the Insured provides services through TMG and for two (2) years after, unless the Insured revokes it in writing sent to Records@triplemg.com. A copy, electronic record, or PDF of this authorization is as valid as the original. This authorization is part of the Provider Terms &amp; Conditions and does not change the Insured’s obligations under them, including Sections 3.8 and 8.</p><p style="margin:0 0 6px"><b>Attachment B: ACH Credit and Debit Authorization</b></p><p style="margin:0 0 6px">Provider authorizes Triple Maintenance Group, LLC (“TMG”), and its bank or payment processor, to initiate electronic credit and debit entries through the ACH network to the bank account Provider designates in the TMG portal (the “Account”), and authorizes the financial institution holding the Account to post those entries, as follows:</p><ol style="margin:0 0 6px;padding-left:20px"><li>Credits. TMG will send payouts owed under Section 10 of the Provider Terms by ACH credit to the Account.</li><li>Debits. TMG may debit the Account only to (a) reverse a payout sent in error or duplicated, (b) recover an overpayment, or (c) recover amounts Provider owes TMG under Section 10.7 when no payout is pending to offset them.</li><li>Notice. TMG will give Provider at least ten (10) days’ written notice of the amount and date of any debit, except a reversal of an erroneous or duplicate payout made within five (5) business days after it was sent.</li><li>Account. Provider confirms the Account when adding it in the TMG portal, and that confirmation identifies the Account covered by this authorization. Provider will update the Account before closing it or changing banks.</li><li>Revocation. Provider may revoke this authorization by written notice to Records@triplemg.com. Revocation takes effect thirty (30) days after TMG receives it and does not affect entries already initiated or amounts Provider already owes. TMG may then pay Provider by another method.</li></ol><p style="margin:0 0 12px">This authorization is part of the Provider Terms &amp; Conditions. A copy, electronic record, or PDF of this authorization is as valid as the original.</p></div>
+      <label for="sn">Your full name (signature)</label><input id="sn" maxlength="150" autocomplete="name">
+      <label for="st">Your title</label><input id="st" maxlength="100" placeholder="Owner">
+      <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;text-transform:none;letter-spacing:0;margin-top:12px"><input id="sok" type="checkbox" style="width:20px;height:20px;margin-top:2px;flex:none"> <span>I am authorized to sign for this business, and I sign Attachments A and B electronically.</span></label>
+      </div>
       <button type="submit" id="abtn">Send to my agent</button>
       <p class="err" id="aerr" role="alert"></p>
       <p id="aok" hidden style="font-weight:600;color:#15803d"></p>
@@ -82,22 +90,24 @@ body{background:#fff;color:#0a0a0a;font-family:'Inter',Arial,sans-serif;line-hei
       who.textContent = 'For ' + x.d.businessName + '. This private link is for their insurance agent. Please upload the certificate (holder: Triple Maintenance Group, LLC, 2453 Gilbert Ave., Cincinnati, OH 45206) and the endorsements.';
       t.innerHTML = '<option value="">Choose&hellip;</option><option value="insurance_coi">Certificate of insurance</option><option value="insurance_endorsement">Endorsement (additional insured, primary and non-contributory, waiver of subrogation)</option>';
       document.getElementById('agentRow').hidden = false;
-    } else { who.textContent = 'For ' + x.d.businessName + '. Your files go straight into your application.'; document.getElementById('agentCard').hidden = false; }
+    } else { who.textContent = 'For ' + x.d.businessName + '. Your files go straight into your application.'; document.getElementById('agentCard').hidden = false; needSig = !x.d.attachmentsSigned; document.getElementById('sigBox').hidden = !needSig; }
     box.hidden = false;
   }).catch(function(){ showBad('We could not reach the server. Please try again, or call 513-346-0894.'); });
-  var t = document.getElementById('t'), expRow = document.getElementById('expRow'), isAgent = false;
+  var t = document.getElementById('t'), expRow = document.getElementById('expRow'), isAgent = false, needSig = false;
   t.onchange = function(){ expRow.hidden = !(t.value === 'insurance_coi' || t.value === 'trade_license'); };
   document.getElementById('af').addEventListener('submit', function(e){
     e.preventDefault();
     var g = function(i){ return document.getElementById(i).value.trim(); }, aerr = document.getElementById('aerr'), aok = document.getElementById('aok'), ab = document.getElementById('abtn');
     aerr.textContent = ''; aok.hidden = true;
     if(!g('an') || !g('aa') || !g('ae') || !g('ap')){ aerr.textContent = 'Enter your agent\'s name, agency, email and phone.'; return; }
-    var body = { name: g('an'), agency: g('aa'), email: g('ae'), phone: g('ap') }; if(g('ab')) body.entityType = g('ab');
+    if(needSig && (!g('sn') || !g('st'))){ aerr.textContent = 'Type your name and title to sign Attachments A and B.'; return; }
+    if(needSig && !document.getElementById('sok').checked){ aerr.textContent = 'Check the box confirming you are authorized to sign.'; return; }
+    var body = { name: g('an'), agency: g('aa'), email: g('ae'), phone: g('ap') }; if(needSig){ body.signerName = g('sn'); body.signerTitle = g('st'); body.authorized = true; } if(g('ab')) body.entityType = g('ab');
     ab.disabled = true; ab.textContent = 'Sending...';
     fetch(TMG_API_BASE + '/provider-upload/' + token + '/agent', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return {ok:r.ok, d:d}; }); }).then(function(x){
       ab.disabled = false; ab.textContent = 'Send to my agent';
       if(!x.ok){ aerr.textContent = x.d.error || 'Something went wrong. Please try again.'; return; }
-      aok.textContent = x.d.agentEmailed === false ? 'Saved. We could not email your agent automatically, so TMG will reach out to them.' : x.d.agentEmailed === true ? '\u2713 Saved. We emailed ' + body.email + ' a request for your certificate and endorsements.' : '\u2713 Saved.';
+      aok.textContent = x.d.agentEmailed === false ? 'Saved. We could not email your agent automatically, so TMG will reach out to them.' : x.d.agentEmailed === true ? '\u2713 Saved. We emailed ' + body.email + ' your signed insurance release (Attachment A) and a request for your certificate and endorsements.' : '\u2713 Saved.';
       aok.hidden = false;
     }).catch(function(){ ab.disabled = false; ab.textContent = 'Send to my agent'; aerr.textContent = 'We could not reach the server. Please try again.'; });
   });
