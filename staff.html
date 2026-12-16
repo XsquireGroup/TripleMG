@@ -752,7 +752,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         <table class="t" id="docTable"><thead><tr><th>Type</th><th>File</th><th>Uploaded</th><th>Expires</th><th></th></tr></thead><tbody></tbody></table>
         <p class="small" id="docEmpty" hidden>No documents uploaded.</p>
         <form class="f" id="docAddForm" data-mgr hidden style="margin-top:14px">
-          <div><label for="docType">Add a document to this file</label><select id="docType"><option value="insurance_coi">Certificate of insurance</option><option value="w9">Form W-9</option><option value="trade_license">Trade license</option><option value="other">Other</option></select></div>
+          <div><label for="docType">Add a document to this file</label><select id="docType"><option value="insurance_coi">Certificate of insurance</option><option value="insurance_endorsement">Insurance endorsement</option><option value="w9">Form W-9</option><option value="trade_license">Trade license</option><option value="other">Other</option></select></div>
           <div id="docExpRow"><label for="docExp">Expiration date on the document</label><input id="docExp" type="date"></div>
           <div><label for="docFile">File (PDF, PNG or JPG, up to 10 MB)</label><input id="docFile" type="file" accept=".pdf,.png,.jpg,.jpeg"></div>
           <div><button type="submit">Add document</button></div>
@@ -778,6 +778,18 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         <h2>Login requests</h2>
         <table class="t" id="lrTable"><thead><tr><th>Date</th><th>Requested by</th><th>Total requested</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
         <p class="small" id="lrEmpty" hidden>No requests.</p>
+      </div>
+      <div class="panel" id="cmpPanel">
+        <h2>Insurance &amp; license verification</h2>
+        <div id="cmpStatus"></div>
+        <div id="cmpAgent" style="margin-top:12px"></div>
+        <div id="cmpLic" style="margin-top:12px"></div>
+        <div id="cmpDocs" style="margin-top:12px"></div>
+        <h3 style="font-size:14px;margin:18px 0 6px;text-transform:uppercase">Checklist</h3>
+        <p class="small">Check each item as you verify it. Every check is saved with your name and the time. Approve once everything is checked, or approve with a reason to override.</p>
+        <div id="cmpList"></div>
+        <div id="cmpActs" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"></div>
+        <div id="cmpNewhire" style="margin-top:16px"></div>
       </div>
     </div>
 
@@ -4200,6 +4212,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         if (a.ticket_id) b.appendChild(btn('Open', function () { openTicket(a.ticket_id); }));
         else if (a.kind === 'customer_login_request' && a.ref_id) b.appendChild(btn('Open', function () { openCustomer(a.ref_id); }));
         else if (a.kind === 'provider_team_login' && a.ref_id) b.appendChild(btn('Open', function () { openProvider(a.ref_id); }));
+        else if ((a.kind === 'ohio_new_hire' || a.kind === 'provider_compliance') && a.ref_id) b.appendChild(btn('Open', function () { openProvider(a.ref_id); jumpLater('cmpPanel'); }));
         b.appendChild(btn('Clear', async function () { try { await api('/staff/alerts/' + a.id + '/dismiss', 'POST'); loadAlerts(); } catch (e) { flash(e.message, false); } }));
         r.appendChild(b); box.appendChild(r);
       });
@@ -4469,6 +4482,88 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       $('docAddForm').reset(); syncDocExp(); flash('Document added to the provider file.', true); openProvider(currentProvider);
     } catch (e) { flash(e.message, false); }
   };
+
+  function jumpLater(pid) { setTimeout(function () { var e = $(pid); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700); }
+  async function loadCompliance(id) {
+    var box = $('cmpPanel'); if (!box) return;
+    var st = $('cmpStatus'), ag = $('cmpAgent'), lc = $('cmpLic'), dc = $('cmpDocs'), ls = $('cmpList'), ac = $('cmpActs'), nh = $('cmpNewhire');
+    [st, ag, lc, dc, ls, ac, nh].forEach(clear);
+    var d; try { d = await api('/staff/providers/' + id + '/compliance'); } catch (e) { st.appendChild(mk('p', 'small', 'Verification is not available yet (' + e.message + ').')); return; }
+    if (currentProvider !== id) return;
+    var LAB = { verified: 'VERIFIED', pending: 'PENDING', expired: 'EXPIRED' };
+    var pill = mk('span', 'pill' + (d.status === 'verified' ? '' : ' off'), LAB[d.status] || d.status); pill.style.fontSize = '14px';
+    var line = mk('p', ''); line.appendChild(mk('strong', '', 'Status: ')); line.appendChild(pill); st.appendChild(line);
+    if (d.status !== 'verified') st.appendChild(mk('p', 'small', 'This provider cannot accept jobs until Verified. ' + (d.reasons || []).join(' ')));
+    if (d.approved) st.appendChild(mk('p', 'small', 'Approved by ' + (d.approved.by || 'TMG') + ' on ' + fmt(d.approved.at) + (d.approved.overrideReason ? '. Override reason: ' + d.approved.overrideReason : '.')));
+    // agent
+    var a = d.agent || {};
+    ag.appendChild(mk('strong', '', 'Insurance agent'));
+    if (!a.email) ag.appendChild(mk('p', 'small', 'Not entered yet. The provider adds their agent in TriadX Settings.'));
+    else {
+      ag.appendChild(mk('p', '', [a.name, a.agency, a.email, a.phone].filter(Boolean).join(' · ')));
+      if (a.flags && a.flags.length) { var w = mk('p', 'err', 'RED FLAG: ' + a.flags.join('; ') + '. Look up the agency on the state insurance license lookup and call the insurer before approving.'); ag.appendChild(w); }
+      ag.appendChild(mk('p', 'small', (a.requestedAt ? 'Agent link emailed ' + fmt(a.requestedAt) + '. ' : '') + (a.confirmedAt ? 'Agent confirmed coverage is active on ' + fmt(a.confirmedAt) + '.' : 'Agent has not confirmed coverage yet.')));
+      if (isMgr()) ag.appendChild(btn('Resend agent link', async function () { try { await api('/staff/providers/' + id + '/compliance/agent-link', 'POST', {}); flash('Sent to ' + a.email + '.', true); loadCompliance(id); } catch (e) { flash(e.message, false); } }));
+    }
+    // licenses
+    if (d.licenses && d.licenses.length) {
+      lc.appendChild(mk('strong', '', 'License details (from the provider)'));
+      d.licenses.forEach(function (l) {
+        var expired = l.expiresOn && l.expiresOn < new Date().toISOString().slice(0, 10);
+        lc.appendChild(mk('p', expired ? 'err' : '', l.trade + ': ' + (l.number ? '#' + l.number + ' (' + l.state + ')' : 'number not entered') + (l.expiresOn ? ', expires ' + l.expiresOn : '') + (l.verified ? ' — verified' : ' — not verified')));
+      });
+    }
+    // documents with source
+    if (d.documents && d.documents.length) {
+      dc.appendChild(mk('strong', '', 'Insurance and license documents'));
+      var SRC = { agent: 'FROM AGENT', provider: 'from provider', staff: 'added by staff' };
+      var T = { insurance_coi: 'Certificate', insurance_endorsement: 'Endorsement', trade_license: 'License' };
+      d.documents.forEach(function (x) {
+        var r = mk('p', 'small', (T[x.type] || x.type) + ': ' + x.filename + ' · ' + fmt(x.uploadedAt) + (x.expiresOn ? ' · expires ' + x.expiresOn : '') + ' · ');
+        r.appendChild(mk('strong', '', SRC[x.source] || x.source)); dc.appendChild(r);
+      });
+    }
+    // checklist
+    (d.checklist || []).forEach(function (it) {
+      var row = mk('div', ''); row.style.cssText = 'display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #e5e3dc';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = it.checked; cb.style.cssText = 'width:20px;height:20px;margin-top:2px;flex:none;cursor:pointer';
+      var txt = mk('div', ''); txt.appendChild(mk('div', '', it.label));
+      if (it.at) txt.appendChild(mk('div', 'small', (it.checked ? 'Checked' : 'Unchecked') + ' by ' + (it.by || 'TMG') + ' on ' + fmt(it.at) + (it.note ? ' — ' + it.note : '')));
+      cb.onchange = async function () {
+        var note = cb.checked ? (window.prompt('Optional note (what you checked, license #, who you spoke with):', '') || '') : '';
+        try { await api('/staff/providers/' + id + '/compliance/check', 'POST', { item: it.key, checked: cb.checked, note: note }); loadCompliance(id); }
+        catch (e) { cb.checked = !cb.checked; flash(e.message, false); }
+      };
+      row.appendChild(cb); row.appendChild(txt); ls.appendChild(row);
+    });
+    // approve / override
+    if (isMgr()) {
+      if (d.status !== 'verified' || !d.approved) {
+        ac.appendChild(btn(d.allChecked ? 'Approve — mark Verified' : 'Approve (override)', async function () {
+          var reason = '';
+          if (!d.allChecked) {
+            reason = window.prompt('Some items are still open (' + d.openItems.length + '). Type the reason you are approving anyway. This is saved with your name.', '');
+            if (!reason || reason.trim().length < 3) return flash('A reason is needed to approve with open items.', false);
+          }
+          try { var r = await api('/staff/providers/' + id + '/compliance/approve', 'POST', { approve: true, reason: reason.trim() }); flash(r.status === 'verified' ? 'Verified.' : 'Approved, but status is ' + r.status + ': ' + (r.reasons || []).join(' '), r.status === 'verified'); loadCompliance(id); }
+          catch (e) { flash(e.message, false); }
+        }));
+      }
+      if (d.approved) ac.appendChild(btn('Remove approval', async function () {
+        if (!window.confirm('Remove Verified status? The provider will not be able to accept jobs.')) return;
+        try { await api('/staff/providers/' + id + '/compliance/approve', 'POST', { approve: false }); loadCompliance(id); } catch (e) { flash(e.message, false); }
+      }));
+    }
+    // Ohio new hire
+    nh.appendChild(mk('strong', '', 'Ohio new hire reporting'));
+    nh.appendChild(mk('p', 'small', 'Business type: ' + (d.entityLabel || 'not entered by the provider yet') + (d.ohio ? ' · works in Ohio' : ' · not set up for Ohio')));
+    if (d.newhire) {
+      nh.appendChild(mk('p', d.newhire.reportedAt ? '' : 'err', d.newhire.reportedAt ? 'Reported by ' + d.newhire.reportedBy + ' on ' + fmt(d.newhire.reportedAt) + '.' : 'Report due by ' + d.newhire.dueOn + '. File it on the Ohio New Hire Reporting Center site (name, address and tax ID are on their W-9), then mark it reported.'));
+      if (isMgr()) nh.appendChild(btn(d.newhire.reportedAt ? 'Undo reported' : 'Mark reported', async function () {
+        try { await api('/staff/providers/' + id + '/newhire', 'POST', { reported: !d.newhire.reportedAt }); loadCompliance(id); } catch (e) { flash(e.message, false); }
+      }));
+    } else nh.appendChild(mk('p', 'small', 'No report due. You will get an alert and a text if one becomes due.'));
+  }
   async function openProvider(id) {
     setHash('#provider/' + id);
     currentProvider = id;
@@ -4533,7 +4628,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         }));
       }
 
-      loadProviderBank(id);
+      loadProviderBank(id); loadCompliance(id);
       var lb = $('provLic'); clear(lb); $('provLicPanel').hidden = !(d.licenses && d.licenses.length);
       (d.licenses || []).forEach(function (x) {
         var row = mk('div', ''); row.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #e5e3dc';
@@ -4546,11 +4641,12 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         lb.appendChild(row);
       });
       var db = $('docTable').tBodies[0]; clear(db);
+      var ownerV = !!(me && me.role === 'owner'); var dth = $('docTable').tHead.rows[0].cells[3]; if (dth) dth.hidden = !ownerV;
       $('docEmpty').hidden = d.documents.length > 0;
-      var DOCL = { insurance_coi: 'Certificate of insurance', w9: 'W-9', trade_license: 'Trade license', other: 'Other' };
+      var DOCL = { insurance_coi: 'Certificate of insurance', insurance_endorsement: 'Insurance endorsement', w9: 'W-9', trade_license: 'Trade license', other: 'Other' };
       d.documents.forEach(function (x) {
         var tr = document.createElement('tr');
-        tr.appendChild(td(DOCL[x.document_type] || x.document_type)); tr.appendChild(td(x.original_filename)); tr.appendChild(td(fmt(x.uploaded_at))); tr.appendChild(td(fmt(x.expires_on)));
+        tr.appendChild(td(DOCL[x.document_type] || x.document_type)); tr.appendChild(td(x.original_filename)); tr.appendChild(td(fmt(x.uploaded_at))); var ec = td(fmt(x.expires_on)); ec.hidden = !ownerV; tr.appendChild(ec);
         var dc = document.createElement('td'); dc.appendChild(btn('Open', async function () { try { await dlFile('/staff/providers/' + id + '/documents/' + x.id, x.original_filename); } catch (e) { flash(e.message, false); } })); tr.appendChild(dc);
         db.appendChild(tr);
       });

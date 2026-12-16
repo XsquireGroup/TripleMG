@@ -395,6 +395,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     <div id="msg8" class="msg" hidden></div>
     <div class="cpanel"><h2>Settings</h2><p id="pSetWho" style="margin:0"></p></div>
     <div class="cpanel" id="pSetIns" hidden></div>
+    <div class="cpanel cform" id="pSetVerify"></div>
     <div class="cpanel cform" id="pSetRates"></div>
     <div class="cpanel cform" id="pSetDocs"></div>
     <div class="cpanel cform" id="pSetProfile"></div>
@@ -1599,7 +1600,7 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
 
   // ---- provider settings (gear) ----
   var pSet = null;
-  var DOC_TYPES = [['insurance_coi', 'Insurance certificate'], ['trade_license', 'Trade license'], ['w9', 'W-9'], ['other', 'Other']];
+  var DOC_TYPES = [['insurance_coi', 'Insurance certificate'], ['insurance_endorsement', 'Insurance endorsement'], ['trade_license', 'Trade license'], ['w9', 'W-9'], ['other', 'Other']];
   async function openProvSettings() {
     show('provSettings'); history.pushState({ v: 'psettings' }, ''); window.scrollTo(0, 0);
     await loadProvSettings();
@@ -1657,13 +1658,13 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
     box.appendChild(open);
   }
   async function loadProvSettings() {
-    ['pSetRates', 'pSetDocs', 'pSetProfile', 'pSetBank'].forEach(function (i) { $(i).hidden = isTech; });
+    ['pSetVerify', 'pSetRates', 'pSetDocs', 'pSetProfile', 'pSetBank'].forEach(function (i) { $(i).hidden = isTech; });
     if (isTech) { $('pSetIns').hidden = true; $('pSetTeam').hidden = true; }
     if (isTech) { $('pSetWho').textContent = 'Field tech login. Your company\'s account owner manages the company settings, pay and team.'; return; }
     loadPTeam();
     try { pSet = await api('/provider/settings'); } catch (e) { return cflash('msg8', e.message || 'Could not load settings.', false); }
     $('pSetWho').textContent = pSet.profile.business_name || '';
-    renderPIns(); renderPRates(); renderPDocs(); renderPProfile(); renderPBank();
+    renderPIns(); renderPVerify(); renderPRates(); renderPDocs(); renderPProfile(); renderPBank();
   }
   // My rates (Rich, Dec 2 2026): rates are posted here and take effect when posted. One section per state in the PDF.
   async function renderPRates() {
@@ -1684,6 +1685,59 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
       } catch (e) { if (w) w.close(); cflash('msg8', e.message, false); }
     };
     box.appendChild(b);
+  }
+
+  // Insurance & license verification (v109, Provider Terms v1.7 Sections 3.8 and 8.3)
+  async function renderPVerify() {
+    var box = $('pSetVerify'); box.textContent = '';
+    box.appendChild(el('h2', '', 'Insurance & license verification'));
+    var d; try { d = await api('/provider/compliance'); } catch (e) { box.appendChild(el('p', 'small', 'Verification details could not be loaded.')); return; }
+    var STL = { verified: 'Verified', pending: 'Pending verification', expired: 'Insurance expired' };
+    var st = el('p', ''); st.appendChild(el('strong', '', 'Status: ')); var sp = el('span', '', STL[d.status] || d.status);
+    sp.style.cssText = 'font-weight:700;color:' + (d.status === 'verified' ? '#15803d' : '#950606'); st.appendChild(sp); box.appendChild(st);
+    if (d.status !== 'verified') box.appendChild(el('p', 'small', 'You can accept jobs once TMG verifies your insurance and licenses. ' + (d.reasons || []).join(' ')));
+    box.appendChild(el('p', 'small', 'Your certificate of insurance and endorsements must come directly from your insurance agent. Enter your agent below and we will email them a private upload link. Your own email cannot be used.'));
+    var g = el('div', 'sfgrid'), f = {};
+    function field(key, label, val, type, cls, max) { var w = el('div', cls || ''), l = el('label', '', label), i = el('input'); i.id = 'pv_' + key; l.htmlFor = i.id; i.value = val || ''; if (type) i.type = type; if (max) i.maxLength = max; w.appendChild(l); w.appendChild(i); g.appendChild(w); f[key] = i; }
+    var bw = el('div', 'full'), bl = el('label', '', 'Business type'), bs = el('select'); bs.id = 'pv_entity'; bl.htmlFor = bs.id;
+    var o0 = el('option', '', 'Choose…'); o0.value = ''; bs.appendChild(o0);
+    Object.keys(d.entityTypes || {}).forEach(function (k) { var o = el('option', '', d.entityTypes[k]); o.value = k; bs.appendChild(o); }); bs.value = d.entityType || '';
+    bw.appendChild(bl); bw.appendChild(bs); g.appendChild(bw);
+    var a = d.agent || {};
+    field('name', 'Insurance agent name', a.name, '', '', 120); field('agency', 'Agency', a.agency, '', '', 160);
+    field('email', 'Agent email (agency email, not yours)', a.email, 'email', '', 254); field('phone', 'Agent phone', a.phone, 'tel', '', 30);
+    box.appendChild(g);
+    if (a.email) box.appendChild(el('p', 'small', (a.requestedAt ? 'Upload link sent to your agent on ' + String(a.requestedAt).slice(0, 10) + '. ' : '') + (a.confirmedAt ? 'Your agent confirmed your coverage.' : 'Waiting on your agent.')));
+    var lic = {};
+    if (d.licenses && d.licenses.length) {
+      box.appendChild(el('h3', '', 'License details'));
+      d.licenses.forEach(function (l) {
+        var lg = el('div', 'sfgrid'); lic[l.trade] = {};
+        [['number', l.trade + ' license number', l.number, '', 60], ['state', 'State (2 letters)', l.state, '', 2], ['expiresOn', 'Expiration date', l.expiresOn, 'date', 10]].forEach(function (x) {
+          var w = el('div', ''), lb = el('label', '', x[1]), i = el('input'); i.id = 'pvl_' + l.trade.replace(/\W/g, '') + '_' + x[0]; lb.htmlFor = i.id; i.value = x[2] || ''; if (x[3]) i.type = x[3]; i.maxLength = x[4];
+          if (x[0] === 'state') i.style.textTransform = 'uppercase';
+          w.appendChild(lb); w.appendChild(i); lg.appendChild(w); lic[l.trade][x[0]] = i;
+        });
+        box.appendChild(lg);
+        box.appendChild(el('p', 'small', l.verified ? l.trade + ' license verified by TMG.' : l.trade + ' license not verified yet. Changing these details sends it back for verification.'));
+      });
+    }
+    var save = el('button', 'sbtn go', 'Save'); save.type = 'button'; save.style.marginTop = '12px';
+    save.onclick = async function () {
+      var body = {};
+      if (bs.value) body.entityType = bs.value;
+      if (f.email.value.trim() || f.name.value.trim()) body.agent = { name: f.name.value.trim(), agency: f.agency.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim() };
+      var ls = Object.keys(lic).map(function (t) { return { trade: t, number: lic[t].number.value.trim(), state: lic[t].state.value.trim().toUpperCase(), expiresOn: lic[t].expiresOn.value }; })
+        .filter(function (x) { return x.number || x.state || x.expiresOn; });
+      if (ls.length) body.licenses = ls;
+      save.disabled = true;
+      try {
+        var r = await api('/provider/compliance', 'POST', body);
+        cflash('msg8', r.agentEmailed === true ? 'Saved. We emailed your agent a private upload link.' : r.agentError ? 'Saved, but: ' + r.agentError : 'Saved.', r.agentEmailed !== false);
+        renderPVerify();
+      } catch (e) { cflash('msg8', e.message, false); save.disabled = false; }
+    };
+    box.appendChild(save);
   }
   function renderPIns() {
     var b = $('pSetIns'), i = pSet.insurance; b.textContent = '';
@@ -1913,7 +1967,25 @@ a.pill { color:#1d4ed8; border-color:#1d4ed8; } a.pill:hover { background:#eef3f
   }
   $('pGear').onclick = openProvSettings;
   $('pSetBack').onclick = function () { show('board'); loadBoard(); };
-  async function checkInsuranceDot() { if (isTech) return; try { var d = await api('/provider/settings'); $('pGearDot').hidden = !(d.insurance && d.insurance.warn); } catch (e) { /* optional */ } }
+  async function checkInsuranceDot() {
+    if (isTech) return;
+    var warn = false;
+    try { var d = await api('/provider/settings'); warn = !!(d.insurance && d.insurance.warn); } catch (e) { /* optional */ }
+    // v109: also remind them until their insurance agent is on file and TMG has verified them.
+    try { var c = await api('/provider/compliance'); if (!c.agent || !c.agent.email || c.status !== 'verified') { warn = true; showVerifyNudge(c); } } catch (e) { /* optional */ }
+    $('pGearDot').hidden = !warn;
+  }
+  function showVerifyNudge(c) {
+    if (document.getElementById('pVerifyNudge')) return;
+    var anchor = $('smsCard');
+    var n = el('div', 'cpanel'); n.id = 'pVerifyNudge'; n.style.borderLeft = '6px solid #950606';
+    var noAgent = !c.agent || !c.agent.email;
+    n.appendChild(el('strong', '', noAgent ? 'Add your insurance agent' : c.status === 'expired' ? 'Your insurance has expired' : 'Verification in progress'));
+    n.appendChild(el('p', 'small', noAgent ? 'You can\'t accept jobs until TMG verifies your insurance. Add your agent in Settings and we will request your certificate from them directly.'
+      : c.status === 'expired' ? 'Have your agent send your renewal certificate. You can\'t accept jobs until it is on file.' : 'TMG is verifying your insurance and licenses. You can accept jobs once you are verified.'));
+    if (noAgent || c.status === 'expired') { var b = el('button', 'sbtn go', 'Open Settings'); b.type = 'button'; b.onclick = function () { var g = $('pGear') || document.querySelector('[data-open="settings"]'); if (g) g.click(); }; n.appendChild(b); }
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(n, anchor);
+  }
 
   function loadSquareSdk(url) {
     if (sqLoaded) return sqLoaded;

@@ -20,7 +20,7 @@ body{background:#fff;color:#0a0a0a;font-family:'Inter',Arial,sans-serif;line-hei
 .up p{margin:0 0 14px;font-size:15.5px;}
 .up .card{border:1px solid #dedcd5;border-top:4px solid #950606;padding:22px;margin:18px 0;background:#fff;}
 .up label{display:block;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#4a4a48;margin:14px 0 5px;}
-.up select,.up input[type=date]{width:100%;padding:11px 12px;border:1px solid #dedcd5;font-size:16px;font-family:inherit;box-sizing:border-box;background:#f2f1ee;}
+.up select,.up input[type=date],.up input:not([type]),.up input[type=email],.up input[type=tel]{width:100%;padding:11px 12px;border:1px solid #dedcd5;font-size:16px;font-family:inherit;box-sizing:border-box;background:#f2f1ee;}
 .up input[type=file]{width:100%;font-size:15px;}
 .up button{background:#950606;color:#fff;border:0;padding:14px 26px;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;margin-top:18px;width:100%;}
 .up button[disabled]{opacity:.6;cursor:default;}
@@ -37,11 +37,27 @@ body{background:#fff;color:#0a0a0a;font-family:'Inter',Arial,sans-serif;line-hei
 <p id="who">Checking your link&hellip;</p>
 <div id="bad" class="card" hidden><p id="badText"></p></div>
 <div id="box" hidden>
+  <div class="card" id="agentCard" hidden>
+    <form id="af" novalidate>
+      <h2 style="font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:18px;margin:0 0 6px;">Your insurance agent</h2>
+      <p class="hint" style="margin-top:0">TMG needs your certificate of insurance and endorsements sent directly from your insurance agent. Enter your agent below and we will email them a request automatically. Use your agent's work email, not your own.</p>
+      <label for="ab">Business type</label>
+      <select id="ab"><option value="">Choose&hellip;</option><option value="individual">Individual / sole proprietor</option><option value="single_llc">Single-member LLC</option><option value="one_owner_corp">Corporation with one owner</option><option value="other">Company with more than one owner</option></select>
+      <label for="an">Agent name</label><input id="an" maxlength="120" autocomplete="off">
+      <label for="aa">Agency</label><input id="aa" maxlength="160" autocomplete="off">
+      <label for="ae">Agent email</label><input id="ae" type="email" maxlength="254" autocomplete="off">
+      <label for="ap">Agent phone</label><input id="ap" type="tel" maxlength="30" autocomplete="off">
+      <button type="submit" id="abtn">Send to my agent</button>
+      <p class="err" id="aerr" role="alert"></p>
+      <p id="aok" hidden style="font-weight:600;color:#15803d"></p>
+    </form>
+  </div>
   <div class="card">
     <form id="f" novalidate>
       <label for="t">What are you uploading?</label>
       <select id="t"><option value="">Choose&hellip;</option><option value="insurance_coi">Certificate of insurance</option><option value="w9">Form W-9</option><option value="trade_license">Trade license</option><option value="other">Other</option></select>
       <div id="expRow" hidden><label for="e">Expiration date shown on the document</label><input id="e" type="date"></div>
+      <div id="agentRow" hidden style="margin-top:12px"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;text-transform:none;letter-spacing:0"><input id="conf" type="checkbox" style="width:20px;height:20px;margin-top:2px;flex:none"> <span>I am this business's insurance agent or broker, and I confirm this coverage is in force and Triple Maintenance Group, LLC is included as additional insured as shown.</span></label></div>
       <label for="file">File</label>
       <input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg">
       <p class="hint">PDF, PNG or JPG, up to 10 MB. Upload one document at a time, then add another if you need to.</p>
@@ -61,10 +77,30 @@ body{background:#fff;color:#0a0a0a;font-family:'Inter',Arial,sans-serif;line-hei
   if(!/^[0-9a-f]{64}$/.test(token)){ showBad('This upload link is not valid. Please use the link in your email, or call 513-346-0894.'); return; }
   fetch(TMG_API_BASE + '/provider-upload/' + token).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); }).then(function(x){
     if(!x.ok){ showBad(x.d.error || 'This upload link is not valid.'); return; }
-    who.textContent = 'For ' + x.d.businessName + '. Your files go straight into your application.'; box.hidden = false;
+    if(x.d.purpose === 'agent'){
+      isAgent = true; document.querySelector('h1').textContent = 'Certificate of insurance upload';
+      who.textContent = 'For ' + x.d.businessName + '. This private link is for their insurance agent. Please upload the certificate (holder: Triple Maintenance Group, LLC, 2453 Gilbert Ave., Cincinnati, OH 45206) and the endorsements.';
+      t.innerHTML = '<option value="">Choose&hellip;</option><option value="insurance_coi">Certificate of insurance</option><option value="insurance_endorsement">Endorsement (additional insured, primary and non-contributory, waiver of subrogation)</option>';
+      document.getElementById('agentRow').hidden = false;
+    } else { who.textContent = 'For ' + x.d.businessName + '. Your files go straight into your application.'; document.getElementById('agentCard').hidden = false; }
+    box.hidden = false;
   }).catch(function(){ showBad('We could not reach the server. Please try again, or call 513-346-0894.'); });
-  var t = document.getElementById('t'), expRow = document.getElementById('expRow');
+  var t = document.getElementById('t'), expRow = document.getElementById('expRow'), isAgent = false;
   t.onchange = function(){ expRow.hidden = !(t.value === 'insurance_coi' || t.value === 'trade_license'); };
+  document.getElementById('af').addEventListener('submit', function(e){
+    e.preventDefault();
+    var g = function(i){ return document.getElementById(i).value.trim(); }, aerr = document.getElementById('aerr'), aok = document.getElementById('aok'), ab = document.getElementById('abtn');
+    aerr.textContent = ''; aok.hidden = true;
+    if(!g('an') || !g('aa') || !g('ae') || !g('ap')){ aerr.textContent = 'Enter your agent\'s name, agency, email and phone.'; return; }
+    var body = { name: g('an'), agency: g('aa'), email: g('ae'), phone: g('ap') }; if(g('ab')) body.entityType = g('ab');
+    ab.disabled = true; ab.textContent = 'Sending...';
+    fetch(TMG_API_BASE + '/provider-upload/' + token + '/agent', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return {ok:r.ok, d:d}; }); }).then(function(x){
+      ab.disabled = false; ab.textContent = 'Send to my agent';
+      if(!x.ok){ aerr.textContent = x.d.error || 'Something went wrong. Please try again.'; return; }
+      aok.textContent = x.d.agentEmailed === false ? 'Saved. We could not email your agent automatically, so TMG will reach out to them.' : x.d.agentEmailed === true ? '\u2713 Saved. We emailed ' + body.email + ' a request for your certificate and endorsements.' : '\u2713 Saved.';
+      aok.hidden = false;
+    }).catch(function(){ ab.disabled = false; ab.textContent = 'Send to my agent'; aerr.textContent = 'We could not reach the server. Please try again.'; });
+  });
   document.getElementById('f').addEventListener('submit', function(e){
     e.preventDefault();
     var err = document.getElementById('err'), btn = document.getElementById('btn'), file = document.getElementById('file').files[0], ex = document.getElementById('e').value;
@@ -73,14 +109,14 @@ body{background:#fff;color:#0a0a0a;font-family:'Inter',Arial,sans-serif;line-hei
     if(!file){ err.textContent = 'Choose a file.'; return; }
     if(file.size > 10*1024*1024){ err.textContent = 'That file is over 10 MB.'; return; }
     if(!expRow.hidden && !ex){ err.textContent = 'Enter the expiration date shown on the document.'; return; }
-    var fd = new FormData(); fd.append('documentType', t.value); fd.append('file', file); if(!expRow.hidden) fd.append('expiresOn', ex);
+    var fd = new FormData(); fd.append('documentType', t.value); fd.append('file', file); if(!expRow.hidden) fd.append('expiresOn', ex); if(isAgent && document.getElementById('conf').checked) fd.append('confirmActive', 'yes');
     btn.disabled = true; btn.textContent = 'Uploading...';
     fetch(TMG_API_BASE + '/provider-upload/' + token, {method:'POST', body:fd}).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return {ok:r.ok, d:d}; }); }).then(function(x){
       btn.disabled = false; btn.textContent = 'Upload';
       if(!x.ok){ err.textContent = x.d.error || 'Something went wrong. Please try again.'; return; }
       var li = document.createElement('li'); li.textContent = '✓ ' + x.d.type + ': ' + file.name; document.getElementById('done').appendChild(li);
       document.getElementById('doneBox').hidden = false;
-      document.getElementById('f').reset(); expRow.hidden = true;
+      var keep = document.getElementById('conf').checked; document.getElementById('f').reset(); document.getElementById('conf').checked = keep; expRow.hidden = true;
     }).catch(function(){ btn.disabled = false; btn.textContent = 'Upload'; err.textContent = 'We could not reach the server. Please try again.'; });
   });
 })();
