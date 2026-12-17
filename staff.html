@@ -723,9 +723,11 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         <p class="small" id="pTerms"></p>
         <p class="small" id="pPref"></p>
         <div id="pActions" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"></div>
-        <form class="f" id="noteForm" hidden>
-          <div><label for="pNote">Note (optional, kept on record)</label><input id="pNote" maxlength="1000"></div>
+        <form class="f" id="noteForm">
+          <div><label for="pNote">Internal note (staff only, kept on record)</label><input id="pNote" maxlength="1000"></div>
+          <div><button type="submit">Save note</button></div>
         </form>
+        <div id="pNotesBar" style="margin-top:8px"></div>
       </div>
       <div class="panel">
         <h2>Labor rates</h2>
@@ -4484,6 +4486,47 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   };
 
   function jumpLater(pid) { setTimeout(function () { var e = $(pid); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700); }
+
+  async function agentModal(id, p) {
+    var fields = {}, close, policyRef = '';
+    var note = mk('p', 'small', 'Reading the certificate of insurance\u2026');
+    var grid = mk('div', '');
+    [['agency', 'Agency (Producer)'], ['name', 'Agent / contact name'], ['email', 'Agent email'], ['phone', 'Agent phone']].forEach(function (f) {
+      var l = mk('label', '', f[1]); l.style.cssText = 'display:block;font-weight:600;font-size:13px;margin:10px 0 4px';
+      var i = document.createElement('input'); i.style.cssText = 'width:100%;padding:9px 10px;border:1px solid var(--border);font:inherit;box-sizing:border-box';
+      if (f[0] === 'email') i.type = 'email'; if (f[0] === 'phone') i.type = 'tel';
+      fields[f[0]] = i; grid.appendChild(l); grid.appendChild(i);
+    });
+    var viewBtn = mbtn('Open certificate', '', function () {}); viewBtn.hidden = true;
+    var acts = mk('div', 'acts');
+    acts.appendChild(mbtn('Send to agent', 'red', async function () {
+      var body = { name: fields.name.value.trim(), agency: fields.agency.value.trim(), email: fields.email.value.trim(), phone: fields.phone.value.trim(), policyRef: policyRef };
+      if (!body.name || !body.agency || !body.email || !body.phone) return flash('Fill in all four fields from the certificate.', false);
+      try {
+        var r = await api('/staff/providers/' + id + '/compliance/agent', 'POST', body);
+        close();
+        flash(r.emailed ? 'Sent to ' + body.email + ' with Attachment A.' + (r.flags && r.flags.length ? ' Flagged: ' + r.flags.join('; ') : '') : 'Agent saved, but not emailed: ' + (r.error || 'unknown problem'), !!r.emailed);
+        openProvider(id); jumpLater('cmpPanel');
+      } catch (e) { flash(e.message, false); }
+    }));
+    acts.appendChild(viewBtn);
+    acts.appendChild(mbtn('Cancel', '', function () { close(); }));
+    close = openModal('Insurance agent for ' + p.business_name, [mk('p', '', 'Check each field against the Producer box on the certificate, then send. The agent gets the request email with the provider\u2019s signed Attachment A and a private upload link.'), note, grid, acts]);
+    try {
+      var d = await api('/staff/providers/' + id + '/compliance/agent-suggest');
+      var src = d.suggestion || {};
+      ['agency', 'name', 'email', 'phone'].forEach(function (k) { fields[k].value = (d.current && d.current[k]) || src[k] || ''; });
+      note.textContent = (d.current && d.current.email ? 'Current agent on file is shown. ' : '') + (d.note || '');
+      if (src.insured || (src.policies && src.policies.length)) {
+        var ref = mk('div', ''); ref.style.cssText = 'margin:8px 0;padding:10px 12px;background:#f6f4ef;border:1px solid var(--border);font-size:14px';
+        if (src.insured) ref.appendChild(mk('div', '', 'Insured: ' + src.insured));
+        (src.policies || []).forEach(function (x) { ref.appendChild(mk('div', '', x.type + ' policy #: ' + x.number)); });
+        note.parentNode.insertBefore(ref, note.nextSibling);
+        policyRef = (src.policies || []).map(function (x) { return x.type + ' ' + x.number; }).join('; ');
+      }
+      if (d.docId) { viewBtn.hidden = false; viewBtn.onclick = async function () { try { await dlFile('/staff/providers/' + id + '/documents/' + d.docId, d.docName || 'certificate.pdf'); } catch (e) { flash(e.message, false); } }; }
+    } catch (e) { note.textContent = 'Could not read the certificate (' + e.message + '). Enter the agent from its Producer box.'; }
+  }
   async function loadCompliance(id) {
     var box = $('cmpPanel'); if (!box) return;
     var st = $('cmpStatus'), ag = $('cmpAgent'), lc = $('cmpLic'), dc = $('cmpDocs'), ls = $('cmpList'), ac = $('cmpActs'), nh = $('cmpNewhire');
@@ -4581,7 +4624,28 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       $('pPref').textContent = p.preferred && p.preferred_set_by ? 'Preferred set by ' + p.preferred_set_by + ' on ' + fmt(p.preferred_set_at) : '';
 
       var act = $('pActions'); clear(act);
-      $('noteForm').hidden = !isMgr();
+      $('noteForm').hidden = false;
+      var noteText = p.notes || '';
+      function renderNotesBtn() {
+        var bar = $('pNotesBar'); clear(bar);
+        var lines = String(noteText || '').split('\n').filter(function (x) { return x.trim(); });
+        if (!lines.length) { bar.appendChild(mk('span', 'small', 'No internal notes yet.')); return; }
+        bar.appendChild(btn('View notes (' + lines.length + ')', function () {
+          var list = mk('div', ''); list.style.cssText = 'max-height:60vh;overflow:auto;border:1px solid var(--border);background:#faf9f6;padding:6px 14px';
+          lines.slice().reverse().forEach(function (ln) {
+            var m = ln.match(/^(\d{4}-\d{2}-\d{2}) ([^:]+): ([\s\S]*)$/);
+            var row = mk('div', ''); row.style.cssText = 'padding:10px 0;border-bottom:1px solid #e5e3dc';
+            if (m) { row.appendChild(mk('div', 'small', m[1] + ' \u00b7 ' + m[2])); var t = mk('div', '', m[3]); t.style.whiteSpace = 'pre-wrap'; row.appendChild(t); }
+            else { var t2 = mk('div', '', ln); t2.style.whiteSpace = 'pre-wrap'; row.appendChild(t2); }
+            list.appendChild(row);
+          });
+          var acts = mk('div', 'acts'), close;
+          acts.appendChild(mbtn('Close', '', function () { close(); }));
+          close = openModal('Internal notes: ' + p.business_name, [mk('p', 'small', 'Staff only. Newest first.'), list, acts]);
+        }));
+      }
+      renderNotesBtn();
+      $('noteForm').onsubmit = async function (ev) { ev.preventDefault(); var v = $('pNote').value.trim(); if (v.length < 2) return flash('Type a note first.', false); try { var r = await api('/staff/providers/' + id + '/note', 'POST', { note: v }); $('pNote').value = ''; noteText = r.notes || ''; renderNotesBtn(); flash('Note saved.', true); } catch (e) { flash(e.message, false); } };
       function sendStatus(st, note, emailProvider, askBank) {
         return api('/staff/providers/' + id + '/status', 'POST', { status: st, note: note, emailProvider: !!emailProvider, askBank: !!askBank }).then(function (rs) {
           var mailed = (st === 'documents_requested' || st === 'approved' || (st === 'rejected' && emailProvider));
@@ -4628,6 +4692,9 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
           try { await api('/staff/providers/' + id + '/preferred', 'POST', { preferred: !p.preferred }); openProvider(id); }
           catch (e) { flash(e.message, false); }
         }));
+      }
+      if (isMgr()) {
+        act.appendChild(btn('Insurance agent', function () { agentModal(id, p); }));
       }
 
       loadProviderBank(id); loadCompliance(id);
