@@ -284,6 +284,13 @@ form.f .ai-btn,.rr .ai-btn{font-size:14px;background:#1d4ed8;border:2px solid #1
 .mnmenu div{padding:9px 12px;cursor:pointer;font-size:16px}.mnmenu div.on,.mnmenu div:hover{background:#f1efe9}
 .mnmenu small{color:var(--steel);margin-left:6px}
 .mn{color:#1d4ed8;font-weight:600}
+.cmtbox .ntadd{background:transparent;color:var(--ink,#111);border:1px solid var(--border);font-family:inherit;text-transform:none;letter-spacing:0;font-weight:500;font-size:15px}
+.ntpics{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}
+.ntpics .pc{position:relative;width:84px;height:84px;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#f6f5f1}
+.ntpics .pc img{width:100%;height:100%;object-fit:cover;display:block}
+.ntpics .pc button{position:absolute;top:2px;right:2px;width:22px;height:22px;padding:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font:600 14px/22px sans-serif;border:0;cursor:pointer;text-transform:none;letter-spacing:0}
+.fi .tpics{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.fi .tpics img{width:120px;height:90px;object-fit:cover;border:1px solid var(--border);border-radius:6px;cursor:zoom-in;background:#f6f5f1}
 .cmtbox button{padding:11px 18px;background:var(--red);color:var(--paper);border:0;font-family:'Oswald',sans-serif;letter-spacing:.06em;text-transform:uppercase;font-weight:600;font-size:15px;cursor:pointer;border-radius:6px}
 .feed{margin-top:16px;border-top:1px solid var(--border)}
 .fi{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
@@ -568,8 +575,11 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       </div>
       <div class="panel" id="notesPanel"><h2>Comments and Work Log</h2>
         <form class="cmtbox" id="noteAddForm">
-          <textarea id="ntBody" maxlength="2000" placeholder="Add a comment... type @ to alert a teammate (internal only)"></textarea>
+          <textarea id="ntBody" maxlength="2000" placeholder="Add a comment..."></textarea>
           <div class="mnmenu" id="mnMenu" hidden></div>
+          <div class="ntpics" id="ntPics" hidden></div>
+          <input type="file" id="ntFile" accept="image/png,image/jpeg,image/webp" multiple hidden>
+          <button type="button" class="ntadd" id="ntAddPic">Add picture</button>
           <select id="ntVis"><option value="internal">Internal only (staff)</option><option value="customer">Customer can see it</option></select>
           <button type="submit">Post comment</button>
         </form>
@@ -3937,6 +3947,14 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         av.textContent = fromCust ? '\ud83d\udc64' : '\ud83d\udcac';
         h.textContent = (fromCust ? 'Customer: ' : '') + (n.author || 'Staff') + ' \u00b7 ' + when + ' \u00b7 ' + (fromCust ? 'from the customer portal' : n.visibility === 'customer' ? 'customer can see' : 'internal only');
         paintMentions(tt, n.body);
+        if (n.photos && n.photos.length) {
+          var tp = document.createElement('div'); tp.className = 'tpics';
+          n.photos.forEach(function (ph) {
+            var im = document.createElement('img'); im.alt = ph.name || 'Picture'; tp.appendChild(im);
+            ntPicUrl(ph.id).then(function (u) { im.src = u; im.onclick = function () { showNtPic(u, ph.name); }; }).catch(function () { im.alt = 'Picture could not load'; });
+          });
+          r._tp = tp;
+        }
         if (me && me.role === 'owner') {
           var del = document.createElement('button'); del.type = 'button'; del.textContent = 'Delete'; del.className = 'linkbtn';
           del.style.cssText = 'margin-left:10px;background:none;border:0;color:#950606;text-decoration:underline;cursor:pointer;font-size:14px;padding:0';
@@ -3951,7 +3969,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         h.textContent = (x.changed_by || 'System') + ' \u00b7 ' + when;
         tt.textContent = (x.old_status ? 'Status: ' + x.old_status.replace(/_/g, ' ') + ' \u2192 ' : 'Created as ') + x.new_status.replace(/_/g, ' ');
       }
-      bd.appendChild(h); bd.appendChild(tt); r.appendChild(av); r.appendChild(bd); box.appendChild(r);
+      bd.appendChild(h); bd.appendChild(tt); if (r._tp) bd.appendChild(r._tp); r.appendChild(av); r.appendChild(bd); box.appendChild(r);
     });
   }
   // ---- Owner-only signed documents ----
@@ -4150,6 +4168,53 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   }
   $('rlCust').addEventListener('input', function () { if (!provTouched) $('rlProv').value = suggestProv($('rlCust').value); showRelMargin(); });
   $('rlProv').addEventListener('input', function () { provTouched = true; showRelMargin(); });
+  // ---- pictures on comments (internal): Add picture button, or paste a screenshot straight into the box ----
+  var ntFiles = [], ntPicUrls = {}, NT_MAX = 5;
+  async function ntPicUrl(id) { if (!ntPicUrls[id]) ntPicUrls[id] = URL.createObjectURL(await apiBlob('/staff/note-photos/' + id)); return ntPicUrls[id]; }
+  function showNtPic(u, name) {
+    var im = document.createElement('img'); im.src = u; im.alt = name || 'Picture'; im.style.cssText = 'max-width:100%;max-height:75vh;display:block;margin:0 auto';
+    var close, acts = mk('div', 'acts'); acts.appendChild(mbtn('Close', '', function () { close(); }));
+    close = openModal(name || 'Picture', [im, acts]);
+  }
+  function ntAddFiles(list) {
+    var bad = 0;
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
+      if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { bad++; continue; }
+      if (ntFiles.length >= NT_MAX) { flash('Up to ' + NT_MAX + ' pictures per comment.', false); break; }
+      ntFiles.push(f);
+    }
+    if (bad) flash('Only JPG, PNG or WEBP pictures can be added.', false);
+    if (ntFiles.length) $('ntVis').value = 'internal';
+    ntDrawPics();
+  }
+  function ntDrawPics() {
+    var box = $('ntPics'); clear(box);
+    (box._urls || []).forEach(function (u) { URL.revokeObjectURL(u); }); box._urls = [];
+    ntFiles.forEach(function (f, i) {
+      var pc = mk('div', 'pc', ''), im = document.createElement('img'), u = URL.createObjectURL(f); box._urls.push(u);
+      im.src = u; im.alt = f.name || 'Picture'; pc.appendChild(im);
+      var x = document.createElement('button'); x.type = 'button'; x.textContent = '\u00d7'; x.title = 'Remove';
+      x.onclick = function () { ntFiles.splice(i, 1); ntDrawPics(); };
+      pc.appendChild(x); box.appendChild(pc);
+    });
+    box.hidden = !ntFiles.length;
+  }
+  // under 5.5 MB goes as-is (keeps screenshots sharp); bigger photos are shrunk in the browser
+  async function ntPrep(f) {
+    if (f.size <= 5.5 * 1024 * 1024) {
+      var data = await new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(',')[1]); }; fr.onerror = function () { rej(new Error('Could not read that picture.')); }; fr.readAsDataURL(f); });
+      return { filename: f.name || 'screenshot.png', dataBase64: data };
+    }
+    var sm = await shrink(f); return { filename: sm.filename || 'photo.jpg', dataBase64: sm.dataBase64 };
+  }
+  $('ntAddPic').onclick = function () { $('ntFile').click(); };
+  $('ntFile').onchange = function () { ntAddFiles(this.files); this.value = ''; };
+  $('ntBody').addEventListener('paste', function (ev) {
+    var items = (ev.clipboardData && ev.clipboardData.items) || [], got = [];
+    for (var i = 0; i < items.length; i++) if (items[i].kind === 'file') { var f = items[i].getAsFile(); if (f) got.push(f.name ? f : new File([f], 'screenshot.png', { type: f.type })); }
+    if (got.length) { ev.preventDefault(); ntAddFiles(got); }
+  });
   // ---- @mentions in internal comments: pick a teammate (by name or employee number) and they get an alert to clear ----
   var mnStaff = null, mnPicked = [], mnHits = [], mnSel = 0, mnStart = -1;
   async function mnLoad() { if (mnStaff) return mnStaff; try { mnStaff = (await api('/staff/mentionable')).staff || []; } catch (e) { mnStaff = []; } return mnStaff; }
@@ -4213,13 +4278,16 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   }
   $('noteAddForm').onsubmit = async function (ev) {
     ev.preventDefault();
-    if (!$('ntBody').value.trim()) return flash('Write a note first.', false);
+    if (!$('ntBody').value.trim() && !ntFiles.length) return flash('Write a note or add a picture first.', false);
     var txt = $('ntBody').value, vis = $('ntVis').value;
+    if (vis === 'customer' && ntFiles.length) return flash('Pictures in comments are for internal comments only. Switch to "Internal only (staff)".', false);
     var ids = mnPicked.filter(function (p) { return txt.indexOf('@' + p.name) >= 0; }).map(function (p) { return p.id; });
     if (vis === 'customer' && (ids.length || /(^|\s)@\d/.test(txt))) return flash('@mentions are for internal comments only. Switch to "Internal only (staff)" or remove the @.', false);
     try {
-      var res = await api('/staff/tickets/' + currentTicket + '/notes', 'POST', { body: txt, visibility: vis, mentions: vis === 'internal' ? ids : [] });
-      $('ntBody').value = ''; mnPicked = []; mnClose();
+      var photos = [];
+      for (var pi = 0; pi < ntFiles.length; pi++) photos.push(await ntPrep(ntFiles[pi]));
+      var res = await api('/staff/tickets/' + currentTicket + '/notes', 'POST', { body: txt, visibility: vis, mentions: vis === 'internal' ? ids : [], photos: photos });
+      $('ntBody').value = ''; mnPicked = []; mnClose(); ntFiles = []; ntDrawPics();
       flash(res && res.mentioned && res.mentioned.length ? 'Note added. Alert sent to ' + res.mentioned.join(', ') + '.' : 'Note added.', true);
       loadNotes(currentTicket);
     }
