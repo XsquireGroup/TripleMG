@@ -279,6 +279,11 @@ form.f .ai-btn,.rr .ai-btn{font-size:14px;background:#1d4ed8;border:2px solid #1
 .cmtbox select{font-size:16px;padding:10px;border:1px solid var(--border);font:inherit;border-radius:6px}
 #viewTicket .small{font-size:15px}
 #viewTicket .panel p{font-size:16px}
+.cmtbox{position:relative}
+.mnmenu{position:absolute;left:0;top:62px;z-index:50;background:#fff;border:1px solid var(--border);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.12);min-width:240px;max-width:100%;overflow:hidden}
+.mnmenu div{padding:9px 12px;cursor:pointer;font-size:16px}.mnmenu div.on,.mnmenu div:hover{background:#f1efe9}
+.mnmenu small{color:var(--steel);margin-left:6px}
+.mn{color:#1d4ed8;font-weight:600}
 .cmtbox button{padding:11px 18px;background:var(--red);color:var(--paper);border:0;font-family:'Oswald',sans-serif;letter-spacing:.06em;text-transform:uppercase;font-weight:600;font-size:15px;cursor:pointer;border-radius:6px}
 .feed{margin-top:16px;border-top:1px solid var(--border)}
 .fi{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
@@ -563,7 +568,8 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       </div>
       <div class="panel" id="notesPanel"><h2>Comments and Work Log</h2>
         <form class="cmtbox" id="noteAddForm">
-          <textarea id="ntBody" maxlength="2000" placeholder="Add a comment..."></textarea>
+          <textarea id="ntBody" maxlength="2000" placeholder="Add a comment... type @ to alert a teammate (internal only)"></textarea>
+          <div class="mnmenu" id="mnMenu" hidden></div>
           <select id="ntVis"><option value="internal">Internal only (staff)</option><option value="customer">Customer can see it</option></select>
           <button type="submit">Post comment</button>
         </form>
@@ -3914,6 +3920,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     var box = $('notesList'); clear(box);
     var items = [];
     try {
+      await mnLoad();
       var d = await api('/staff/tickets/' + id + '/notes');
       d.notes.forEach(function (n) { items.push({ at: String(n.created_at), note: n }); });
     } catch (e) { /* notes are a convenience */ }
@@ -3929,7 +3936,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         r.className = 'fi' + (fromCust ? ' cust' : n.visibility === 'customer' ? ' pub' : '');
         av.textContent = fromCust ? '\ud83d\udc64' : '\ud83d\udcac';
         h.textContent = (fromCust ? 'Customer: ' : '') + (n.author || 'Staff') + ' \u00b7 ' + when + ' \u00b7 ' + (fromCust ? 'from the customer portal' : n.visibility === 'customer' ? 'customer can see' : 'internal only');
-        tt.textContent = n.body;
+        paintMentions(tt, n.body);
         if (me && me.role === 'owner') {
           var del = document.createElement('button'); del.type = 'button'; del.textContent = 'Delete'; del.className = 'linkbtn';
           del.style.cssText = 'margin-left:10px;background:none;border:0;color:#950606;text-decoration:underline;cursor:pointer;font-size:14px;padding:0';
@@ -4143,10 +4150,79 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   }
   $('rlCust').addEventListener('input', function () { if (!provTouched) $('rlProv').value = suggestProv($('rlCust').value); showRelMargin(); });
   $('rlProv').addEventListener('input', function () { provTouched = true; showRelMargin(); });
+  // ---- @mentions in internal comments: pick a teammate (by name or employee number) and they get an alert to clear ----
+  var mnStaff = null, mnPicked = [], mnHits = [], mnSel = 0, mnStart = -1;
+  async function mnLoad() { if (mnStaff) return mnStaff; try { mnStaff = (await api('/staff/mentionable')).staff || []; } catch (e) { mnStaff = []; } return mnStaff; }
+  function mnClose() { $('mnMenu').hidden = true; mnHits = []; mnStart = -1; }
+  function mnDraw() {
+    var m = $('mnMenu'); clear(m);
+    if (!mnHits.length) { m.hidden = true; return; }
+    mnHits.forEach(function (p, i) {
+      var d = document.createElement('div'); d.className = i === mnSel ? 'on' : '';
+      d.textContent = p.name; var sm = document.createElement('small'); sm.textContent = p.number != null ? '#' + p.number : ''; d.appendChild(sm);
+      d.onmousedown = function (ev) { ev.preventDefault(); mnPick(p); };
+      m.appendChild(d);
+    });
+    m.hidden = false;
+  }
+  function mnPick(p) {
+    var ta = $('ntBody'), pos = ta.selectionStart, v = ta.value;
+    if (mnStart < 0) return;
+    var ins = '@' + p.name + ' ';
+    ta.value = v.slice(0, mnStart) + ins + v.slice(pos);
+    var c = mnStart + ins.length; ta.setSelectionRange(c, c); ta.focus();
+    if (!mnPicked.some(function (x) { return x.id === p.id; })) mnPicked.push(p);
+    $('ntVis').value = 'internal';
+    mnClose();
+  }
+  $('ntBody').addEventListener('input', async function () {
+    var ta = this, before = ta.value.slice(0, ta.selectionStart);
+    var mt = before.match(/(^|\s)@([^\s@]{0,20})$/);
+    if (!mt) return mnClose();
+    mnStart = before.length - mt[2].length - 1;
+    var q = mt[2].toLowerCase(), list = await mnLoad();
+    mnHits = list.filter(function (p) {
+      if (!q) return true;
+      var nm = String(p.name || '').toLowerCase();
+      return nm.indexOf(q) === 0 || nm.split(/\s+/).some(function (w) { return w.indexOf(q) === 0; }) || (p.number != null && String(p.number).indexOf(q) === 0);
+    }).slice(0, 6);
+    mnSel = 0; mnDraw();
+  });
+  $('ntBody').addEventListener('keydown', function (ev) {
+    if ($('mnMenu').hidden) return;
+    if (ev.key === 'ArrowDown') { ev.preventDefault(); mnSel = (mnSel + 1) % mnHits.length; mnDraw(); }
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); mnSel = (mnSel + mnHits.length - 1) % mnHits.length; mnDraw(); }
+    else if (ev.key === 'Enter' || ev.key === 'Tab') { ev.preventDefault(); mnPick(mnHits[mnSel]); }
+    else if (ev.key === 'Escape') { mnClose(); }
+  });
+  $('ntBody').addEventListener('blur', function () { setTimeout(mnClose, 150); });
+  // shows @Name and @number in blue in the work log
+  function paintMentions(el, text) {
+    el.textContent = '';
+    var names = (mnStaff || []).map(function (p) { return p.name; }).filter(Boolean).sort(function (a, b) { return b.length - a.length; });
+    var esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+    var re = new RegExp('@(' + (names.length ? names.map(esc).join('|') + '|' : '') + '\\d{1,6}(?!\\d))', 'g');
+    var last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > 0 && /[\w@]/.test(text[m.index - 1])) continue;
+      el.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var sp = document.createElement('span'); sp.className = 'mn'; sp.textContent = m[0]; el.appendChild(sp);
+      last = m.index + m[0].length;
+    }
+    el.appendChild(document.createTextNode(text.slice(last)));
+  }
   $('noteAddForm').onsubmit = async function (ev) {
     ev.preventDefault();
     if (!$('ntBody').value.trim()) return flash('Write a note first.', false);
-    try { await api('/staff/tickets/' + currentTicket + '/notes', 'POST', { body: $('ntBody').value, visibility: $('ntVis').value }); $('ntBody').value = ''; flash('Note added.', true); loadNotes(currentTicket); }
+    var txt = $('ntBody').value, vis = $('ntVis').value;
+    var ids = mnPicked.filter(function (p) { return txt.indexOf('@' + p.name) >= 0; }).map(function (p) { return p.id; });
+    if (vis === 'customer' && (ids.length || /(^|\s)@\d/.test(txt))) return flash('@mentions are for internal comments only. Switch to "Internal only (staff)" or remove the @.', false);
+    try {
+      var res = await api('/staff/tickets/' + currentTicket + '/notes', 'POST', { body: txt, visibility: vis, mentions: vis === 'internal' ? ids : [] });
+      $('ntBody').value = ''; mnPicked = []; mnClose();
+      flash(res && res.mentioned && res.mentioned.length ? 'Note added. Alert sent to ' + res.mentioned.join(', ') + '.' : 'Note added.', true);
+      loadNotes(currentTicket);
+    }
     catch (e) { flash(e.message, false); }
   };
   $('releaseForm').onsubmit = async function (ev) {
