@@ -1281,16 +1281,16 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   }
   function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function r2(n) { return Math.round((n + 1e-9) * 100) / 100; }
-  // The locked TMG math: customer = trip charge + (labor + 1.10 x materials) / 0.80. Same formula the backend uses.
+  // The locked TMG math: customer = trip charge + (labor + 1.10 x materials) / 0.75. Same formula the backend uses.
   function calcBill(v) {
     var mats = 0;
     v.materials.forEach(function (m) { mats += r2((Number(m.quantity) || 0) * (Number(m.unitPrice) || 0)); });
     var labor = r2((Number(v.hours) || 0) * (Number(v.rate) || 0));
     (v.helpers || []).forEach(function (h) { labor = r2(labor + r2((Number(h.hours) || 0) * (Number(v.helperRate) || 0))); });
     var pt = r2((Number(v.tripPay) || 0) + labor + mats);
-    var ct = r2((Number(v.tripCharge) || 0) + (labor + 1.10 * mats) / 0.80);
+    var ct = r2((Number(v.tripCharge) || 0) + (labor + 1.10 * mats) / 0.75);
     var m = ct > 0 ? r2((ct - pt) / ct * 100) : (pt > 0 ? -100 : 0);
-    return { labor: labor, mats: mats, pt: pt, ct: ct, m: m, cLabor: r2(labor / 0.80), cMat: r2(1.10 * mats / 0.80) };
+    return { labor: labor, mats: mats, pt: pt, ct: ct, m: m, cLabor: r2(labor / 0.75), cMat: r2(1.10 * mats / 0.75) };
   }
 
   var TRADES = ["Building maintenance (general)", "Handyman", "Plumbing", "Electrical", "HVAC", "Fire life safety", "Roofing", "Carpentry", "Flooring", "Painting & finishes", "Locksmith / doors", "Grounds & landscaping", "Irrigation repair", "Lot sweeping", "Snow removal", "Pressure washing", "Janitorial", "Capital projects", "Other"];
@@ -1436,7 +1436,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         var tr = document.createElement('tr');
         tr.appendChild(td(b.job_number)); tr.appendChild(td(b.customer_name)); tr.appendChild(td(b.business_name));
         var ct = td(dollars(b.customer_total)); ct.style.cssText = 'color:#1d4ed8;font-weight:700;background:#e8efff'; tr.appendChild(ct);
-        var mg = td(b.margin_pct + '%' + (b.margin_exception ? ' (exception)' : '')); var mp = Number(b.margin_pct); mg.style.cssText = 'font-weight:700;' + (mp >= 20 ? 'color:#166534;background:#dcfce7' : mp >= 5 ? 'color:#92400e;background:#fef3c7' : 'color:#991b1b;background:#fee2e2'); tr.appendChild(mg); tr.appendChild(td(fmt(b.approved_at)));
+        var mg = td(b.margin_pct + '%' + (b.margin_exception ? ' (exception)' : '')); var mp = Number(b.margin_pct); mg.style.cssText = 'font-weight:700;' + (mp >= 25 ? 'color:#166534;background:#dcfce7' : mp >= 5 ? 'color:#92400e;background:#fef3c7' : 'color:#991b1b;background:#fee2e2'); tr.appendChild(mg); tr.appendChild(td(fmt(b.approved_at)));
         var c = document.createElement('td'); var inp = mk('input', 'bill-in'); inp.placeholder = 'Invoice #'; inp.value = b.invoice_number ? b.invoice_number : 'INV-' + (nextNo + (fresh++)); inp.maxLength = 60; inp.style.width = '110px'; inp.style.marginRight = '6px';
         c.appendChild(inp);
         c.appendChild(btn('Mark invoiced', async function () {
@@ -1501,7 +1501,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     var h = mk('b', null, 'Actual (approved bill)'); h.style.cssText = 'display:block;font-family:Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;font-size:13px;margin-bottom:4px'; box.appendChild(h);
     [['cust', 'Customer total', dollars(ct)], ['prov', 'Provider total' + (priorPaid ? ' (incl. first provider)' : ''), dollars(pt)], ['mar', 'Margin', m + '%']].forEach(function (x) {
       var r = mk('div', 'nte ' + x[0]); r.appendChild(mk('b', null, x[1])); r.appendChild(mk('span', null, x[2]));
-      if (x[0] === 'mar') { var g = m >= 20 ? ['#dcfce7', '#15803d', '#166534'] : m >= 5 ? ['#fef3c7', '#a16207', '#92400e'] : ['#fee2e2', '#950606', '#991b1b']; r.style.background = g[0]; r.style.borderLeftColor = g[1]; r.style.color = g[2]; }
+      if (x[0] === 'mar') { var g = m >= 25 ? ['#dcfce7', '#15803d', '#166534'] : m >= 5 ? ['#fef3c7', '#a16207', '#92400e'] : ['#fee2e2', '#950606', '#991b1b']; r.style.background = g[0]; r.style.borderLeftColor = g[1]; r.style.color = g[2]; }
       box.appendChild(r);
     });
     $('tkMoney').appendChild(box);
@@ -1800,9 +1800,9 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     function upd() {
       var v = vals(), c = flat ? { pt: r2(Number(flatIn.value) || 0) } : calcBill(v);
       if (!flat) {
-      pLab.textContent = dollars(r2((Number(hours.value) || 0) * (Number(rate.value) || 0))); cLab.textContent = dollars(r2((Number(hours.value) || 0) * (Number(rate.value) || 0) / 0.80));
-      helpers.forEach(function (o) { var a = r2((Number(o.hrs.value) || 0) * (Number(o.rate.value) || 0)); o.p.textContent = dollars(a); o.c.textContent = dollars(r2(a / 0.80)); });
-      mats.forEach(function (o) { var a = r2((Number(o.qty.value) || 0) * (Number(o.unit.value) || 0)); o.p.textContent = dollars(a); o.c.textContent = dollars(r2(1.10 * a / 0.80)); });
+      pLab.textContent = dollars(r2((Number(hours.value) || 0) * (Number(rate.value) || 0))); cLab.textContent = dollars(r2((Number(hours.value) || 0) * (Number(rate.value) || 0) / 0.75));
+      helpers.forEach(function (o) { var a = r2((Number(o.hrs.value) || 0) * (Number(o.rate.value) || 0)); o.p.textContent = dollars(a); o.c.textContent = dollars(r2(a / 0.75)); });
+      mats.forEach(function (o) { var a = r2((Number(o.qty.value) || 0) * (Number(o.unit.value) || 0)); o.p.textContent = dollars(a); o.c.textContent = dollars(r2(1.10 * a / 0.75)); });
       }
       clear(tot);
       [['prov', 'Provider total', dollars(c.pt)]].forEach(function (x) {
@@ -1940,9 +1940,9 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     if (d.submittedBy && d.status === 'customer_review') body.appendChild(mk('p', 'small', 'Prepared by ' + d.submittedBy + '.'));
     function num(v, step) { var i = mk('input', 'bill-in'); i.type = 'number'; i.min = '0'; i.step = step || '0.01'; i.value = v == null ? '' : v; i.disabled = !edit; return i; }
     if (d.mode === 'flat') {
-      body.appendChild(mk('p', 'small', 'Flat price job. The customer sees one line with this price. Suggested price (provider total divided by 0.80): ' + dollars(r2(PT / 0.80)) + '.'));
+      body.appendChild(mk('p', 'small', 'Flat price job. The customer sees one line with this price. Suggested price (provider total divided by 0.75): ' + dollars(r2(PT / 0.75)) + '.'));
       var fl = mk('label', null, 'Customer flat price ($)'); fl.style.cssText = 'display:block;font-size:12px;font-weight:600;text-transform:uppercase;margin:10px 0 4px';
-      var fIn = num(cs.flatPrice != null ? cs.flatPrice : r2(PT / 0.80)); body.appendChild(fl); body.appendChild(fIn);
+      var fIn = num(cs.flatPrice != null ? cs.flatPrice : r2(PT / 0.75)); body.appendChild(fl); body.appendChild(fIn);
       var ftot = mk('div'); ftot.style.marginTop = '14px'; body.appendChild(ftot);
       var fwarn = mk('div'); body.appendChild(fwarn);
       var fvals = function () { return { flatPrice: fIn.value }; };
@@ -1951,7 +1951,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         clear(ftot);
         [['cust', 'Customer total', dollars(ct)], ['nte', '', ''], ['prov', 'Provider total (locked)', dollars(PT)], ['mar', 'Margin', m + '%']].forEach(function (x) {
           if (x[0] === 'nte') return nteRow(ftot, ct);
-          var r = mk('div', 'nte ' + x[0]); r.appendChild(mk('b', null, x[1])); var sp = mk('span', null, x[2]); if (x[0] === 'mar') { var g = m >= 20 ? ['#dcfce7', '#15803d', '#166534'] : m >= d.minMargin ? ['#fef3c7', '#a16207', '#92400e'] : ['#fee2e2', '#950606', '#991b1b']; r.style.background = g[0]; r.style.borderLeftColor = g[1]; r.style.color = g[2]; } r.appendChild(sp); ftot.appendChild(r);
+          var r = mk('div', 'nte ' + x[0]); r.appendChild(mk('b', null, x[1])); var sp = mk('span', null, x[2]); if (x[0] === 'mar') { var g = m >= 25 ? ['#dcfce7', '#15803d', '#166534'] : m >= d.minMargin ? ['#fef3c7', '#a16207', '#92400e'] : ['#fee2e2', '#950606', '#991b1b']; r.style.background = g[0]; r.style.borderLeftColor = g[1]; r.style.color = g[2]; } r.appendChild(sp); ftot.appendChild(r);
         });
         clear(fwarn);
         if (ct > d.customerNte) fwarn.appendChild(mk('p', 'bill-warn', 'The customer total is over the Customer NTE (' + dollars(d.customerNte) + ').'));
@@ -1969,7 +1969,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     // the note under each shows what the provider was paid (Rich, Nov 23 2026).
     function rateIn(val, formula, provRate) {
       var i = mk('input', 'bill-in'); i.type = 'number'; i.min = '0'; i.step = '0.01'; i.disabled = !edit;
-      i.value = val != null ? val : (formula != null ? formula : (provRate ? r2(provRate / 0.80) : '')); return i;
+      i.value = val != null ? val : (formula != null ? formula : (provRate ? r2(provRate / 0.75) : '')); return i;
     }
     function unitCell(inp, provRate) { var w = mk('div'); w.appendChild(inp); var n = mk('small', null, 'Provider paid ' + dollars(provRate || 0) + '/hr'); n.style.cssText = 'display:block;color:#6b7280;margin-top:3px'; w.appendChild(n); return w; }
     var cRate = rateIn(cs.rate, d.formulaRate, d.rate);
@@ -2027,16 +2027,16 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       var mt = 0, custLabor = 0, lm = tierMult(), tripC = r2((Number(trip.value) || 0) * (fuelCb.checked ? (d.fuelMult || 1.5) : 1));
       tripAmt.textContent = dollars(tripC);
       var lead = r2((Number(hours.value) || 0) * d.rate);
-      var leadC = r2((cRate.value !== '' ? (Number(hours.value) || 0) * Number(cRate.value) : lead / 0.80) * lm);
+      var leadC = r2((cRate.value !== '' ? (Number(hours.value) || 0) * Number(cRate.value) : lead / 0.75) * lm);
       labAmt.textContent = dollars(leadC); custLabor = leadC;
-      helpers.forEach(function (o) { var a = r2((Number(o.hrs.value) || 0) * d.helperRate); var c = r2((cHelp.value !== '' ? (Number(o.hrs.value) || 0) * Number(cHelp.value) : a / 0.80) * lm); custLabor = r2(custLabor + c); o.a.textContent = dollars(c); });
-      mats.forEach(function (o) { var a = r2((Number(o.qty.value) || 0) * (Number(o.unit.value) || 0)); mt += a; o.a.textContent = dollars(r2(1.10 * a / 0.80)); });
-      var ct = r2(tripC + custLabor + (1.10 * mt) / 0.80);
+      helpers.forEach(function (o) { var a = r2((Number(o.hrs.value) || 0) * d.helperRate); var c = r2((cHelp.value !== '' ? (Number(o.hrs.value) || 0) * Number(cHelp.value) : a / 0.75) * lm); custLabor = r2(custLabor + c); o.a.textContent = dollars(c); });
+      mats.forEach(function (o) { var a = r2((Number(o.qty.value) || 0) * (Number(o.unit.value) || 0)); mt += a; o.a.textContent = dollars(r2(1.10 * a / 0.75)); });
+      var ct = r2(tripC + custLabor + (1.10 * mt) / 0.75);
       var m = ct > 0 ? r2((ct - PT) / ct * 100) : (PT > 0 ? -100 : 0);
       clear(tot);
       [['cust', 'Customer total', dollars(ct)], ['nte', '', ''], ['prov', 'Provider total (locked)', dollars(PT)], ['mar', 'Margin', m + '%']].forEach(function (x) {
         if (x[0] === 'nte') return nteRow(tot, ct);
-        var r = mk('div', 'nte ' + x[0]); r.appendChild(mk('b', null, x[1])); var sp = mk('span', null, x[2]); if (x[0] === 'mar') { var g = m >= 20 ? ['#dcfce7', '#15803d', '#166534'] : m >= d.minMargin ? ['#fef3c7', '#a16207', '#92400e'] : ['#fee2e2', '#950606', '#991b1b']; r.style.background = g[0]; r.style.borderLeftColor = g[1]; r.style.color = g[2]; } r.appendChild(sp); tot.appendChild(r);
+        var r = mk('div', 'nte ' + x[0]); r.appendChild(mk('b', null, x[1])); var sp = mk('span', null, x[2]); if (x[0] === 'mar') { var g = m >= 25 ? ['#dcfce7', '#15803d', '#166534'] : m >= d.minMargin ? ['#fef3c7', '#a16207', '#92400e'] : ['#fee2e2', '#950606', '#991b1b']; r.style.background = g[0]; r.style.borderLeftColor = g[1]; r.style.color = g[2]; } r.appendChild(sp); tot.appendChild(r);
       });
       clear(warn);
       if (ct > d.customerNte) warn.appendChild(mk('p', 'bill-warn', 'The customer total is over the Customer NTE (' + dollars(d.customerNte) + ').'));
@@ -2139,7 +2139,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
         // Money columns sit together so they show without scrolling sideways (Rich, Nov 20 2026).
         tr.appendChild(td(t.provider_total != null ? '$' + Number(t.provider_total).toFixed(2) : ''));
         var m = t.margin_pct, mc = td(m != null ? m + '%' : '');
-        if (m != null) mc.style.cssText = 'font-weight:700;color:' + (m >= 20 ? '#15803d' : m >= 5 ? '#a16207' : '#950606');
+        if (m != null) mc.style.cssText = 'font-weight:700;color:' + (m >= 25 ? '#15803d' : m >= 5 ? '#a16207' : '#950606');
         tr.appendChild(mc);
         tr.appendChild(td(t.customer_total != null && t.invoice_number ? (Number(t.paid) >= Number(t.customer_total) - 0.005 ? 'Paid' : Number(t.paid) > 0 ? '$' + Number(t.paid).toFixed(2) + ' (partial)' : 'Unpaid') : ''));
         tr.appendChild(td(t.invoice_number && t.bill_status === 'invoiced' ? '$' + Number(t.balance).toFixed(2) : ''));
@@ -2287,7 +2287,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   }
   $('cpGo').onclick = runCardPayments;
   function money2(n) { return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function marginCell(m) { var c = td(m == null ? '' : m + '%'); if (m != null) c.style.cssText = 'font-weight:700;color:' + (m >= 20 ? '#15803d' : m >= 5 ? '#a16207' : '#950606'); return c; }
+  function marginCell(m) { var c = td(m == null ? '' : m + '%'); if (m != null) c.style.cssText = 'font-weight:700;color:' + (m >= 25 ? '#15803d' : m >= 5 ? '#a16207' : '#950606'); return c; }
   function finTable(box, title, heads, rows, clicks) {
     var h = mk('h3', null, title); h.style.cssText = 'font-size:14px;text-transform:uppercase;margin:20px 0 4px'; box.appendChild(h);
     var t = mk('table', 't'), hr = t.createTHead().insertRow(); heads.forEach(function (x) { hr.appendChild(mk('th', null, x)); });
@@ -2306,7 +2306,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       var d = await api('/staff/reports/financial?from=' + rg[0] + '&to=' + rg[1]);
       $('finRange').textContent = 'Invoices issued ' + d.from + ' to ' + d.to + ' (' + d.invoices + '). Collected counts payments received in the period. Outstanding is as of today.';
       var cards = $('finCards'); clear(cards);
-      [['Billed to customers', money2(d.billed), '#1d4ed8'], ['Owed to providers', money2(d.provider), '#c2410c'], ['TMG margin', money2(d.margin) + (d.marginPct != null ? ' \u00b7 ' + d.marginPct + '%' : ''), d.marginPct == null || d.marginPct >= 20 ? '#15803d' : d.marginPct >= 5 ? '#a16207' : '#950606'],
+      [['Billed to customers', money2(d.billed), '#1d4ed8'], ['Owed to providers', money2(d.provider), '#c2410c'], ['TMG margin', money2(d.margin) + (d.marginPct != null ? ' \u00b7 ' + d.marginPct + '%' : ''), d.marginPct == null || d.marginPct >= 25 ? '#15803d' : d.marginPct >= 5 ? '#a16207' : '#950606'],
        ['Outstanding (' + d.outstandingCount + ')', money2(d.outstanding), '#a16207'], ['Collected', money2(d.collected), '#15803d']].forEach(function (c) {
         var x = mk('div'); x.style.cssText = 'border-left:4px solid ' + c[2] + ';background:#f7f7f7;padding:10px 12px';
         var l = mk('div', null, c[0]); l.style.cssText = 'text-transform:uppercase;font-size:11px;font-weight:700;color:#444'; var v = mk('div', null, c[1]); v.style.cssText = 'font-size:22px;font-weight:700;margin-top:2px';
@@ -2337,7 +2337,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     $('rrInterp').textContent = d.interpretation ? 'A.R.C.H. understood: ' + d.interpretation : '';
     var th = $('rrTable').tHead; clear(th); var hr = th.insertRow(); d.columns.forEach(function (c) { hr.appendChild(mk('th', null, c.label)); });
     var tb = $('rrTable').tBodies[0]; clear(tb);
-    d.rows.forEach(function (r) { var tr = tb.insertRow(); d.columns.forEach(function (c) { var cell = td(cellText(c, r[c.key])); if (c.key === 'margin' && r[c.key] != null) cell.style.cssText = 'font-weight:700;color:' + (r[c.key] >= 20 ? '#15803d' : r[c.key] >= 5 ? '#a16207' : '#950606'); tr.appendChild(cell); }); });
+    d.rows.forEach(function (r) { var tr = tb.insertRow(); d.columns.forEach(function (c) { var cell = td(cellText(c, r[c.key])); if (c.key === 'margin' && r[c.key] != null) cell.style.cssText = 'font-weight:700;color:' + (r[c.key] >= 25 ? '#15803d' : r[c.key] >= 5 ? '#a16207' : '#950606'); tr.appendChild(cell); }); });
     var t = d.totals; $('rrTotals').textContent = t.count + ' ' + (d.mode === 'grouped' ? 'tickets in ' + d.rows.length + ' groups' : 'ticket' + (t.count === 1 ? '' : 's')) + ' \u00b7 Customer total ' + money2(t.customer_total) + ' \u00b7 Provider total ' + money2(t.provider_total) + ' \u00b7 Outstanding ' + money2(t.balance) + (t.marginPct != null ? ' \u00b7 Margin ' + t.marginPct + '%' : '');
     $('rrNote').textContent = d.rows.length ? (d.capped ? 'Very large result: only the newest 2,000 tickets were counted. Narrow the request for exact totals.' : '') : 'Nothing matched. Try widening the dates or amounts.';
   }
@@ -3042,7 +3042,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     var mc = mk('div', 'mn c'); mc.appendChild(mk('span', '', 'Customer NTE')); mc.appendChild(mk('b', '', money(t.customer_nte))); R.appendChild(mc);
     var mp = mk('div', 'mn p'); mp.appendChild(mk('span', '', 'Provider NTE')); mp.appendChild(mk('b', '', t.status === 'new' ? 'Not set' : money(t.provider_nte))); R.appendChild(mp);
     var m = t.status === 'new' || t.margin_pct == null ? null : Number(t.margin_pct);
-    R.appendChild(mk('div', 'mg ' + (m == null ? 'n' : m >= 20 ? 'g' : m >= 5 ? 'a' : 'r'), m == null ? 'Margin: -' : 'Margin ' + m + '%'));
+    R.appendChild(mk('div', 'mg ' + (m == null ? 'n' : m >= 25 ? 'g' : m >= 5 ? 'a' : 'r'), m == null ? 'Margin: -' : 'Margin ' + m + '%'));
     var openJob = t.status === 'waiting_assignment' || t.status === 'needs_manual_match' || !!t.repost_open, nApp = Number(t.accepted_count) || 0;
     if (openJob && nApp > 0) { var ap = mk('div', 'appl'); ap.appendChild(mk('span', '', nApp === 1 ? 'Provider applied' : 'Providers applied')); ap.appendChild(mk('b', '', String(nApp))); R.appendChild(ap); }
     var label = t.status === 'new' ? 'Review & release' : ((t.status === 'waiting_assignment' || t.status === 'needs_manual_match') || (t.repost_open && nApp > 0)) ? 'Assign provider' : t.status === 'needs_billing' ? 'Review bill' : t.status === 'completion_review' ? 'Review completion' : 'Open ticket';
@@ -4164,7 +4164,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     if (!(c > 0) || !(p >= 0) || String($('rlProv').value).trim() === '') { o.textContent = ''; return; }
     var m = Math.round((c - p) / c * 1000) / 10;
     o.textContent = 'Margin at these NTEs: ' + m + '%' + (p > c ? ' (provider NTE is above the customer NTE)' : '');
-    o.style.color = m >= 20 ? '#15803d' : m >= 5 ? '#a16207' : '#950606';
+    o.style.color = m >= 25 ? '#15803d' : m >= 5 ? '#a16207' : '#950606';
   }
   $('rlCust').addEventListener('input', function () { if (!provTouched) $('rlProv').value = suggestProv($('rlCust').value); showRelMargin(); });
   $('rlProv').addEventListener('input', function () { provTouched = true; showRelMargin(); });
@@ -5025,7 +5025,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     var pr = field('Priority', mk('select')); [['normal', 'Normal'], ['urgent', 'Urgent'], ['emergency', 'Emergency']].forEach(function (p) { opt(pr, p[0], p[1]); }); pr.value = j ? j.priority : 'normal';
     var nte = field('Provider NTE ($), blank for quote only', mk('input')); nte.inputMode = 'decimal'; nte.value = j && j.providerNte != null ? Number(j.providerNte).toFixed(2) : '';
     var cust = field('Customer NTE', mk('div', 'jgc'));
-    var showCust = function () { var v = parseFloat(String(nte.value).replace(/[$,]/g, '')); cust.textContent = v > 0 ? jgMoney(Math.round((v / 0.8) * 100) / 100) : 'Quote'; };
+    var showCust = function () { var v = parseFloat(String(nte.value).replace(/[$,]/g, '')); cust.textContent = v > 0 ? jgMoney(Math.round((v / 0.75) * 100) / 100) : 'Quote'; };
     nte.addEventListener('input', showCust); showCust();
     var sc = mk('textarea'); sc.maxLength = 1000; sc.value = j ? j.scope : ''; var sw = mk('div', 'jgwide'); sw.appendChild(mk('label', null, 'Standard scope')); sw.appendChild(sc); f.appendChild(sw);
     m.bx.appendChild(f);
