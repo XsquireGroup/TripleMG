@@ -814,7 +814,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     <div id="viewTeam" hidden>
       <div class="panel">
         <h2>Team</h2>
-        <table class="t" id="teamTable"><thead><tr><th>Emp #</th><th>Name</th><th>Role</th><th>Can mark Preferred</th><th>Can send announcements</th></tr></thead><tbody></tbody></table>
+        <table class="t" id="teamTable"><thead><tr><th>Emp #</th><th>Name</th><th>Role</th><th>Can mark Preferred</th><th>Can send announcements</th><th>TMG cell</th></tr></thead><tbody></tbody></table>
         <form class="f" id="teamForm">
           <div><label for="tNum">Or enter employee number</label><input id="tNum" type="number" min="1" required></div>
           <div><button type="submit">Allow</button></div>
@@ -5099,6 +5099,14 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
           }
           tr.appendChild(c);
         });
+        var cc = document.createElement('td'), ci = document.createElement('input');
+        ci.type = 'tel'; ci.value = m.tmg_cell ? String(m.tmg_cell).replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '$1-$2-$3') : ''; ci.style.cssText = 'width:130px;margin-right:6px';
+        cc.appendChild(ci);
+        cc.appendChild(btn('Save', async function () {
+          try { var r = await api('/staff/team/cell', 'POST', { staffId: m.id, cell: ci.value }); flash(r.cell ? r.name + '’s TMG cell saved.' : r.name + '’s TMG cell removed.', true); loadTeam(); }
+          catch (e) { flash(e.message, false); }
+        }));
+        tr.appendChild(cc);
         body.appendChild(tr);
       });
     } catch (e) { flash(e.message, false); }
