@@ -388,6 +388,46 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   .tabbar .newbtn { width:100%; margin-bottom:10px; }
   .tk2 .strip .th { width:calc(25% - 6px); height:60px; }
 }
+/* ---- commission statement (v117) ---- */
+.cm-head { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; }
+.cm-head h2 { margin:0; }
+.cm-ctl { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.cm-ctl select, .cm-ctl input { padding:8px 10px; border:1px solid var(--border); font:inherit; background:var(--paper); }
+.cm-hero { border:1px solid var(--border); border-left:6px solid var(--red); background:var(--paper); padding:16px 20px; margin-top:18px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+.cm-hero b { font-family:'Oswald',sans-serif; font-size:20px; letter-spacing:0.02em; }
+.cm-hero .small { margin:0; }
+.cm-banner { margin-top:14px; padding:12px 16px; background:var(--ink); color:var(--paper); font-weight:600; }
+.cm-kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:14px; }
+.cm-kpi { border:1px solid var(--border); background:var(--paper); padding:12px 14px; }
+.cm-kpi span { display:block; font-size:11px; font-weight:600; color:var(--steel); text-transform:uppercase; letter-spacing:0.05em; }
+.cm-kpi b { display:block; font-family:'Oswald',sans-serif; font-size:22px; margin-top:4px; }
+.cm-kpi.hi { border-top:4px solid var(--red); }
+.cm-kpi .small { margin:4px 0 0; font-size:12px; }
+.cm-pill { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border:1px solid var(--border); background:var(--concrete); white-space:nowrap; }
+.cm-pill.paid { color:#1e6b34; border-color:#1e6b34; }
+.cm-pill.scheduled { color:#1f4e8c; border-color:#1f4e8c; }
+.cm-pill.pending_payment, .cm-pill.disputed { color:#8a5a00; border-color:#c58a12; background:#fff7e6; }
+.cm-pill.disputed { color:var(--red); border-color:var(--red); background:#fff; }
+.cm-pill.training { color:var(--steel); }
+.cm-num { text-align:right; white-space:nowrap; }
+table.cm-nest th { font-size:11px; border-bottom:1px solid var(--ink); padding:6px 10px; }
+table.cm-nest td { font-size:13px; padding:7px 10px; }
+.cm-head button.btn, .cm-form button.btn { padding:9px 14px; border:1px solid var(--red); font-family:'Oswald',sans-serif; letter-spacing:0.06em; text-transform:uppercase; font-weight:600; }
+table.t tr.cm-sub td { background:var(--concrete); font-size:13px; }
+table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
+.cm-arrow { display:inline-block; width:14px; }
+.cm-recon { margin-top:12px; padding:12px; background:var(--concrete); text-align:center; font-weight:600; }
+.cm-strip { margin-top:8px; padding:8px 12px; background:var(--concrete); text-align:center; font-size:13px; color:var(--steel); }
+.cm-adj { display:grid; grid-template-columns:1fr auto auto; gap:6px 12px; align-items:center; }
+.cm-adj .neg { color:var(--red); } .cm-adj .pos { color:#1e6b34; }
+.cm-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:12px; align-items:end; }
+.cm-form label { display:block; font-size:12px; font-weight:600; color:var(--steel); margin-bottom:4px; text-transform:uppercase; }
+.cm-form input, .cm-form select { width:100%; padding:8px; border:1px solid var(--border); font:inherit; box-sizing:border-box; }
+@media (max-width:720px) {
+  .cm-kpis { grid-template-columns:1fr 1fr; }
+  .cm-kpi.hi { grid-column:1 / -1; order:-1; }
+  .cm-acct-table .cm-hide { display:none; }
+}
 </style>
 </head>
 <body>
@@ -395,7 +435,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
   <img src="tmg-logo.svg" alt="Triple Maintenance Group">
   <button class="linkbtn" id="signOut" hidden>Sign out</button>
 </div></div>
-<div class="bar" id="bar" hidden><div class="wrap"><span class="on" data-tab="tickets">Tickets</span><span data-tab="customers">Customers<i class="cnt" id="cntCust" hidden></i></span><span data-tab="providers">Providers<i class="cnt" id="cntProv" hidden></i></span><span data-tab="team" id="teamTab" hidden>Team</span><span data-tab="reports" id="repTab" hidden>Reports</span><span data-tab="payouts" id="payTab" hidden>Payouts</span><span data-tab="arch" id="archTab" hidden>A.R.C.H.</span><span data-tab="announce" id="annTab" hidden>Announcements</span></div></div>
+<div class="bar" id="bar" hidden><div class="wrap"><span class="on" data-tab="tickets">Tickets</span><span data-tab="customers">Customers<i class="cnt" id="cntCust" hidden></i></span><span data-tab="providers">Providers<i class="cnt" id="cntProv" hidden></i></span><span data-tab="team" id="teamTab" hidden>Team</span><span data-tab="reports" id="repTab" hidden>Reports</span><span data-tab="payouts" id="payTab" hidden>Payouts</span><span data-tab="commission" id="commTab" hidden>Commission</span><span data-tab="arch" id="archTab" hidden>A.R.C.H.</span><span data-tab="announce" id="annTab" hidden>Announcements</span></div></div>
 
 <div class="wrap">
   <div class="card" id="signedOut" hidden>
@@ -822,6 +862,55 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       </div>
     </div>
 
+    <div id="viewCommission" hidden>
+      <div class="panel" style="max-width:1100px">
+        <div class="cm-head">
+          <div><h2 id="cmTitle">Commission</h2><p class="small" id="cmSub" style="margin:4px 0 0">Account Executive</p></div>
+          <div class="cm-ctl">
+            <select id="cmRep" hidden aria-label="Team member"></select>
+            <input type="month" id="cmMonth" aria-label="Month">
+            <button type="button" class="btn" id="cmCsv">Export CSV</button>
+            <button type="button" class="btn" id="cmLock" hidden>Lock month</button>
+          </div>
+        </div>
+        <div id="cmEmpty" class="small" hidden style="margin-top:16px"></div>
+        <div id="cmBody" hidden>
+          <div class="cm-banner" id="cmTraining" hidden></div>
+          <div class="cm-hero"><div><b id="cmPayday"></b> <span class="cm-pill" id="cmLockPill" hidden>Locked</span></div><p class="small" id="cmHeld"></p></div>
+          <div class="cm-kpis">
+            <div class="cm-kpi"><span>Billed</span><b id="cmKBilled"></b></div>
+            <div class="cm-kpi"><span>Provider cost</span><b id="cmKProv"></b></div>
+            <div class="cm-kpi"><span>Gross profit</span><b id="cmKGp"></b></div>
+            <div class="cm-kpi"><span>Avg margin</span><b id="cmKMargin"></b></div>
+            <div class="cm-kpi hi"><span>Commission earned</span><b id="cmKEarned"></b><p class="small" id="cmKAdj"></p></div>
+          </div>
+          <h3 style="font-size:14px;margin:22px 0 6px;text-transform:uppercase">Account breakdown</h3>
+          <div style="overflow-x:auto"><table class="t cm-acct-table" id="cmTable"><thead><tr><th>Account</th><th class="cm-num">Billed</th><th class="cm-num">GP</th><th class="cm-num">Margin</th><th class="cm-num">Rate</th><th class="cm-num">Commission</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+          <p class="small" id="cmNoAcct" hidden>No invoices on your accounts this month.</p>
+          <h3 style="font-size:14px;margin:22px 0 6px;text-transform:uppercase">Adjustments &amp; reconciliation</h3>
+          <div class="cm-adj" id="cmAdj"></div>
+          <div class="cm-recon" id="cmRecon"></div>
+          <div class="cm-strip" id="cmStrip"></div>
+          <div id="cmMgr" hidden>
+            <form class="cm-form" id="cmAdjForm">
+              <div><label for="cmAdjLabel">Adjustment</label><select id="cmAdjLabel"><option>Support offset</option><option>12-month bonus</option><option>Operational bonus</option><option>Correction</option><option>Clawback</option></select></div>
+              <div><label for="cmAdjAmt">Amount (minus for a deduction)</label><input id="cmAdjAmt" type="number" step="0.01"></div>
+              <div><label for="cmAdjNote">Note</label><input id="cmAdjNote" maxlength="500"></div>
+              <div><button type="submit" class="btn">Add</button></div>
+            </form>
+            <h3 style="font-size:14px;margin:22px 0 6px;text-transform:uppercase">Account Executive setup</h3>
+            <p class="small">Turn the statement on for an Account Executive. While training, they see everything but earn $0. Set the date commission starts once training is complete. Invoices dated on or after that date earn commission.</p>
+            <form class="cm-form" id="cmSetForm">
+              <div><label for="cmSetWho">Team member</label><select id="cmSetWho"></select></div>
+              <div><label for="cmSetOn">Account Executive</label><select id="cmSetOn"><option value="1">Yes</option><option value="0">No</option></select></div>
+              <div><label for="cmSetFrom">Commission starts (blank = training)</label><input id="cmSetFrom" type="date"></div>
+              <div><button type="submit" class="btn">Save</button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div id="viewAnnounce" hidden>
       <div class="panel ann">
         <h2>New announcement</h2>
@@ -927,6 +1016,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
           <div><button type="submit">Add worksite</button></div>
         </form>
       </div>
+      <div class="panel" id="custAePanel" hidden><h2>Account Executive</h2><p class="small">Every paid invoice for this customer counts toward this Account Executive's commission.</p><div class="relrow"><div><label for="custAeSel">Account Executive</label><select id="custAeSel"></select></div><div class="go"><button type="button" id="custAeSave">Save</button></div></div></div>
       <div class="panel" id="custAdminPanel"><h2>Account admin and login seats</h2><p class="small">The account admin adds and removes their company's logins, up to the seat limit. They can't hand the role off; only you change it here (for example, if someone leaves the company).</p><div id="custAdminBody"></div></div>
       <div class="panel" id="custTeamPanel"><h2>Team contacts</h2><p class="small">Set by the customer. Each person gets an email when a ticket is created for a location they cover.</p><div id="custTeamBody"></div></div>
       <div class="panel" id="loginReqPanel" hidden><h2>Login requests</h2><p class="small">The customer asked for these logins. Approving creates the login right away.</p><div id="loginReqBody"></div></div>
@@ -2081,6 +2171,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     if (h.indexOf('#payouts') === 0 && me && me.role === 'owner') return loadPayouts();
     if (h === '#arch' && me && me.role === 'owner') return loadArch();
     if (h === '#announcements' && me && me.canAnnounce) return loadAnnounce();
+    if (h === '#commission' && me && (isMgr() || me.isAccountExec)) return loadCommission();
     if ((m = /^#ticket\/([0-9a-fA-F-]{36})$/.exec(h))) return openTicket(m[1]);
     if (h === '#new-ticket') return startWizard();
     return loadTickets();
@@ -2094,9 +2185,9 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
 
   // ---- tabs ----
   function view(name) {
-    ['viewTickets', 'viewWizard', 'viewTicket', 'viewCustomers', 'viewCustomer', 'viewProviders', 'viewProvider', 'viewTeam', 'viewReports', 'viewReportResult', 'viewPayouts', 'viewArch', 'viewAnnounce'].forEach(function (v) { $(v).hidden = true; });
+    ['viewTickets', 'viewWizard', 'viewTicket', 'viewCustomers', 'viewCustomer', 'viewProviders', 'viewProvider', 'viewTeam', 'viewReports', 'viewReportResult', 'viewPayouts', 'viewArch', 'viewAnnounce', 'viewCommission'].forEach(function (v) { $(v).hidden = true; });
     $(name).hidden = false; loadCounts(false);
-    var tab = ({viewTickets:'tickets', viewWizard:'tickets', viewTicket:'tickets', viewProviders:'providers', viewProvider:'providers', viewTeam:'team', viewReports:'reports', viewReportResult:'reports', viewPayouts:'payouts', viewArch:'arch', viewAnnounce:'announce'})[name] || 'customers';
+    var tab = ({viewTickets:'tickets', viewWizard:'tickets', viewTicket:'tickets', viewProviders:'providers', viewProvider:'providers', viewTeam:'team', viewReports:'reports', viewReportResult:'reports', viewPayouts:'payouts', viewArch:'arch', viewAnnounce:'announce', viewCommission:'commission'})[name] || 'customers';
     document.querySelectorAll('.bar span[data-tab]').forEach(function (s) {
       s.className = (s.getAttribute('data-tab') === tab) ? 'on' : '';
     });
@@ -2117,7 +2208,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     s.onclick = function () {
       if (stayToPost()) return;
       var t = s.getAttribute('data-tab');
-      if (t === 'customers') loadCustomers(); else if (t === 'providers') loadProviders(); else if (t === 'team') loadTeam(); else if (t === 'reports') loadReports(); else if (t === 'payouts') loadPayouts(); else if (t === 'arch') loadArch(); else if (t === 'announce') loadAnnounce(); else loadTickets();
+      if (t === 'customers') loadCustomers(); else if (t === 'providers') loadProviders(); else if (t === 'team') loadTeam(); else if (t === 'reports') loadReports(); else if (t === 'payouts') loadPayouts(); else if (t === 'arch') loadArch(); else if (t === 'announce') loadAnnounce(); else if (t === 'commission') loadCommission(); else loadTickets();
     };
   });
 
@@ -2813,7 +2904,7 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
       $('cName').textContent = d.customer.name;
       setupCustDocs(id);
       loadLoginRequests(id);
-      loadCustAdmin(id); loadCustTeam(id);
+      loadCustAdmin(id); loadCustTeam(id); loadCustAe(id);
       setupCustCard(id);
       loadBillTerms(id);
 
@@ -5283,16 +5374,181 @@ button.kpi { text-align:left; font:inherit; cursor:pointer; color:inherit; }
     } catch (e) { flash(e.message, false); }
   }
 
+
+  // ---- commission statement (v117): Account Executives see their own; managers and the Owner see anyone ----
+  var cm = { d: null, open: {} };
+  function money(n) { var v = Number(n || 0); return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function money2(n) { var v = Number(n || 0); return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function dShort(d) { if (!d) return ''; var p = d.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }); }
+  function dMD(d) { if (!d) return ''; var p = d.split('-'); return +p[1] + '/' + +p[2] + '/' + p[0].slice(2); }
+  var CM_ST = { paid: 'Paid', scheduled: 'Scheduled', pending_payment: 'Pending payment', disputed: 'Disputed', training: 'Training' };
+  function cmPill(st) { var s = document.createElement('span'); s.className = 'cm-pill ' + st; s.textContent = CM_ST[st] || st; return s; }
+  function cmTd(v, num) { var c = td(v); if (num) c.className = 'cm-num'; return c; }
+  async function loadCommission() {
+    setHash('#commission');
+    view('viewCommission');
+    if (!$('cmMonth').value) { var n = new Date(); $('cmMonth').value = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0'); }
+    var qs = '?month=' + encodeURIComponent($('cmMonth').value) + ($('cmRep').value ? '&staffId=' + encodeURIComponent($('cmRep').value) : '');
+    try { cm.d = await api('/staff/commission' + qs); } catch (e) { flash(e.message, false); return; }
+    cmDraw();
+  }
+  function cmDraw() {
+    var d = cm.d, mgr = isMgr();
+    $('cmRep').hidden = !mgr; $('cmMgr').hidden = !mgr; $('cmLock').hidden = !mgr;
+    if (mgr) {
+      var keep = d.rep ? d.rep.id : $('cmRep').value, rs = $('cmRep'), ws = $('cmSetWho'), keepW = ws.value; clear(rs); clear(ws);
+      d.team.filter(function (t) { return t.isAccountExec; }).forEach(function (t) { var o = document.createElement('option'); o.value = t.id; o.textContent = t.name; rs.appendChild(o); });
+      d.team.forEach(function (t) { var o = document.createElement('option'); o.value = t.id; o.textContent = t.name + (t.isAccountExec ? ' (AE' + (t.eligibleFrom ? ', from ' + dMD(t.eligibleFrom) : ', training') + ')' : ''); ws.appendChild(o); });
+      if (keep) rs.value = keep; ws.value = keepW || keep || (d.team[0] && d.team[0].id) || ''; cmSetFill();
+    }
+    if (!d.statement) {
+      $('cmBody').hidden = true; $('cmEmpty').hidden = false; $('cmTitle').textContent = 'Commission';
+      $('cmEmpty').textContent = 'No one is set up as an Account Executive yet. Use the setup form below to turn on the statement for someone.';
+      $('cmBody').hidden = false; ['cmTraining'].forEach(function (x) { $(x).hidden = true; });
+      // show only the setup form
+      Array.prototype.forEach.call($('cmBody').children, function (c) { c.hidden = c.id !== 'cmMgr'; });
+      return;
+    }
+    Array.prototype.forEach.call($('cmBody').children, function (c) { if (c.id !== 'cmTraining' && c.id !== 'cmMgr' && c.id !== 'cmNoAcct') c.hidden = false; });
+    var s = d.statement;
+    $('cmMonth').value = s.month;
+    $('cmEmpty').hidden = true; $('cmBody').hidden = false;
+    $('cmTitle').textContent = 'Commission — ' + d.rep.name;
+    $('cmSub').textContent = 'Account Executive · ' + new Date(s.month + '-15').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    $('cmTraining').hidden = !s.training;
+    $('cmTraining').textContent = s.eligibleFrom ? 'Training — commission starts ' + dShort(s.eligibleFrom) + '. Invoices before that date show here but earn $0.' : 'Training — not yet commission eligible. Your accounts show here so you can follow them; invoices earn $0 until training is complete.';
+    $('cmPayday').textContent = s.nextPayday ? 'Next payday: ' + dShort(s.nextPayday.date) + ' — ' + money2(s.nextPayday.amount) + ' scheduled' : 'Nothing scheduled for an upcoming payday yet';
+    $('cmLockPill').hidden = !s.locked;
+    $('cmLock').textContent = s.locked ? 'Unlock month' : 'Lock month';
+    $('cmLock').hidden = !mgr || (s.locked && me.role !== 'owner');
+    $('cmHeld').textContent = [s.heldPendingPayment ? money2(s.heldPendingPayment) + ' held until customers pay' : '', s.scheduledLater ? money2(s.scheduledLater) + ' scheduled on later paydays' : ''].filter(Boolean).join(' · ') || 'Commission pays on the first payroll at least 30 days after the customer pays.';
+    var k = s.kpis;
+    $('cmKBilled').textContent = money(k.billed); $('cmKProv').textContent = money(k.provider); $('cmKGp').textContent = money(k.gp);
+    $('cmKMargin').textContent = k.margin == null ? '—' : k.margin.toFixed(1) + '%';
+    $('cmKEarned').textContent = money2(k.earned);
+    $('cmKAdj').textContent = k.adjustments ? (k.adjustments > 0 ? '+' : '') + money2(k.adjustments) + ' adjustments included' : '';
+    // accounts
+    var body = $('cmTable').tBodies[0]; clear(body);
+    $('cmNoAcct').hidden = s.accounts.length > 0; $('cmTable').hidden = !s.accounts.length;
+    s.accounts.forEach(function (a) {
+      var tr = document.createElement('tr'); tr.className = 'row';
+      var c0 = document.createElement('td'), ar = document.createElement('span'); ar.className = 'cm-arrow'; ar.textContent = cm.open[a.customerId] ? '▾' : '▸';
+      c0.appendChild(ar); c0.appendChild(document.createTextNode(a.account)); tr.appendChild(c0);
+      tr.appendChild(cmTd(money(a.billed), 1)); tr.appendChild(cmTd(money(a.gp), 1));
+      tr.appendChild(cmTd(a.margin == null ? '—' : a.margin.toFixed(1) + '%', 1)); tr.appendChild(cmTd(Math.round(a.rate * 100) + '%', 1));
+      tr.appendChild(cmTd(money(a.commission), 1));
+      tr.appendChild(td(a.paidCount + ' of ' + a.tickets.length + ' paid'));
+      tr.onclick = function () { cm.open[a.customerId] = !cm.open[a.customerId]; cmDraw(); };
+      body.appendChild(tr);
+      if (cm.open[a.customerId]) {
+        var wr = document.createElement('tr'), wc = document.createElement('td'); wc.colSpan = 7; wc.style.cssText = 'padding:0 0 0 24px;background:var(--concrete)';
+        var nt = document.createElement('table'); nt.className = 't cm-nest'; nt.style.cssText = 'width:100%;margin:0';
+        var hr = document.createElement('tr');
+        ['Job #', 'Invoice date', 'Paid date', 'Payday', 'GP', 'Comm.', 'Status'].forEach(function (x, i) { var c = document.createElement('th'); c.textContent = x; if (i === 4 || i === 5) c.className = 'cm-num'; if (i === 1 || i === 3) c.classList.add('cm-hide'); hr.appendChild(c); });
+        var th = document.createElement('thead'); th.appendChild(hr); nt.appendChild(th);
+        var nb = document.createElement('tbody'); nt.appendChild(nb);
+        a.tickets.forEach(function (t) {
+          var r = document.createElement('tr');
+          var cj = document.createElement('td'), ln = document.createElement('a'); ln.href = '#ticket/' + t.ticketId; ln.textContent = t.jobNumber;
+          ln.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); openTicket(t.ticketId); };
+          cj.appendChild(ln); r.appendChild(cj);
+          var ci = td(dMD(t.invoiceDate)); ci.className = 'cm-hide'; r.appendChild(ci);
+          var cp = document.createElement('td'); if (t.paidOn) cp.textContent = dMD(t.paidOn); else cp.appendChild(cmPill(t.status === 'disputed' ? 'disputed' : 'pending_payment')); r.appendChild(cp);
+          var cy = td(t.payday ? dMD(t.payday) : '—'); cy.className = 'cm-hide'; r.appendChild(cy);
+          r.appendChild(cmTd(money(t.gp), 1)); r.appendChild(cmTd(money2(t.commission), 1));
+          var cs = document.createElement('td'); cs.appendChild(cmPill(t.status)); r.appendChild(cs);
+          nb.appendChild(r);
+        });
+        wc.appendChild(nt); wr.appendChild(wc); body.appendChild(wr);
+      }
+    });
+    if (s.accounts.length) {
+      var ft = document.createElement('tr'); ft.className = 'cm-total';
+      [td('Subtotal (accounts)'), cmTd(money(k.billed), 1), cmTd(money(k.gp), 1), cmTd(k.margin == null ? '—' : k.margin.toFixed(1) + '%', 1), cmTd('—', 1), cmTd(money2(k.accountsCommission), 1), td('')].forEach(function (c) { ft.appendChild(c); });
+      body.appendChild(ft);
+    }
+    // adjustments
+    var box = $('cmAdj'); clear(box);
+    var items = s.bonuses.map(function (b) { return { label: b.label, amount: b.amount, note: 'Automatic · pays ' + dMD(b.payday) }; })
+      .concat(s.adjustments.map(function (a) { return { id: a.id, label: a.label, amount: a.amount, note: a.note }; }));
+    if (s.carryIn) items.unshift({ label: 'Carried balance from last month', amount: s.carryIn, note: '' });
+    if (!items.length) { var e = document.createElement('div'); e.className = 'small'; e.textContent = 'No adjustments this month.'; box.appendChild(e); box.appendChild(document.createElement('div')); box.appendChild(document.createElement('div')); }
+    items.forEach(function (it) {
+      var l = document.createElement('div'); l.textContent = it.label + (it.note ? ' — ' + it.note : '');
+      var v = document.createElement('div'); v.className = 'cm-num ' + (it.amount < 0 ? 'neg' : 'pos'); v.textContent = (it.amount > 0 ? '+' : '') + money2(it.amount);
+      var x = document.createElement('div');
+      if (it.id && mgr && !s.locked) x.appendChild(btn('Remove', async function () { try { await api('/staff/commission/adjustments/' + it.id + '/void', 'POST', {}); flash('Adjustment removed.', true); loadCommission(); } catch (e2) { flash(e2.message, false); } }));
+      box.appendChild(l); box.appendChild(v); box.appendChild(x);
+    });
+    var adjTotal = Math.round((k.adjustments + (s.carryIn || 0)) * 100) / 100;
+    $('cmRecon').textContent = 'Accounts (' + money2(k.accountsCommission) + ') + net adjustments (' + money2(adjTotal) + ') = Total ' + money2(k.accountsCommission + adjTotal);
+    $('cmStrip').textContent = 'Year to date: ' + money2(s.ytd) + ' · Carried to next month: ' + money2(s.carryOut) + (s.forgiven ? ' (negative balance dropped after 4 months)' : '') + ' · Held until customers pay: ' + money2(s.heldPendingPayment);
+    $('cmAdjForm').hidden = s.locked;
+  }
+  function cmSetFill() {
+    var t = (cm.d.team || []).find(function (x) { return x.id === $('cmSetWho').value; });
+    $('cmSetOn').value = t && t.isAccountExec ? '1' : '0'; $('cmSetFrom').value = (t && t.eligibleFrom) || '';
+  }
+  $('cmSetWho').onchange = cmSetFill;
+  $('cmRep').onchange = function () { cm.open = {}; loadCommission(); };
+  $('cmMonth').onchange = function () { cm.open = {}; loadCommission(); };
+  $('cmLock').onclick = async function () {
+    var s = cm.d.statement; if (!s) return;
+    var lockIt = !s.locked;
+    if (lockIt && !confirmText('Lock ' + s.month + ' for ' + cm.d.rep.name + '? Adjustments can’t be added or removed after this. Only the Owner can unlock it.')) return;
+    try { await api('/staff/commission/lock', 'POST', { staffId: cm.d.rep.id, month: s.month, locked: lockIt }); flash(lockIt ? 'Month locked.' : 'Month unlocked.', true); loadCommission(); } catch (e) { flash(e.message, false); }
+  };
+  $('cmAdjForm').onsubmit = async function (ev) {
+    ev.preventDefault();
+    try {
+      await api('/staff/commission/adjustments', 'POST', { staffId: cm.d.rep.id, month: cm.d.statement.month, label: $('cmAdjLabel').value, amount: Number($('cmAdjAmt').value), note: $('cmAdjNote').value });
+      $('cmAdjAmt').value = ''; $('cmAdjNote').value = ''; flash('Adjustment added.', true); loadCommission();
+    } catch (e) { flash(e.message, false); }
+  };
+  $('cmSetForm').onsubmit = async function (ev) {
+    ev.preventDefault();
+    try {
+      var r = await api('/staff/commission/settings', 'POST', { staffId: $('cmSetWho').value, isAccountExec: $('cmSetOn').value === '1', eligibleFrom: $('cmSetFrom').value || null });
+      flash(r.name + ' saved.', true); loadCommission();
+    } catch (e) { flash(e.message, false); }
+  };
+  $('cmCsv').onclick = function () {
+    var s = cm.d && cm.d.statement; if (!s) return;
+    var rows = [['Account', 'Job #', 'Invoice #', 'Invoice date', 'Billed', 'GP', 'Rate', 'Commission', 'Paid date', 'Payday', 'Status']];
+    s.accounts.forEach(function (a) { a.tickets.forEach(function (t) { rows.push([a.account, t.jobNumber, t.invoiceNumber || '', t.invoiceDate, t.billed, t.gp, Math.round(a.rate * 100) + '%', t.commission, t.paidOn || '', t.payday || '', CM_ST[t.status]]); }); });
+    s.bonuses.forEach(function (b) { rows.push([b.label, '', '', b.date, '', '', '', b.amount, b.date, b.payday, CM_ST[b.status]]); });
+    s.adjustments.forEach(function (a) { rows.push([a.label + (a.note ? ' — ' + a.note : ''), '', '', '', '', '', '', a.amount, '', '', 'Adjustment']); });
+    rows.push(['Total earned', '', '', '', s.kpis.billed, s.kpis.gp, '', s.kpis.earned, '', '', '']);
+    var csv = rows.map(function (r) { return r.map(function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'TMG-commission-' + cm.d.rep.name.replace(/[^A-Za-z0-9]+/g, '-') + '-' + s.month + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  };
+  function confirmText(t) { return window.confirm(t); }
+  // customer page: which Account Executive owns this account (managers and the Owner)
+  async function loadCustAe(id) {
+    var p = $('custAePanel'); p.hidden = true;
+    if (!isMgr()) return;
+    var d; try { d = await api('/staff/customers/' + id + '/account-exec'); } catch (e) { return; }
+    var sel = $('custAeSel'); clear(sel);
+    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = d.options.length ? 'No Account Executive' : 'No Account Executives set up yet'; sel.appendChild(o0);
+    d.options.forEach(function (o) { var x = document.createElement('option'); x.value = o.id; x.textContent = o.name; sel.appendChild(x); });
+    sel.value = d.accountExecId || '';
+    $('custAeSave').onclick = async function () {
+      try { await api('/staff/customers/' + id + '/account-exec', 'POST', { staffId: sel.value || null }); flash(sel.value ? 'Account Executive saved.' : 'Account Executive removed.', true); } catch (e) { flash(e.message, false); }
+    };
+    p.hidden = false;
+  }
+
   // ---- start ----
   async function enter(acct) {
     account = acct;
     show('loading');
     try {
       me = await api('/staff/me');
-      $('teamTab').hidden = (me.role !== 'owner'); $('repTab').hidden = (me.role !== 'owner'); $('payTab').hidden = (me.role !== 'owner'); $('archTab').hidden = (me.role !== 'owner'); $('annTab').hidden = !me.canAnnounce;
+      $('teamTab').hidden = (me.role !== 'owner'); $('repTab').hidden = (me.role !== 'owner'); $('payTab').hidden = (me.role !== 'owner'); $('archTab').hidden = (me.role !== 'owner'); $('annTab').hidden = !me.canAnnounce; $('commTab').hidden = !(isMgr() || me.isAccountExec);
       $('welcome').textContent = 'Welcome, ' + me.name;
       $('role').textContent = me.role;
-      if (!/^#(ticket|customer|provider)\/|^#(customers|providers|team|reports|announcements|new-ticket)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#tickets');
+      if (!/^#(ticket|customer|provider)\/|^#(customers|providers|team|reports|announcements|commission|new-ticket)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#tickets');
       route(location.hash);
       show('home');
     } catch (e) {
