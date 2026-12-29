@@ -428,6 +428,23 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
   .cm-kpi.hi { grid-column:1 / -1; order:-1; }
   .cm-acct-table .cm-hide { display:none; }
 }
+/* ---- HR: offers and new hire paperwork (v118) ---- */
+.hr-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:12px; }
+.hr-grid label, .hr-l { display:block; font-size:11px; font-weight:600; color:var(--steel); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; }
+.hr-grid input, .hr-grid select, .hr-ta, .hr-in { width:100%; padding:9px 10px; border:1px solid var(--border); font:inherit; font-size:14px; background:var(--paper); box-sizing:border-box; }
+.hr-ta { min-height:150px; font-size:13px; line-height:1.6; }
+.hr-docs { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.hr-doc { display:flex; gap:8px; align-items:center; padding:8px 10px; border:1px solid var(--border); background:var(--paper); font-size:14px; }
+.hr-doc input { width:16px; height:16px; accent-color:#950606; }
+.hr-note { background:var(--concrete); border-left:5px solid var(--red); padding:10px 14px; font-size:13px; margin-top:12px; }
+.hr-acts { margin-top:16px; display:flex; gap:8px; flex-wrap:wrap; }
+.hr-acts button, .hr-sm { padding:9px 14px; border:1px solid var(--red); background:var(--red); color:#fff; font-family:'Oswald',sans-serif; letter-spacing:0.06em; text-transform:uppercase; font-weight:600; font-size:13px; cursor:pointer; }
+.hr-acts button.g, .hr-sm.g { background:#fff; color:var(--ink); border-color:var(--ink); }
+.hr-sm { padding:5px 10px; font-size:11px; margin-right:4px; }
+.hr-pill { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border:1px solid var(--border); background:var(--concrete); white-space:nowrap; }
+.hr-pill.completed { color:#1e6b34; border-color:#1e6b34; background:#fff; } .hr-pill.offer_signed { color:#1f4e8c; border-color:#1f4e8c; background:#fff; }
+.hr-pill.viewed, .hr-pill.sent { color:#8a5a00; border-color:#c58a12; background:#fff7e6; } .hr-pill.canceled { color:var(--steel); }
+@media (max-width:760px) { .hr-grid { grid-template-columns:1fr 1fr; } .hr-docs { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -435,7 +452,7 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
   <img src="tmg-logo.svg" alt="Triple Maintenance Group">
   <button class="linkbtn" id="signOut" hidden>Sign out</button>
 </div></div>
-<div class="bar" id="bar" hidden><div class="wrap"><span class="on" data-tab="tickets">Tickets</span><span data-tab="customers">Customers<i class="cnt" id="cntCust" hidden></i></span><span data-tab="providers">Providers<i class="cnt" id="cntProv" hidden></i></span><span data-tab="team" id="teamTab" hidden>Team</span><span data-tab="reports" id="repTab" hidden>Reports</span><span data-tab="payouts" id="payTab" hidden>Payouts</span><span data-tab="commission" id="commTab" hidden>Commission</span><span data-tab="arch" id="archTab" hidden>A.R.C.H.</span><span data-tab="announce" id="annTab" hidden>Announcements</span></div></div>
+<div class="bar" id="bar" hidden><div class="wrap"><span class="on" data-tab="tickets">Tickets</span><span data-tab="customers">Customers<i class="cnt" id="cntCust" hidden></i></span><span data-tab="providers">Providers<i class="cnt" id="cntProv" hidden></i></span><span data-tab="team" id="teamTab" hidden>Team</span><span data-tab="reports" id="repTab" hidden>Reports</span><span data-tab="payouts" id="payTab" hidden>Payouts</span><span data-tab="commission" id="commTab" hidden>Commission</span><span data-tab="hr" id="hrTab" hidden>HR</span><span data-tab="arch" id="archTab" hidden>A.R.C.H.</span><span data-tab="announce" id="annTab" hidden>Announcements</span></div></div>
 
 <div class="wrap">
   <div class="card" id="signedOut" hidden>
@@ -908,6 +925,57 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
             </form>
           </div>
         </div>
+      </div>
+    </div>
+
+    <div id="viewHR" hidden>
+      <div class="panel" style="max-width:1100px">
+        <h2>New hire — send offer</h2>
+        <p class="small">The candidate signs everything on a secure link — no account needed. Your signature is added automatically when they sign.</p>
+        <div class="hr-grid">
+          <div><label for="hrTpl">Start from template</label><select id="hrTpl"></select></div>
+          <div><label for="hrFirst">Legal first name</label><input id="hrFirst" maxlength="80"></div>
+          <div><label for="hrLast">Legal last name</label><input id="hrLast" maxlength="80"></div>
+          <div><label for="hrEmail">Email</label><input id="hrEmail" type="email" maxlength="200"></div>
+          <div><label for="hrPhone">Phone</label><input id="hrPhone" type="tel" maxlength="30"></div>
+          <div><label for="hrAddr1">Street address (optional)</label><input id="hrAddr1" maxlength="200"></div>
+          <div><label for="hrAddr2">City, state ZIP (optional)</label><input id="hrAddr2" maxlength="200"></div>
+          <div><label for="hrRole">Role / title</label><input id="hrRole" maxlength="120"></div>
+          <div><label for="hrClass">Classification</label><select id="hrClass"><option>Salaried, exempt</option><option>Salaried, non-exempt</option><option>Hourly, non-exempt</option><option>Part-time, hourly</option></select></div>
+          <div><label for="hrPay">Pay</label><input id="hrPay" type="number" min="0" step="0.01"></div>
+          <div><label for="hrUnit">Per</label><select id="hrUnit"><option value="year">Year</option><option value="hour">Hour</option></select></div>
+          <div><label for="hrStart">Start date</label><input id="hrStart" type="date"></div>
+          <div><label for="hrReports">Reports to</label><input id="hrReports" maxlength="120" placeholder="me"></div>
+          <div><label for="hrLoc">Work location</label><input id="hrLoc" maxlength="120"></div>
+          <div><label for="hrExp">Offer expires</label><input id="hrExp" type="date"></div>
+        </div>
+        <div style="margin-top:12px"><span class="hr-l">Role paragraph (optional — one or two sentences on what the job is)</span><textarea id="hrSummary" class="hr-ta" style="min-height:64px" maxlength="1500"></textarea></div>
+        <div style="margin-top:12px"><span class="hr-l">Offer letter bullets — one per line. Wrap words in **double stars** to bold them. Start date is added automatically.</span><textarea id="hrBullets" class="hr-ta"></textarea></div>
+        <h3 style="font-size:14px;margin:18px 0 6px;text-transform:uppercase">Packet — sent after the offer is signed</h3>
+        <div class="hr-docs" id="hrDocPick"></div>
+        <div class="hr-note" id="hrSendNote"></div>
+        <div class="hr-acts"><button type="button" class="g" id="hrPreview">Preview offer</button><button type="button" class="g" id="hrSaveTpl">Save as template</button><button type="button" id="hrSend">Send offer</button></div>
+      </div>
+      <div class="panel" style="max-width:1100px">
+        <h2>Offers &amp; paperwork</h2>
+        <div style="overflow-x:auto"><table class="t" id="hrOffers"><thead><tr><th>Name</th><th>Role</th><th>Start</th><th>Sent</th><th>Status</th><th>Progress</th><th></th></tr></thead><tbody></tbody></table></div>
+        <p class="small" id="hrNoOffers" hidden>No offers yet.</p>
+      </div>
+      <div class="panel" style="max-width:1100px">
+        <h2>Packet documents</h2>
+        <p class="small">Upload each document as a PDF. Replacing a document only affects offers sent afterward. Offers already sent keep the version they were sent.</p>
+        <div style="overflow-x:auto"><table class="t" id="hrDocTable"><thead><tr><th>Document</th><th>Pages</th><th>Initials</th><th>TMG countersigns</th><th>On by default</th><th>Uploaded</th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="hr-grid" style="margin-top:14px">
+          <div><label for="hrDocName">Document name</label><input id="hrDocName" maxlength="120" placeholder="Flexible Time Off Policy"></div>
+          <div><label for="hrDocFile">PDF file</label><input id="hrDocFile" type="file" accept="application/pdf,.pdf"></div>
+          <div><label><input type="checkbox" id="hrDocIni" style="width:auto"> Initials on each page</label><label><input type="checkbox" id="hrDocTmg" style="width:auto" checked> TMG countersigns</label><label><input type="checkbox" id="hrDocDef" style="width:auto" checked> On by default</label></div>
+          <div style="align-self:end"><button type="button" class="hr-sm" id="hrDocUp" style="padding:9px 14px;font-size:13px">Upload</button><span class="small" id="hrDocReplacing"></span></div>
+        </div>
+      </div>
+      <div class="panel" style="max-width:1100px" id="hrAccessPanel" hidden>
+        <h2>HR access</h2>
+        <p class="small">Who can send offers and manage packet documents. Only you can change this.</p>
+        <div style="overflow-x:auto"><table class="t" id="hrAccess"><thead><tr><th>Name</th><th>Role</th><th>Can send offers</th></tr></thead><tbody></tbody></table></div>
       </div>
     </div>
 
@@ -2172,6 +2240,7 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
     if (h === '#arch' && me && me.role === 'owner') return loadArch();
     if (h === '#announcements' && me && me.canAnnounce) return loadAnnounce();
     if (h === '#commission' && me && (isMgr() || me.isAccountExec)) return loadCommission();
+    if (h === '#hr' && me && me.canSendOffers) return loadHR();
     if ((m = /^#ticket\/([0-9a-fA-F-]{36})$/.exec(h))) return openTicket(m[1]);
     if (h === '#new-ticket') return startWizard();
     return loadTickets();
@@ -2185,9 +2254,9 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
 
   // ---- tabs ----
   function view(name) {
-    ['viewTickets', 'viewWizard', 'viewTicket', 'viewCustomers', 'viewCustomer', 'viewProviders', 'viewProvider', 'viewTeam', 'viewReports', 'viewReportResult', 'viewPayouts', 'viewArch', 'viewAnnounce', 'viewCommission'].forEach(function (v) { $(v).hidden = true; });
+    ['viewTickets', 'viewWizard', 'viewTicket', 'viewCustomers', 'viewCustomer', 'viewProviders', 'viewProvider', 'viewTeam', 'viewReports', 'viewReportResult', 'viewPayouts', 'viewArch', 'viewAnnounce', 'viewCommission', 'viewHR'].forEach(function (v) { $(v).hidden = true; });
     $(name).hidden = false; loadCounts(false);
-    var tab = ({viewTickets:'tickets', viewWizard:'tickets', viewTicket:'tickets', viewProviders:'providers', viewProvider:'providers', viewTeam:'team', viewReports:'reports', viewReportResult:'reports', viewPayouts:'payouts', viewArch:'arch', viewAnnounce:'announce', viewCommission:'commission'})[name] || 'customers';
+    var tab = ({viewTickets:'tickets', viewWizard:'tickets', viewTicket:'tickets', viewProviders:'providers', viewProvider:'providers', viewTeam:'team', viewReports:'reports', viewReportResult:'reports', viewPayouts:'payouts', viewArch:'arch', viewAnnounce:'announce', viewCommission:'commission', viewHR:'hr'})[name] || 'customers';
     document.querySelectorAll('.bar span[data-tab]').forEach(function (s) {
       s.className = (s.getAttribute('data-tab') === tab) ? 'on' : '';
     });
@@ -2208,7 +2277,7 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
     s.onclick = function () {
       if (stayToPost()) return;
       var t = s.getAttribute('data-tab');
-      if (t === 'customers') loadCustomers(); else if (t === 'providers') loadProviders(); else if (t === 'team') loadTeam(); else if (t === 'reports') loadReports(); else if (t === 'payouts') loadPayouts(); else if (t === 'arch') loadArch(); else if (t === 'announce') loadAnnounce(); else if (t === 'commission') loadCommission(); else loadTickets();
+      if (t === 'customers') loadCustomers(); else if (t === 'providers') loadProviders(); else if (t === 'team') loadTeam(); else if (t === 'reports') loadReports(); else if (t === 'payouts') loadPayouts(); else if (t === 'arch') loadArch(); else if (t === 'announce') loadAnnounce(); else if (t === 'commission') loadCommission(); else if (t === 'hr') loadHR(); else loadTickets();
     };
   });
 
@@ -5539,16 +5608,158 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
     p.hidden = false;
   }
 
+  // ---- HR: offers and new hire paperwork (v118). Owner, plus anyone the Owner allows. ----
+  var hr = { d: null, replaceId: null, picked: null };
+  var HR_DEFAULT_BULLETS = ['**$42,500 annual base salary** (exempt), paid on TMG’s regular payroll', '**60-day paid training** period to set you up for success', '**$500 per month ramp support** for your first three full months', '**Uncapped commission** of 5% to 20% of the gross profit on your accounts', '**$250 bonus** for each new account you bring to TMG', '**$1,000 first-account bonus** when your first new account pays its first invoice', '**$5,000 bonus** at your one-year anniversary', '**Discretionary operational bonus** to reward strong work', '**Flexible time off**', '**Health insurance** eligibility after 60 days of employment', '**401(k) retirement plan** eligibility after 60 days of employment'];
+  var HR_ST = { sent: 'Sent', viewed: 'Offer viewed', offer_signed: 'Packet in progress', completed: 'Completed', canceled: 'Canceled' };
+  function hrDate(d) { if (!d) return ''; var x = new Date(d); return (x.getMonth() + 1) + '/' + x.getDate() + '/' + String(x.getFullYear()).slice(2); }
+  function hrYmd(d) { if (!d) return ''; var p = d.split('-'); return +p[1] + '/' + +p[2] + '/' + p[0].slice(2); }
+  async function loadHR() {
+    setHash('#hr');
+    view('viewHR');
+    try { hr.d = await api('/staff/hr'); } catch (e) { flash(e.message, false); return; }
+    hrDraw();
+  }
+  function hrForm() {
+    var picked = Array.prototype.filter.call(document.querySelectorAll('#hrDocPick input'), function (c) { return c.checked; }).map(function (c) { return c.value; });
+    return { firstName: $('hrFirst').value, lastName: $('hrLast').value, email: $('hrEmail').value, phone: $('hrPhone').value, address1: $('hrAddr1').value, address2: $('hrAddr2').value,
+      role: $('hrRole').value, roleSummary: $('hrSummary').value, classification: $('hrClass').value, payAmount: $('hrPay').value, payUnit: $('hrUnit').value, startDate: $('hrStart').value,
+      reportsTo: $('hrReports').value, location: $('hrLoc').value, expiresOn: $('hrExp').value, bullets: $('hrBullets').value.split('\n'), documentIds: picked };
+  }
+  function hrApplyTemplate(t) {
+    var d = t ? t.data : { role: 'Account Executive', classification: 'Salaried, exempt', payAmount: 42500, payUnit: 'year', reportsTo: 'me', location: 'Hybrid — Cincinnati',
+      roleSummary: 'As an Account Executive, you will own a portfolio of TMG customer accounts: serving as their go-to contact, setting pricing, selecting and managing our service providers, and driving each account’s performance and growth.', bullets: HR_DEFAULT_BULLETS, documentIds: null };
+    $('hrRole').value = d.role || ''; $('hrClass').value = d.classification || 'Salaried, exempt'; $('hrPay').value = d.payAmount == null ? '' : d.payAmount; $('hrUnit').value = d.payUnit || 'year';
+    $('hrReports').value = d.reportsTo || ''; $('hrLoc').value = d.location || ''; $('hrSummary').value = d.roleSummary || ''; $('hrBullets').value = (d.bullets || []).join('\n');
+    hr.picked = d.documentIds || null; hrDrawPicker();
+  }
+  function hrDrawPicker() {
+    var box = $('hrDocPick'); clear(box);
+    if (!hr.d.documents.length) { var p = document.createElement('p'); p.className = 'small'; p.textContent = 'No packet documents uploaded yet. Add them in Packet documents below.'; box.appendChild(p); }
+    hr.d.documents.forEach(function (d) {
+      var l = document.createElement('label'); l.className = 'hr-doc';
+      var c = document.createElement('input'); c.type = 'checkbox'; c.value = d.id; c.checked = hr.picked ? hr.picked.indexOf(d.id) >= 0 : d.defaultOn;
+      l.appendChild(c); l.appendChild(document.createTextNode(d.name + ' '));
+      var sm = document.createElement('span'); sm.className = 'small'; sm.textContent = '(' + d.pages + ' page' + (d.pages === 1 ? '' : 's') + (d.requiresInitials ? ' · initials' : '') + ')'; l.appendChild(sm);
+      box.appendChild(l);
+    });
+    hrNote();
+    Array.prototype.forEach.call(box.querySelectorAll('input'), function (c) { c.onchange = hrNote; });
+  }
+  function hrNote() {
+    var n = ($('hrFirst').value + ' ' + $('hrLast').value).trim() || 'the new hire';
+    $('hrSendNote').textContent = 'When ' + n + ' finishes, your signature is added automatically and everything is emailed to dispatch@triplemg.com as “Completed Paperwork for ' + n + '.” They get their own copies, with a note to expect links from Gusto (payroll onboarding) and Checkr (background check).';
+  }
+  function hrDraw() {
+    var d = hr.d;
+    // templates
+    var ts = $('hrTpl'), keep = ts.value; clear(ts);
+    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Account Executive (standard)'; ts.appendChild(o0);
+    d.templates.forEach(function (t) { var o = document.createElement('option'); o.value = t.id; o.textContent = t.name; ts.appendChild(o); });
+    ts.value = keep;
+    if (!hrDraw.init) { hrDraw.init = true; hrApplyTemplate(null); } else hrDrawPicker();
+    // offers
+    var ob = $('hrOffers').tBodies[0]; clear(ob); $('hrNoOffers').hidden = d.offers.length > 0;
+    d.offers.forEach(function (o) {
+      var tr = document.createElement('tr');
+      tr.appendChild(td(o.name)); tr.appendChild(td(o.role)); tr.appendChild(td(hrYmd(o.startDate))); tr.appendChild(td(hrDate(o.sentAt)));
+      var cs = document.createElement('td'), pl = document.createElement('span'); pl.className = 'hr-pill ' + o.status; pl.textContent = HR_ST[o.status] || o.status; cs.appendChild(pl); tr.appendChild(cs);
+      var prog = o.status === 'completed' ? (o.docs + 1) + ' of ' + (o.docs + 1) + ' signed · ' + hrDate(o.completedAt)
+        : o.offerSignedAt ? 'Offer ✓ · ' + o.signed + ' of ' + o.docs + ' signed' : o.status === 'viewed' ? 'Opened ' + hrDate(o.viewedAt) + ' · not signed' : o.status === 'canceled' ? 'Canceled ' + hrDate(o.canceledAt) : 'Not opened yet';
+      var cp = td(prog); if (o.mailError) { var w = document.createElement('div'); w.className = 'small'; w.style.color = '#950606'; w.textContent = o.mailError; cp.appendChild(w); } tr.appendChild(cp);
+      var ca = document.createElement('td'); ca.style.whiteSpace = 'nowrap';
+      if (o.offerSignedAt) ca.appendChild(hrBtn('Download', 'g', async function () { try { var b = await apiBlobAny('/staff/hr/offers/' + o.id + '/pdf'); hrSave(b, o.name.replace(/[^A-Za-z0-9]+/g, '-') + '-Paperwork.pdf'); } catch (e) { flash(e.message, false); } }));
+      if (o.status !== 'completed' && o.status !== 'canceled') {
+        ca.appendChild(hrBtn('Resend link', 'g', async function () { try { await api('/staff/hr/offers/' + o.id + '/resend', 'POST', {}); flash('New link sent to ' + o.email + '.', true); loadHR(); } catch (e) { flash(e.message, false); } }));
+        ca.appendChild(hrBtn('Cancel', 'g', async function () { if (!window.confirm('Cancel the offer to ' + o.name + '? Their link stops working.')) return; try { await api('/staff/hr/offers/' + o.id + '/cancel', 'POST', {}); flash('Offer canceled.', true); loadHR(); } catch (e) { flash(e.message, false); } }));
+      }
+      tr.appendChild(ca); ob.appendChild(tr);
+    });
+    // documents
+    var db = $('hrDocTable').tBodies[0]; clear(db);
+    d.documents.forEach(function (x) {
+      var tr = document.createElement('tr');
+      [x.name, x.pages, x.requiresInitials ? 'Yes' : 'No', x.tmgCountersigns ? 'Yes' : 'No', x.defaultOn ? 'Yes' : 'No', hrDate(x.uploadedAt)].forEach(function (v) { tr.appendChild(td(v)); });
+      var ca = document.createElement('td'); ca.style.whiteSpace = 'nowrap';
+      ca.appendChild(hrBtn('View', 'g', async function () { try { var b = await apiBlobAny('/staff/hr/documents/' + x.id + '/pdf'); window.open(URL.createObjectURL(b), '_blank'); } catch (e) { flash(e.message, false); } }));
+      ca.appendChild(hrBtn('Replace', 'g', function () { hr.replaceId = x.id; $('hrDocName').value = x.name; $('hrDocIni').checked = x.requiresInitials; $('hrDocTmg').checked = x.tmgCountersigns; $('hrDocDef').checked = x.defaultOn; $('hrDocReplacing').textContent = ' Replacing “' + x.name + '” — choose the new PDF.'; $('hrDocFile').focus(); }));
+      ca.appendChild(hrBtn('Remove', 'g', async function () { if (!window.confirm('Remove “' + x.name + '” from the packet list? Offers already sent keep it.')) return; try { await api('/staff/hr/documents/' + x.id + '/archive', 'POST', {}); flash('Removed.', true); loadHR(); } catch (e) { flash(e.message, false); } }));
+      tr.appendChild(ca); db.appendChild(tr);
+    });
+    // access (Owner)
+    $('hrAccessPanel').hidden = !d.access;
+    if (d.access) {
+      var ab = $('hrAccess').tBodies[0]; clear(ab);
+      d.access.forEach(function (m) {
+        var tr = document.createElement('tr'); tr.appendChild(td(m.name)); tr.appendChild(td(m.role));
+        var c = document.createElement('td');
+        if (m.role === 'owner') c.textContent = 'Always';
+        else { c.appendChild(document.createTextNode((m.allowed ? 'Yes' : 'No') + ' ')); c.appendChild(hrBtn(m.allowed ? 'Remove' : 'Allow', 'g', async function () { try { await api('/staff/hr/access', 'POST', { staffId: m.id, allowed: !m.allowed }); loadHR(); } catch (e) { flash(e.message, false); } })); }
+        tr.appendChild(c); ab.appendChild(tr);
+      });
+    }
+  }
+  function hrBtn(label, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'hr-sm ' + (cls || ''); b.textContent = label; b.onclick = fn; return b; }
+  async function apiBlobAny(path) {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      var t = await token(attempt === 1);
+      var resp = await fetch(API + path, { headers: { Authorization: 'Bearer ' + t } });
+      if (resp.status === 401 && attempt === 0) continue;
+      if (!resp.ok) { var d = await resp.json().catch(function () { return {}; }); throw new Error(d.error || 'Download unavailable.'); }
+      return resp.blob();
+    }
+  }
+  function hrSave(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  $('hrTpl').onchange = function () { var t = hr.d.templates.find(function (x) { return x.id === $('hrTpl').value; }); hrApplyTemplate(t || null); };
+  ['hrFirst', 'hrLast'].forEach(function (id) { $(id).addEventListener('input', hrNote); });
+  $('hrPreview').onclick = async function () {
+    try { var r = await api('/staff/hr/preview', 'POST', hrForm()); var bin = atob(r.pdf), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); window.open(URL.createObjectURL(new Blob([arr], { type: 'application/pdf' })), '_blank'); }
+    catch (e) { flash(e.message, false); }
+  };
+  $('hrSaveTpl').onclick = async function () {
+    var cur = hr.d.templates.find(function (x) { return x.id === $('hrTpl').value; });
+    var name = window.prompt('Template name', cur ? cur.name : ($('hrRole').value || 'New role')); if (!name) return;
+    var f = hrForm();
+    try { var r = await api('/staff/hr/templates', 'POST', { id: cur && cur.name === name ? cur.id : null, name: name, data: f }); flash('Template saved.', true); await loadHR(); $('hrTpl').value = r.id; } catch (e) { flash(e.message, false); }
+  };
+  $('hrSend').onclick = async function () {
+    var f = hrForm();
+    if (!f.documentIds.length && !window.confirm('No packet documents are checked. Send the offer letter only?')) return;
+    if (!window.confirm('Send the offer to ' + f.firstName + ' ' + f.lastName + ' at ' + f.email + '?')) return;
+    $('hrSend').disabled = true;
+    try {
+      var r = await api('/staff/hr/offers', 'POST', f);
+      if (r.mailFailed) flash('Offer saved, but the email did not send. Use Resend link, or send them this link: ' + r.link, false);
+      else flash('Offer sent to ' + f.email + '.', true);
+      ['hrFirst', 'hrLast', 'hrEmail', 'hrPhone', 'hrAddr1', 'hrAddr2', 'hrStart', 'hrExp'].forEach(function (id) { $(id).value = ''; });
+      loadHR();
+    } catch (e) { flash(e.message, false); }
+    finally { $('hrSend').disabled = false; }
+  };
+  $('hrDocUp').onclick = async function () {
+    var f = $('hrDocFile').files[0];
+    if (!$('hrDocName').value.trim()) return flash('Enter the document name.', false);
+    if (!f) return flash('Choose a PDF file.', false);
+    if (f.size > 10 * 1024 * 1024) return flash('That PDF is over 10 MB.', false);
+    var data = await new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(',')[1]); }; fr.onerror = rej; fr.readAsDataURL(f); });
+    try {
+      await api('/staff/hr/documents', 'POST', { name: $('hrDocName').value.trim(), fileName: f.name, dataBase64: data, requiresInitials: $('hrDocIni').checked, tmgCountersigns: $('hrDocTmg').checked, defaultOn: $('hrDocDef').checked, replaceId: hr.replaceId });
+      flash(hr.replaceId ? 'Document replaced.' : 'Document uploaded.', true);
+      hr.replaceId = null; $('hrDocReplacing').textContent = ''; $('hrDocName').value = ''; $('hrDocFile').value = ''; $('hrDocIni').checked = false; $('hrDocTmg').checked = true; $('hrDocDef').checked = true;
+      loadHR();
+    } catch (e) { flash(e.message, false); }
+  };
+
   // ---- start ----
   async function enter(acct) {
     account = acct;
     show('loading');
     try {
       me = await api('/staff/me');
-      $('teamTab').hidden = (me.role !== 'owner'); $('repTab').hidden = (me.role !== 'owner'); $('payTab').hidden = (me.role !== 'owner'); $('archTab').hidden = (me.role !== 'owner'); $('annTab').hidden = !me.canAnnounce; $('commTab').hidden = !(isMgr() || me.isAccountExec);
+      $('teamTab').hidden = (me.role !== 'owner'); $('repTab').hidden = (me.role !== 'owner'); $('payTab').hidden = (me.role !== 'owner'); $('archTab').hidden = (me.role !== 'owner'); $('annTab').hidden = !me.canAnnounce; $('commTab').hidden = !(isMgr() || me.isAccountExec); $('hrTab').hidden = !me.canSendOffers;
       $('welcome').textContent = 'Welcome, ' + me.name;
       $('role').textContent = me.role;
-      if (!/^#(ticket|customer|provider)\/|^#(customers|providers|team|reports|announcements|commission|new-ticket)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#tickets');
+      if (!/^#(ticket|customer|provider)\/|^#(customers|providers|team|reports|announcements|commission|hr|new-ticket)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#tickets');
       route(location.hash);
       show('home');
     } catch (e) {
