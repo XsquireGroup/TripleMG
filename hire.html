@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>New hire paperwork | Triple Maintenance Group</title>
+<link rel="stylesheet" href="base.css">
+<link rel="icon" href="favicon.ico" sizes="any">
+<style>
+body { background: var(--concrete); }
+.hd { background:#000; border-bottom:4px solid var(--red); }
+.hd .in { max-width:760px; margin:0 auto; padding:16px 18px; }
+.hd img { height:30px; width:auto; display:block; }
+.box { max-width:760px; margin:22px auto 60px; padding:0 14px; }
+.panel { background:#fff; border:1px solid var(--border); padding:24px 24px 28px; }
+.eyebrow { margin-bottom:4px; }
+.panel h1 { font-size:28px; margin:0 0 4px; }
+.lead { color:var(--steel); font-size:15px; margin:0 0 14px; }
+.steps { display:flex; gap:4px; margin:10px 0 18px; } .steps i { flex:1; height:5px; background:var(--border); } .steps i.on { background:var(--red); }
+.viewer { width:100%; height:520px; border:1px solid var(--border); background:#fafaf8; }
+.openlink { display:inline-block; margin:8px 0 14px; font-size:14px; text-decoration:underline; color:var(--ink); }
+.agree { display:flex; gap:10px; align-items:flex-start; font-size:14px; margin:6px 0 14px; } .agree input { width:20px; height:20px; margin-top:1px; accent-color:#950606; flex:0 0 auto; }
+label.l { display:block; font-size:12px; font-weight:600; color:var(--steel); text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+input.t { width:100%; padding:12px; border:1px solid var(--border); font:inherit; font-size:16px; background:#fff; }
+.sigprev { font-family: Georgia, 'Times New Roman', serif; font-style:italic; font-size:26px; border-bottom:2px solid var(--ink); min-height:44px; padding:6px 2px 2px; margin:10px 0 4px; }
+.go { display:block; width:100%; margin-top:16px; padding:15px; background:var(--red); color:#fff; border:0; font-family:'Oswald',sans-serif; letter-spacing:.06em; text-transform:uppercase; font-weight:600; font-size:15px; cursor:pointer; }
+.go:disabled { opacity:.5; cursor:not-allowed; }
+.row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px 0; border-bottom:1px solid var(--border); font-size:15px; }
+.row small { display:block; color:var(--steel); font-size:12.5px; }
+.pill { display:inline-block; font-size:12px; font-weight:600; padding:3px 9px; border:1px solid #1e6b34; color:#1e6b34; white-space:nowrap; }
+.btn2 { padding:8px 14px; font-family:'Oswald',sans-serif; letter-spacing:.06em; text-transform:uppercase; font-weight:600; font-size:13px; border:1px solid var(--red); background:var(--red); color:#fff; cursor:pointer; }
+.btn2.g { background:#fff; color:var(--ink); border-color:var(--ink); }
+.docpane { border:1px solid var(--border); border-top:0; padding:14px; margin-bottom:6px; background:#fff; }
+.note { background:var(--concrete); border-left:5px solid var(--red); padding:12px 14px; font-size:14px; margin-top:18px; }
+.err { color:var(--red); font-weight:600; font-size:14px; margin-top:10px; }
+.small { font-size:13px; color:var(--steel); }
+@media (max-width:600px) { .viewer { height:420px; } .panel { padding:18px 16px 22px; } }
+</style>
+</head>
+<body>
+<div class="hd"><div class="in"><img src="tmg-logo-reverse.png" alt="Triple Maintenance Group"></div></div>
+<div class="box"><div class="panel" id="app"><p class="small">Loading…</p></div></div>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://tmg-api-04b7d1.azurewebsites.net/api';
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var app = document.getElementById('app');
+  var st = null, open = {};
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else if (k === 'cls') e.className = attrs[k]; else e.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function longDate(d) { var p = d.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); }
+  async function call(path, method, body) {
+    var r = await fetch(API + '/hire/' + token + path, { method: method || 'GET', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
+    return d;
+  }
+  function problem(msg) { clear(app); app.appendChild(el('h1', { text: 'Link not available' })); app.appendChild(el('p', { cls: 'lead', text: msg })); }
+  async function load() {
+    if (!/^[0-9a-f]{64}$/.test(token)) return problem('This link is not complete. Please use the button in your email, or contact Triple Maintenance Group at dispatch@triplemg.com or 513-346-0894.');
+    try { st = await call(''); } catch (e) { return problem(e.message); }
+    draw();
+  }
+  // Signature form used for the offer and for each document.
+  function signForm(opts) {
+    var wrap = el('div');
+    var cb = el('input', { type: 'checkbox', id: 'ag' + opts.key });
+    wrap.appendChild(el('label', { cls: 'agree', for: 'ag' + opts.key }, [cb, el('span', { text: opts.agreeText })]));
+    wrap.appendChild(el('label', { cls: 'l', for: 'nm' + opts.key, text: 'Type your full legal name to sign' }));
+    var nm = el('input', { cls: 't', id: 'nm' + opts.key, autocomplete: 'name', maxlength: '160' });
+    wrap.appendChild(nm);
+    var ini = null;
+    if (opts.initials) {
+      wrap.appendChild(el('label', { cls: 'l', for: 'in' + opts.key, text: 'Your initials (stamped on each page)', style: 'margin-top:12px' }));
+      ini = el('input', { cls: 't', id: 'in' + opts.key, maxlength: '8', style: 'max-width:140px;text-transform:uppercase' });
+      wrap.appendChild(ini);
+    }
+    var prev = el('div', { cls: 'sigprev' });
+    wrap.appendChild(prev);
+    wrap.appendChild(el('div', { cls: 'small', text: 'Your typed name is your electronic signature.' }));
+    var err = el('div', { cls: 'err' }); err.hidden = true;
+    var go = el('button', { cls: 'go', type: 'button', text: opts.button });
+    function upd() { prev.textContent = nm.value; go.disabled = !(cb.checked && nm.value.trim().split(/\s+/).length >= 2 && (!ini || ini.value.trim().length >= 2) && (!opts.ready || opts.ready())); }
+    [cb, nm, ini].forEach(function (x) { if (x) { x.addEventListener('input', upd); x.addEventListener('change', upd); } });
+    upd(); wrap.upd = upd;
+    go.onclick = async function () {
+      go.disabled = true; err.hidden = true; go.textContent = 'Signing…';
+      try { await opts.submit({ name: nm.value.trim(), initials: ini ? ini.value.trim() : '', agree: cb.checked }); }
+      catch (e) { err.textContent = e.message; err.hidden = false; go.textContent = opts.button; upd(); }
+    };
+    wrap.appendChild(err); wrap.appendChild(go);
+    return wrap;
+  }
+  function draw() {
+    clear(app);
+    if (!st.offerSigned) {
+      app.appendChild(el('p', { cls: 'eyebrow', text: 'Step 1 of 2 · Your offer' }));
+      app.appendChild(el('h1', { text: 'Welcome, ' + st.firstName }));
+      app.appendChild(el('p', { cls: 'lead', text: 'Please read your offer letter for the ' + st.role + ' role, starting ' + longDate(st.startDate) + ', then sign below.' }));
+      app.appendChild(steps(1));
+      var url = API + '/hire/' + token + '/offer';
+      app.appendChild(el('iframe', { cls: 'viewer', src: url, title: 'Offer letter' }));
+      app.appendChild(el('a', { cls: 'openlink', href: url, target: '_blank', rel: 'noopener', text: 'Open the full offer letter' }));
+      app.appendChild(signForm({ key: 'offer', agreeText: 'I have read the offer and agree to sign it electronically.', button: 'Accept & sign offer',
+        submit: async function (b) { await call('/offer/sign', 'POST', b); await load(); window.scrollTo(0, 0); } }));
+      if (st.expiresOn) app.appendChild(el('p', { cls: 'small', style: 'margin-top:12px', text: 'This offer expires ' + longDate(st.expiresOn) + '.' }));
+      return;
+    }
+    if (st.completed) {
+      app.appendChild(el('p', { cls: 'eyebrow', text: 'All done' }));
+      app.appendChild(el('h1', { text: 'You\u2019re all set, ' + st.firstName + '!' }));
+      app.appendChild(steps(2));
+      app.appendChild(el('p', { cls: 'lead', text: 'Every document is signed. We just emailed you a copy of everything.' }));
+      app.appendChild(el('div', { cls: 'note' }, [el('b', { text: 'What\u2019s next: watch for two emails.' }), el('br'),
+        'Gusto, our payroll provider, will send a link to finish your self-onboarding: your W-4, Ohio withholding, Form I-9 and direct deposit. ',
+        'Checkr will send a link to complete your background check.']));
+      app.appendChild(el('p', { cls: 'small', style: 'margin-top:14px', text: 'See you ' + longDate(st.startDate) + '! Questions? Email dispatch@triplemg.com or call 513-346-0894 (TMG office).' }));
+      return;
+    }
+    var left = st.docs.filter(function (d) { return !d.signed; }).length;
+    app.appendChild(el('p', { cls: 'eyebrow', text: 'Step 2 of 2 · New hire paperwork' }));
+    app.appendChild(el('h1', { text: 'Offer signed \u2014 thank you!' }));
+    app.appendChild(el('p', { cls: 'lead', text: (left === 1 ? 'One document left.' : left + ' documents left.') + ' Open each one, read it, and sign. Your progress saves automatically.' }));
+    app.appendChild(steps(2));
+    st.docs.forEach(function (d) {
+      var row = el('div', { cls: 'row' });
+      row.appendChild(el('div', {}, [d.name, d.requiresInitials ? el('small', { text: 'Initials on each page + signature' }) : null]));
+      if (d.signed) row.appendChild(el('span', { cls: 'pill', text: 'Signed \u2713' }));
+      else {
+        var b = el('button', { cls: 'btn2' + (open[d.id] ? ' g' : ''), type: 'button', text: open[d.id] ? 'Close' : 'Open' });
+        b.onclick = function () { open[d.id] = !open[d.id]; draw(); };
+        row.appendChild(b);
+      }
+      app.appendChild(row);
+      if (open[d.id] && !d.signed) {
+        var pane = el('div', { cls: 'docpane' });
+        var url = API + '/hire/' + token + '/doc/' + d.id;
+        var viewed = false;
+        var fr = el('iframe', { cls: 'viewer', src: url, title: d.name });
+        var form;
+        fr.addEventListener('load', function () { viewed = true; if (form) form.upd(); });
+        pane.appendChild(fr);
+        var a = el('a', { cls: 'openlink', href: url, target: '_blank', rel: 'noopener', text: 'Open the full document' });
+        a.addEventListener('click', function () { viewed = true; setTimeout(function () { if (form) form.upd(); }, 300); });
+        pane.appendChild(a);
+        form = signForm({ key: d.id, initials: d.requiresInitials, agreeText: 'I have read this document and agree to sign it electronically.', button: 'Sign ' + d.name,
+          ready: function () { return viewed; },
+          submit: async function (b) { await call('/doc/' + d.id + '/sign', 'POST', b); open[d.id] = false; await load(); } });
+        pane.appendChild(form);
+        app.appendChild(pane);
+      }
+    });
+    app.appendChild(el('div', { cls: 'note' }, ['When you finish, you\u2019ll get a copy of everything by email. Then watch for an email from ', el('b', { text: 'Gusto' }), ' to set up payroll (W-4, Ohio withholding, I-9 and direct deposit) and one from ', el('b', { text: 'Checkr' }), ' for your background check.']));
+    app.appendChild(el('p', { cls: 'small', style: 'margin-top:14px', text: 'Questions? Email dispatch@triplemg.com or call 513-346-0894 (TMG office).' }));
+  }
+  function steps(n) { var s = el('div', { cls: 'steps' }); for (var i = 1; i <= 2; i++) s.appendChild(el('i', { cls: i <= n ? 'on' : '' })); return s; }
+  load();
+})();
+</script>
+</body>
+</html>
