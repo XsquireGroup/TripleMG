@@ -513,6 +513,46 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
 .gh-tags .gh-tag button { border:0; background:none; cursor:pointer; color:var(--steel); font-weight:700; margin-left:4px; }
 @media (max-width:900px) { .gh-kpis { grid-template-columns:1fr 1fr; } .gh-board, .gh-stagebar { grid-template-columns:1fr 1fr; } .gh-bottom { grid-template-columns:1fr; } .gh-search { width:100%; } }
 .hr-new { display:inline-block; margin-left:8px; background:#950606; color:#fff; font:700 10px/16px 'Inter',Arial,sans-serif; letter-spacing:.05em; text-transform:uppercase; padding:0 6px; vertical-align:middle; }
+/* ---- Ghost: suggested leads (v122) ---- */
+.gh-mode { display:flex; gap:0; border-bottom:2px solid var(--ink); margin:2px 0 16px; }
+.gh-mode button { border:0; background:none; padding:10px 18px; font-family:'Oswald',sans-serif; font-size:14px; letter-spacing:.06em; text-transform:uppercase; font-weight:600; color:var(--steel); cursor:pointer; }
+.gh-mode button small { font-family:Inter,sans-serif; letter-spacing:0; text-transform:none; font-weight:500; font-size:12px; margin-left:6px; opacity:.8; }
+.gh-mode button.on { background:var(--ink); color:#fff; }
+.gl-cnt { display:inline-block; background:var(--red); color:#fff; border-radius:10px; font:700 11px/18px Inter,sans-serif; padding:0 6px; margin-left:6px; letter-spacing:0; }
+.gl-back { font-size:13px; font-weight:600; color:var(--red); text-decoration:none; display:inline-block; margin-bottom:4px; }
+.gl-tabs { display:flex; margin:14px 0 10px; border-bottom:1px solid var(--border); }
+.gl-tabs button { border:0; background:none; padding:8px 14px; font-family:'Oswald',sans-serif; font-size:13px; letter-spacing:.06em; text-transform:uppercase; font-weight:600; color:var(--steel); cursor:pointer; }
+.gl-tabs button.on { color:var(--ink); border-bottom:3px solid var(--red); }
+.gl-bar { background:#fff; border:1px solid var(--border); border-left:5px solid var(--red); padding:10px 14px; font-size:13px; display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+.gl-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.gl-card { background:#fff; border:1px solid var(--border); padding:14px 16px; }
+.gl-t { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; } .gl-t b { font-size:17px; }
+.gl-chips { margin:6px 0 8px; display:flex; gap:6px; flex-wrap:wrap; }
+.gl-chip { font-size:11px; font-weight:600; padding:3px 8px; background:var(--concrete); border:1px solid var(--border); }
+.gl-chip.fr { background:#fff7e6; border-color:#c58a12; color:#8a5a00; } .gl-chip.co { background:#eef6ee; border-color:#3c8a46; color:#24612c; }
+.gl-meta { font-size:12.5px; color:var(--steel); margin-bottom:8px; line-height:1.6; }
+.gl-meta a { color:var(--steel); }
+.gl-sec { font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:.06em; font-size:12px; font-weight:600; border-bottom:1px solid var(--ink); padding-bottom:3px; margin:10px 0 4px; display:flex; justify-content:space-between; }
+.gl-p { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:7px 0; border-bottom:1px solid #eee; font-size:13px; flex-wrap:wrap; }
+.gl-p small { display:block; color:var(--steel); font-size:12px; }
+.gl-p .acts { display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+.gl-in { font-size:11px; color:#0a66c2; font-weight:600; text-decoration:none; }
+.gl-badge { font-size:10px; font-weight:700; padding:1px 5px; margin-left:6px; border:1px solid; }
+.gl-badge.u { color:#8a5a00; background:#fff7e6; border-color:#c58a12; } .gl-badge.v { color:#24612c; background:#eef6ee; border-color:#3c8a46; } .gl-badge.w { color:#950606; background:#fdecec; border-color:#950606; }
+.gl-em { font-size:12.5px; font-weight:600; color:#24612c; } .gl-em.g { color:#8a5a00; } .gl-em.x { color:var(--steel); text-decoration:line-through; }
+.gl-src { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--steel); }
+.gl-why { font-size:12px; background:var(--concrete); border-left:4px solid var(--red); padding:7px 10px; margin-top:8px; }
+.gl-notes { margin-top:8px; }
+.gl-n { font-size:12.5px; padding:5px 0; border-bottom:1px dashed #e5e2dc; } .gl-n small { color:var(--steel); display:block; font-size:11px; }
+.gl-nadd { display:flex; gap:6px; margin-top:6px; } .gl-nadd input { flex:1; border:1px solid var(--border); padding:7px 8px; font:inherit; font-size:12.5px; }
+.gl-acts { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center; }
+.gl-dis { margin-top:8px; background:var(--concrete); padding:10px 12px; }
+.gl-pick { display:flex; flex-wrap:wrap; gap:6px; }
+.gl-pick button { padding:5px 10px; border:1px solid var(--border); background:#fff; font:600 12px Inter,sans-serif; cursor:pointer; }
+.gl-pick button.on { background:var(--red); color:#fff; border-color:var(--red); }
+.gl-row { display:flex; justify-content:space-between; align-items:center; gap:10px; background:#fff; border:1px solid var(--border); padding:10px 14px; margin-bottom:8px; flex-wrap:wrap; }
+.gl-empty { background:#fff; border:1px solid var(--border); padding:22px; text-align:center; color:var(--steel); }
+@media (max-width:900px) { .gl-grid { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -998,6 +1038,8 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
 
     <div id="viewGhost" hidden>
       <div style="max-width:1240px;margin:0 auto">
+        <div class="gh-mode" role="tablist"><button type="button" id="ghModePipe" class="on">Pipeline<small>Board · List</small></button><button type="button" id="ghModeLeads">Suggested leads<span class="gl-cnt" id="ghLeadCnt" hidden></span></button></div>
+        <div id="ghPipe">
         <div class="gh-head">
           <div><h2>Ghost — Prospect Pipeline</h2><p class="small" id="ghSub" style="margin:4px 0 0"></p></div>
           <div class="gh-ctl">
@@ -1019,6 +1061,16 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
         <div class="gh-bottom">
           <div class="gh-pane"><h3>Activity log <span><button type="button" class="gh-pill on" data-f="all">All</button><button type="button" class="gh-pill" data-f="call">Calls</button><button type="button" class="gh-pill" data-f="email">Emails</button><button type="button" class="gh-pill" data-f="meeting">Meetings</button></span></h3><div class="gh-feed" id="ghFeed"></div></div>
           <div class="gh-pane"><h3>Follow-up reminders</h3><div class="gh-rem" id="ghRem"></div></div>
+        </div>
+        </div>
+        <div id="ghLeadsView" hidden>
+          <div class="gh-head">
+            <div><a href="#" class="gl-back" id="glBack">&larr; Back to pipeline (Board / List)</a><h2>Ghost — Suggested Leads</h2><p class="small" style="margin:4px 0 0">Multi-site companies matched to your lead preferences. One card per company, with the people who decide on maintenance.</p></div>
+            <div class="gh-ctl"><select id="glStaff" aria-label="Whose leads" hidden></select><button type="button" class="gh-btn g" id="glPrefsBtn">Lead preferences</button><button type="button" class="gh-btn" id="glRun">Run now</button></div>
+          </div>
+          <div class="gl-tabs" id="glTabs"></div>
+          <div id="glBar"></div>
+          <div id="glList"></div>
         </div>
       </div>
     </div>
@@ -5871,8 +5923,9 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
     setHash('#ghost');
     view('viewGhost');
     try { gh.d = await api('/staff/ghost'); } catch (e) { flash(e.message, false); return; }
-    if (!loadGhost.init) { loadGhost.init = true; gh.owner = gh.d.isMgr ? 'all' : 'mine'; }
+    if (!loadGhost.init) { loadGhost.init = true; gh.owner = gh.d.isMgr ? 'all' : 'mine'; gh.mode = 'pipe'; }
     ghDraw();
+    glCount();
   }
   function ghVisible() {
     var d = gh.d, q = gh.q.trim().toLowerCase();
@@ -6147,6 +6200,202 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
   $('ghTagsBtn').onclick = function () { var b = $('ghTagsBox'); b.hidden = !b.hidden; if (!b.hidden) ghTagsDraw(); };
   Array.prototype.forEach.call(document.querySelectorAll('#viewGhost .gh-pill'), function (b) { b.onclick = function () { gh.feed = b.dataset.f; Array.prototype.forEach.call(document.querySelectorAll('#viewGhost .gh-pill'), function (x) { x.classList.toggle('on', x === b); }); ghDraw(); }; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ghClose(); });
+
+  // ---- Ghost: suggested leads (v122). An intake queue inside Ghost, not a third pipeline layout. ----
+  var gl = { status: 'ready', d: null, staffId: null, dis: {}, timer: null };
+  var GL_REASON = { too_small: 'Too small', wrong_industry: 'Wrong industry', already_talking: 'Already talking to them', self_performs: 'Self-performs maintenance', other: 'Other', giant: 'National giant (auto)' };
+  function ghMode(m) {
+    gh.mode = m;
+    $('ghModePipe').className = m === 'pipe' ? 'on' : ''; $('ghModeLeads').className = m === 'leads' ? 'on' : '';
+    $('ghPipe').hidden = m !== 'pipe'; $('ghLeadsView').hidden = m !== 'leads';
+    if (m === 'leads') loadLeads(); else if (gl.timer) { clearTimeout(gl.timer); gl.timer = null; }
+  }
+  async function glCount() {
+    try { var r = await api('/staff/ghost-leads/count'); var e = $('ghLeadCnt'); e.textContent = r.ready > 99 ? '99+' : r.ready; e.hidden = !(r.ready > 0); } catch (e) { }
+  }
+  async function loadLeads() {
+    var q = '/staff/ghost-leads?status=' + gl.status + (gl.staffId ? '&staffId=' + encodeURIComponent(gl.staffId) : '');
+    try { gl.d = await api(q); } catch (e) { flash(e.message, false); return; }
+    glDraw();
+    if (!gl.staffId || gl.staffId === gl.d.me.id) { var e = $('ghLeadCnt'); e.textContent = gl.d.counts.ready; e.hidden = !(gl.d.counts.ready > 0); }
+    if (gl.timer) clearTimeout(gl.timer);
+    var busy = gl.d.running || gl.d.leads.some(function (l) { return l.contacts.some(function (c) { return c.searching; }); });
+    if (busy) gl.timer = setTimeout(function () { if (gh.mode === 'leads' && !$('viewGhost').hidden) loadLeads(); }, 45000);
+  }
+  function glNewsUrl(name) { return 'https://news.google.com/search?q=' + encodeURIComponent('"' + name + '"'); }
+  function glDomain(u) { return String(u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, ''); }
+  function glA(href, text, cls) { var a = ghEl('a', cls || '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; }
+  async function glPost(path, b, okMsg) { try { var r = await api(path, 'POST', b || {}); if (okMsg) flash(okMsg, true); await loadLeads(); return r; } catch (e) { flash(e.message, false); return null; } }
+  function glDraw() {
+    var d = gl.d;
+    var ss = $('glStaff'); ss.hidden = !d.isMgr; clear(ss);
+    if (d.isMgr) d.team.forEach(function (t) { var o = document.createElement('option'); o.value = t.id; o.textContent = t.id === d.me.id ? 'My leads' : t.name; ss.appendChild(o); });
+    ss.value = d.staffId;
+    $('glRun').disabled = !d.configured || !d.prefsSaved || d.running || !d.manualAvailable;
+    $('glRun').title = !d.manualAvailable ? 'Run now is once a day' : d.running ? 'A search is already running' : '';
+    var tb = $('glTabs'); clear(tb);
+    [['ready', 'Ready to work'], ['research', 'Needs research'], ['dismissed', 'Dismissed']].forEach(function (t) {
+      var b = ghEl('button', d.status === t[0] ? 'on' : '', t[1] + (t[0] !== 'dismissed' ? ' (' + (d.counts[t[0]] || 0) + ')' : '')); b.type = 'button';
+      b.onclick = function () { gl.status = t[0]; loadLeads(); }; tb.appendChild(b);
+    });
+    var bar = $('glBar'); clear(bar);
+    var bx = ghEl('div', 'gl-bar'), left = ghEl('span');
+    if (!d.configured) left.textContent = 'The lead search isn\u2019t connected yet. The Owner adds the APIFY_TOKEN app setting in Azure, then searches run weeknights around 1 AM.';
+    else if (!d.prefsSaved) { left.textContent = 'Set your lead preferences (industries, areas, minimum locations) to start getting leads.'; }
+    else if (d.running) left.textContent = 'Searching now\u2026 New leads usually show up in 10\u201330 minutes. This page refreshes on its own.';
+    else if (d.lastRun) {
+      var r = d.lastRun;
+      if (r.phase === 'failed') { left.appendChild(ghEl('b', null, 'Last run didn\u2019t finish: ')); left.appendChild(document.createTextNode(r.error || 'unknown error')); }
+      else { left.appendChild(ghEl('b', null, 'Last run: ')); left.appendChild(document.createTextNode(ghWhen(r.finishedAt || r.startedAt) + (r.area ? ' \u00b7 ' + r.area : '') + ' \u00b7 ' + r.checked + ' places checked \u00b7 ' + r.ready + ' ready, ' + r.research + ' need research, ' + r.skipped + ' skipped (already in Ghost, customers, dismissed or national giants)')); }
+    } else left.textContent = 'No searches yet. The first one runs tonight around 1 AM, or use Run now.';
+    bx.appendChild(left);
+    var right = ghEl('span', 'small'); right.textContent = d.manualAvailable ? 'Run now available' : 'Run now used today'; bx.appendChild(right);
+    if (!d.prefsSaved && d.configured) { var pb = ghBtn('Set lead preferences', 'sm', glPrefs); bx.appendChild(pb); }
+    bar.appendChild(bx);
+    var box = $('glList'); clear(box);
+    if (!d.leads.length) { box.appendChild(ghEl('div', 'gl-empty', d.status === 'ready' ? 'No leads ready right now. New ones arrive after each nightly search.' : d.status === 'research' ? 'Nothing needs research.' : 'No dismissed leads.')); return; }
+    if (d.status === 'dismissed') { d.leads.forEach(function (l) { box.appendChild(glDismissedRow(l)); }); return; }
+    var g = ghEl('div', 'gl-grid'); d.leads.forEach(function (l) { g.appendChild(glCard(l)); }); box.appendChild(g);
+  }
+  function glDismissedRow(l) {
+    var r = ghEl('div', 'gl-row'), left = ghEl('span');
+    left.appendChild(ghEl('b', null, l.company));
+    left.appendChild(document.createTextNode('  \u00b7 ' + l.locations + ' locations \u00b7 ' + (GL_REASON[l.dismissReason] || l.dismissReason || '') + (l.dismissNote ? ' \u2014 ' + l.dismissNote : '')));
+    r.appendChild(left);
+    r.appendChild(ghBtn('Restore', 'g sm', function () { glPost('/staff/ghost-leads/' + l.id + '/restore', {}, 'Restored.'); }));
+    return r;
+  }
+  function glOwnChip(o) {
+    if (o === 'franchise') return ghEl('span', 'gl-chip fr', 'Likely franchise: target owner groups');
+    if (o === 'corporate') return ghEl('span', 'gl-chip co', 'Corporate-owned: target facilities team');
+    return ghEl('span', 'gl-chip', 'Ownership unclear');
+  }
+  function glCard(l) {
+    var c = ghEl('div', 'gl-card');
+    var t = ghEl('div', 'gl-t'); t.appendChild(ghEl('b', null, l.company)); if (l.tag) t.appendChild(ghEl('span', 'gl-chip', l.tag)); c.appendChild(t);
+    var ch = ghEl('div', 'gl-chips'); ch.appendChild(ghEl('span', 'gl-chip', l.locations + ' locations found'));
+    if (l.markets.length) ch.appendChild(ghEl('span', 'gl-chip', l.markets.slice(0, 3).join(' \u00b7 ')));
+    ch.appendChild(glOwnChip(l.ownership)); c.appendChild(ch);
+    var m = ghEl('div', 'gl-meta');
+    var bits = [];
+    if (l.hq) bits.push('HQ: ' + l.hq);
+    if (l.employeeCount) bits.push(l.employeeCount.toLocaleString('en-US') + ' on LinkedIn');
+    if (l.rating) bits.push('Google rating ' + l.rating + ' avg');
+    m.appendChild(document.createTextNode(bits.join(' \u00b7 ') + (bits.length ? ' \u00b7 ' : '')));
+    if (l.website) { m.appendChild(glA(l.website, glDomain(l.website))); m.appendChild(document.createTextNode(' \u00b7 ')); }
+    if (l.linkedinUrl) { m.appendChild(glA(l.linkedinUrl, 'LinkedIn page')); m.appendChild(document.createTextNode(' \u00b7 ')); }
+    m.appendChild(glA(glNewsUrl(l.company), 'News \u2197')); c.appendChild(m);
+    if (l.status === 'ready') {
+      var sec = ghEl('div', 'gl-sec'); sec.appendChild(document.createTextNode('Decision makers')); sec.appendChild(ghEl('span', 'small', 'from LinkedIn')); c.appendChild(sec);
+      l.contacts.forEach(function (p) { c.appendChild(glPerson(p)); });
+    } else {
+      var rn = ghEl('div', 'gl-why'); rn.textContent = (l.researchNote || 'No facilities or operations contact found') + '. Do a little digging, search again, or claim it anyway.'; c.appendChild(rn);
+    }
+    if (l.why) c.appendChild(ghEl('div', 'gl-why', 'Why it matched: ' + l.why));
+    c.appendChild(glNotes(l));
+    var a = ghEl('div', 'gl-acts');
+    a.appendChild(ghBtn(l.status === 'ready' ? 'Claim \u2192 add to my pipeline' : 'Claim anyway', '', function () { glClaim(l); }));
+    a.appendChild(ghBtn('Dismiss', 'g', function () { gl.dis[l.id] = !gl.dis[l.id]; glDraw(); }));
+    if (l.status === 'research' || !l.contacts.length) a.appendChild(ghBtn('Search people again', 'g', function () { glPost('/staff/ghost-leads/' + l.id + '/research', {}, 'Searching LinkedIn again. Check back in a few minutes.'); }));
+    c.appendChild(a);
+    if (gl.dis[l.id]) c.appendChild(glDismissBox(l));
+    return c;
+  }
+  function glPerson(p) {
+    var row = ghEl('div', 'gl-p'), left = ghEl('span');
+    left.appendChild(document.createTextNode(p.name));
+    var st = p.emailStatus === 'valid' ? ['v', 'VERIFIED'] : p.emailStatus === 'wrong' ? ['w', 'EMAIL WRONG'] : ['u', 'UNVERIFIED'];
+    left.appendChild(ghEl('span', 'gl-badge ' + st[0], st[1]));
+    if (p.title) left.appendChild(ghEl('small', null, p.title));
+    if (p.emailStatus === 'valid' && p.verifiedBy) left.appendChild(ghEl('small', null, 'Email verified by ' + p.verifiedBy + (p.verifiedAt ? ', ' + ghWhen(p.verifiedAt) : '')));
+    row.appendChild(left);
+    var acts = ghEl('span', 'acts');
+    if (p.linkedinUrl) acts.appendChild(glA(p.linkedinUrl, 'LinkedIn \u2197', 'gl-in'));
+    if (p.searching) acts.appendChild(ghEl('span', 'small', 'Finding email\u2026'));
+    else if (!p.email) {
+      if (p.emailSource === 'none') acts.appendChild(ghEl('span', 'small', 'No email found'));
+      acts.appendChild(ghBtn(p.emailSource === 'none' ? 'Try again' : 'Find email', 'g sm', function () { glPost('/staff/ghost-leads/contacts/' + p.id + '/find-email', {}, 'Looking up the email. It shows here in a few minutes.'); }));
+    } else {
+      var em = ghEl('span', 'gl-em' + (p.emailStatus === 'wrong' ? ' x' : p.emailSource === 'guessed' ? ' g' : ''), p.email); acts.appendChild(em);
+      acts.appendChild(ghEl('span', 'gl-src', p.emailSource === 'guessed' ? 'Guessed pattern' : 'Found'));
+      if (p.emailStatus !== 'wrong') acts.appendChild(ghBtn('Copy', 'g sm', function () { try { navigator.clipboard.writeText(p.email); flash('Copied ' + p.email, true); } catch (e) { flash('Copy didn\u2019t work; select the email and copy it.', false); } }));
+      if (p.emailStatus === 'unverified') {
+        acts.appendChild(ghBtn('Mark valid', 'sm', function () { glPost('/staff/ghost-leads/contacts/' + p.id + '/verify', { status: 'valid' }, 'Marked valid.'); }));
+        acts.appendChild(ghBtn('Mark wrong', 'g sm', function () { glPost('/staff/ghost-leads/contacts/' + p.id + '/verify', { status: 'wrong' }, 'Marked wrong.'); }));
+      } else acts.appendChild(ghBtn('Undo', 'g sm', function () { glPost('/staff/ghost-leads/contacts/' + p.id + '/verify', { status: 'unverified' }); }));
+    }
+    row.appendChild(acts);
+    return row;
+  }
+  function glNotes(l) {
+    var w = ghEl('div', 'gl-notes');
+    var sec = ghEl('div', 'gl-sec'); sec.style.border = '0'; sec.style.margin = '0'; sec.appendChild(document.createTextNode('Notes')); sec.appendChild(ghEl('span', 'small', String(l.notes.length))); w.appendChild(sec);
+    l.notes.forEach(function (n) { var x = ghEl('div', 'gl-n', n.body); x.appendChild(ghEl('small', null, (n.by || '') + ' \u00b7 ' + ghWhen(n.at))); w.appendChild(x); });
+    var add = ghEl('div', 'gl-nadd'), inp = document.createElement('input'); inp.setAttribute('aria-label', 'Add a note for ' + l.company); inp.maxLength = 1000;
+    var sv = ghBtn('Save note', 'g sm', async function () { if (inp.value.trim().length < 2) return flash('Write a note first.', false); await glPost('/staff/ghost-leads/' + l.id + '/notes', { body: inp.value }, 'Note saved.'); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') sv.click(); });
+    add.appendChild(inp); add.appendChild(sv); w.appendChild(add);
+    return w;
+  }
+  function glDismissBox(l) {
+    var b = ghEl('div', 'gl-dis'), pick = ghEl('div', 'gl-pick'), chosen = null;
+    b.appendChild(ghEl('span', 'gh-l', 'Why dismiss?'));
+    (gl.d.dismissReasons || []).forEach(function (k) { var x = ghEl('button', '', GL_REASON[k] || k); x.type = 'button'; x.onclick = function () { chosen = k; Array.prototype.forEach.call(pick.children, function (y) { y.className = ''; }); x.className = 'on'; }; pick.appendChild(x); });
+    b.appendChild(pick);
+    var note = document.createElement('input'); note.className = 'gh-in'; note.style.marginTop = '8px'; note.maxLength = 500; note.setAttribute('aria-label', 'Note (optional)');
+    var nl = ghEl('span', 'gh-l', 'Note (optional)'); nl.style.marginTop = '8px'; b.appendChild(nl); b.appendChild(note);
+    var a = ghEl('div', 'gl-acts');
+    a.appendChild(ghBtn('Dismiss', 'sm', async function () { if (!chosen) return flash('Pick a reason.', false); gl.dis[l.id] = false; await glPost('/staff/ghost-leads/' + l.id + '/dismiss', { reason: chosen, note: note.value }, 'Dismissed. It won\u2019t come back.'); }));
+    a.appendChild(ghBtn('Cancel', 'g sm', function () { gl.dis[l.id] = false; glDraw(); }));
+    b.appendChild(a);
+    return b;
+  }
+  async function glClaim(l) {
+    var owner = gl.d.staffId === gl.d.me.id ? 'your' : 'this AE\u2019s';
+    if (!window.confirm('Add ' + l.company + ' to ' + owner + ' pipeline as a new prospect (Contacted)? Contacts and notes come with it.')) return;
+    var r = await glPost('/staff/ghost-leads/' + l.id + '/claim', {}, l.company + ' is in the pipeline.');
+    if (r && r.prospectId) { glCount(); ghMode('pipe'); await loadGhost(); ghOpen(r.prospectId); }
+  }
+  async function glPrefs() {
+    var q = '/staff/ghost-leads/prefs' + (gl.staffId ? '?staffId=' + encodeURIComponent(gl.staffId) : '');
+    var r; try { r = await api(q); } catch (e) { flash(e.message, false); return; }
+    var p = r.prefs;
+    var b = ghShell('Lead preferences', 'What the nightly search looks for' + (gl.d && gl.d.staffId !== gl.d.me.id ? ' \u00b7 ' + ((gl.d.team.find(function (t) { return t.id === gl.d.staffId; }) || {}).name || '') : ''));
+    var sel = { tags: p.tagIds.slice(), titles: p.titles.slice() };
+    function toggles(label, items, key) {
+      b.appendChild(ghEl('span', 'gh-l', label)); var w = ghEl('div', 'gl-pick'); w.style.marginBottom = '12px';
+      items.forEach(function (it) { var x = ghEl('button', sel[key].indexOf(it.id) >= 0 ? 'on' : '', it.label); x.type = 'button'; x.onclick = function () { var i = sel[key].indexOf(it.id); if (i >= 0) sel[key].splice(i, 1); else sel[key].push(it.id); x.className = i >= 0 ? '' : 'on'; }; w.appendChild(x); });
+      b.appendChild(w);
+    }
+    toggles('Industries', r.tags.map(function (t) { return { id: t.id, label: t.name }; }), 'tags');
+    b.appendChild(ghEl('span', 'gh-l', 'Areas (one per line, like "Cincinnati, OH")'));
+    var areas = document.createElement('textarea'); areas.className = 'gh-ta'; areas.value = p.areas.join('\n'); b.appendChild(areas);
+    var g2 = ghEl('div', 'gh-g2'); g2.style.marginTop = '10px'; b.appendChild(g2);
+    var minL = ghField(g2, 'Minimum locations', ghInput('number', p.minLocations)); minL.min = 2; minL.max = 50;
+    var maxN = ghField(g2, 'Leads per night (max)', ghInput('number', p.maxPerNight)); maxN.min = 1; maxN.max = 40;
+    var kwWrap = ghEl('div', 'gh-g2'); kwWrap.style.gridTemplateColumns = '1fr'; kwWrap.style.marginTop = '10px'; b.appendChild(kwWrap); var kw = ghField(kwWrap, 'Extra search keywords (optional, comma separated)', ghInput('text', p.keywords));
+    var tdiv = ghEl('div'); tdiv.style.marginTop = '12px'; b.appendChild(tdiv);
+    toggles('Decision-maker titles to look for', r.titleGroups.map(function (t) { return { id: t.key, label: t.label }; }), 'titles');
+    function check(label, on) { var l = ghEl('label'); l.style.display = 'block'; l.style.margin = '6px 0'; var c = ghInput('checkbox'); c.checked = on; c.style.width = 'auto'; l.appendChild(c); l.appendChild(document.createTextNode(' ' + label)); b.appendChild(l); return c; }
+    var giants = check('Skip national giants (10,000+ employees on LinkedIn)', p.skipGiants);
+    var on = check('Run my lead search weeknights', p.enabled);
+    b.appendChild(ghEl('div', 'gh-note', 'Each run searches one of your areas (taking turns) and checks up to ' + r.placesPerRun + ' Google Maps places. Store counts add up night after night, so a chain shows up once enough of its locations have been seen. Companies already in Ghost, current customers and anything dismissed are skipped. Contacts stay Unverified until you mark them.'));
+    var sv = ghBtn('Save preferences', '', async function () {
+      var body = { staffId: gl.staffId || undefined, tagIds: sel.tags, titles: sel.titles, areas: areas.value.split(/\n|;/).map(function (x) { return x.trim(); }).filter(Boolean),
+        minLocations: Number(minL.value), maxPerNight: Number(maxN.value), keywords: kw.value, skipGiants: giants.checked, enabled: on.checked };
+      try { await api('/staff/ghost-leads/prefs' + (gl.staffId ? '?staffId=' + encodeURIComponent(gl.staffId) : ''), 'POST', body); flash('Lead preferences saved.', true); ghClose(); loadLeads(); } catch (e) { flash(e.message, false); }
+    });
+    sv.style.marginTop = '14px'; sv.style.width = '100%'; b.appendChild(sv);
+  }
+  $('ghModePipe').onclick = function () { ghMode('pipe'); };
+  $('ghModeLeads').onclick = function () { ghMode('leads'); };
+  $('glBack').onclick = function (e) { e.preventDefault(); ghMode('pipe'); };
+  $('glPrefsBtn').onclick = glPrefs;
+  $('glStaff').onchange = function () { gl.staffId = $('glStaff').value; loadLeads(); };
+  $('glRun').onclick = async function () {
+    if (!window.confirm('Start a lead search now? New leads usually show up in 10\u201330 minutes. Run now is once a day.')) return;
+    await glPost('/staff/ghost-leads/run' + (gl.staffId ? '?staffId=' + encodeURIComponent(gl.staffId) : ''), {}, 'Lead search started.');
+  };
 
   // ---- start ----
   async function enter(acct) {
