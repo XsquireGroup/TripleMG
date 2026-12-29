@@ -445,6 +445,73 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
 .hr-pill.completed { color:#1e6b34; border-color:#1e6b34; background:#fff; } .hr-pill.offer_signed { color:#1f4e8c; border-color:#1f4e8c; background:#fff; }
 .hr-pill.viewed, .hr-pill.sent { color:#8a5a00; border-color:#c58a12; background:#fff7e6; } .hr-pill.canceled { color:var(--steel); }
 @media (max-width:760px) { .hr-grid { grid-template-columns:1fr 1fr; } .hr-docs { grid-template-columns:1fr; } }
+/* ---- Ghost: prospect pipeline (v120) ---- */
+.gh-head { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; }
+.gh-head h2 { margin:0; }
+.gh-ctl { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.gh-search { border:2px solid var(--ink); background:#fff; padding:9px 12px; font:inherit; font-size:14px; width:300px; }
+.gh-ctl select { padding:9px 8px; border:1px solid var(--border); font:inherit; font-size:13px; background:#fff; }
+.gh-seg { display:inline-flex; border:1px solid var(--ink); }
+.gh-seg button { padding:8px 13px; font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:.06em; text-transform:uppercase; font-weight:600; border:0; background:#fff; cursor:pointer; }
+.gh-seg button.on { background:var(--ink); color:#fff; }
+.gh-btn { padding:9px 14px; border:1px solid var(--red); background:var(--red); color:#fff; font-family:'Oswald',sans-serif; letter-spacing:.06em; text-transform:uppercase; font-weight:600; font-size:13px; cursor:pointer; }
+.gh-btn.g { background:#fff; color:var(--ink); border-color:var(--ink); }
+.gh-btn.sm { padding:5px 10px; font-size:11px; }
+.gh-kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:14px; }
+.gh-k { background:#fff; border:1px solid var(--border); padding:12px 14px; }
+.gh-k span { display:block; font-size:11px; font-weight:600; color:var(--steel); letter-spacing:.05em; text-transform:uppercase; }
+.gh-k b { display:block; font-family:'Oswald',sans-serif; font-size:23px; margin-top:4px; font-variant-numeric:tabular-nums; }
+.gh-k i { font-style:normal; font-size:12px; color:var(--steel); }
+.gh-k.red { border-top:4px solid var(--red); }
+.gh-dot { color:var(--red); }
+.gh-stagebar { display:grid; grid-template-columns:repeat(4,1fr); margin:14px 0 6px; }
+.gh-stagebar div { background:#fff; border:1px solid var(--border); padding:9px 12px; font-family:'Oswald',sans-serif; font-weight:600; letter-spacing:.06em; font-size:13px; text-transform:uppercase; display:flex; justify-content:space-between; gap:6px; }
+.gh-stagebar div b { font-family:Inter,sans-serif; font-size:12px; color:var(--steel); }
+.gh-stagebar div.won { background:var(--red); color:#fff; border-color:var(--red); } .gh-stagebar div.won b { color:#fff; }
+.gh-board { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.gh-col { background:#ebe8e1; padding:8px; min-height:220px; }
+.gh-col.drop { outline:2px dashed var(--red); }
+.gh-card { background:#fff; border:1px solid var(--border); padding:10px 12px; margin-bottom:8px; font-size:13px; cursor:pointer; }
+.gh-card .t { display:flex; justify-content:space-between; gap:8px; font-weight:700; font-size:14px; }
+.gh-card .t span { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.gh-card .m { color:var(--steel); font-size:12px; margin:3px 0 6px; }
+.gh-card .row { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+.gh-card.lock { opacity:.72; cursor:default; } .gh-card.stale { border-left:4px solid #c58a12; }
+.gh-prog { display:flex; gap:3px; margin:6px 0 8px; } .gh-prog i { flex:1; height:4px; background:var(--border); } .gh-prog i.on { background:var(--red); }
+.gh-tag { display:inline-block; font-size:11px; font-weight:600; padding:2px 7px; background:var(--concrete); border:1px solid var(--border); }
+.gh-av { display:inline-block; min-width:24px; height:24px; border-radius:12px; background:var(--ink); color:#fff; font-size:10px; font-weight:700; text-align:center; line-height:24px; padding:0 4px; }
+.gh-lk { font-size:11px; font-weight:600; color:#8a5a00; background:#fff7e6; border:1px solid #c58a12; padding:2px 6px; }
+.gh-bottom { display:grid; grid-template-columns:1.2fr 1fr; gap:10px; margin-top:12px; }
+.gh-pane { background:#fff; border:1px solid var(--border); padding:14px 16px; }
+.gh-pane h3 { font-size:14px; margin:0 0 8px; text-transform:uppercase; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.gh-feed > div, .gh-rem > div { display:flex; justify-content:space-between; gap:10px; border-bottom:1px solid var(--border); padding:8px 0; font-size:13px; }
+.gh-feed small, .gh-rem small { color:var(--steel); display:block; }
+.gh-pill { font-size:11px; padding:3px 9px; border:1px solid var(--border); font-weight:600; background:#fff; cursor:pointer; margin-left:3px; }
+.gh-pill.on { background:var(--red); color:#fff; border-color:var(--red); }
+.gh-over { color:var(--red); font-weight:600; }
+.gh-appr { background:#fff; border:1px solid var(--border); border-top:5px solid var(--red); padding:12px 16px; margin-top:14px; }
+.gh-appr > div { display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid var(--border); padding:8px 0; font-size:13px; flex-wrap:wrap; }
+.gh-shade { position:fixed; inset:0; background:rgba(0,0,0,.25); z-index:900; }
+.gh-drawer { position:fixed; top:0; right:0; bottom:0; width:540px; max-width:100%; background:#fff; z-index:901; overflow-y:auto; box-shadow:-8px 0 30px rgba(0,0,0,.15); }
+.gh-dh { background:#000; color:#fff; padding:16px 18px; border-bottom:4px solid var(--red); display:flex; justify-content:space-between; gap:10px; }
+.gh-dh h3 { color:#fff; font-size:20px; margin:0; } .gh-dh p { margin:4px 0 0; font-size:12px; opacity:.8; }
+.gh-dh button { background:none; border:0; color:#fff; font-size:22px; cursor:pointer; }
+.gh-db { padding:16px 18px 40px; font-size:13px; }
+.gh-step { display:flex; margin:2px 0 6px; } .gh-step div { flex:1; text-align:center; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:9px 2px; background:var(--concrete); border:1px solid var(--border); color:var(--steel); }
+.gh-step div.done { background:#fff; color:var(--ink); border-bottom:3px solid var(--red); } .gh-step div.cur { background:var(--red); color:#fff; border-color:var(--red); }
+.gh-sec { font-family:'Oswald',sans-serif; font-size:13px; letter-spacing:.06em; text-transform:uppercase; font-weight:600; margin:16px 0 6px; border-bottom:2px solid var(--ink); padding-bottom:3px; display:flex; justify-content:space-between; align-items:center; }
+.gh-g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; }
+.gh-g2 label, .gh-l { display:block; font-size:10.5px; font-weight:600; color:var(--steel); text-transform:uppercase; letter-spacing:.05em; margin-bottom:3px; }
+.gh-g2 input, .gh-g2 select, .gh-in, .gh-ta { width:100%; padding:8px; border:1px solid var(--border); font:inherit; font-size:13px; box-sizing:border-box; background:#fff; }
+.gh-ta { min-height:64px; }
+.gh-li { border-bottom:1px solid var(--border); padding:7px 0; display:flex; justify-content:space-between; gap:8px; } .gh-li small { color:var(--steel); display:block; }
+.gh-qa { display:flex; gap:6px; margin-top:6px; } .gh-qa button { flex:1; border:1px solid var(--ink); background:#fff; padding:7px; font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:.06em; text-transform:uppercase; font-weight:600; cursor:pointer; }
+.gh-qa button.on { background:var(--ink); color:#fff; }
+.gh-note { background:var(--concrete); border-left:5px solid var(--red); padding:10px 12px; font-size:12.5px; margin-top:10px; }
+.gh-tags { background:#fff; border:1px solid var(--border); padding:12px 16px; margin-top:12px; }
+.gh-tags .gh-tag { margin:3px 4px 3px 0; padding:4px 9px; font-size:12px; }
+.gh-tags .gh-tag button { border:0; background:none; cursor:pointer; color:var(--steel); font-weight:700; margin-left:4px; }
+@media (max-width:900px) { .gh-kpis { grid-template-columns:1fr 1fr; } .gh-board, .gh-stagebar { grid-template-columns:1fr 1fr; } .gh-bottom { grid-template-columns:1fr; } .gh-search { width:100%; } }
 </style>
 </head>
 <body>
@@ -452,7 +519,7 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
   <img src="tmg-logo.svg" alt="Triple Maintenance Group">
   <button class="linkbtn" id="signOut" hidden>Sign out</button>
 </div></div>
-<div class="bar" id="bar" hidden><div class="wrap"><span class="on" data-tab="tickets">Tickets</span><span data-tab="customers">Customers<i class="cnt" id="cntCust" hidden></i></span><span data-tab="providers">Providers<i class="cnt" id="cntProv" hidden></i></span><span data-tab="team" id="teamTab" hidden>Team</span><span data-tab="reports" id="repTab" hidden>Reports</span><span data-tab="payouts" id="payTab" hidden>Payouts</span><span data-tab="commission" id="commTab" hidden>Commission</span><span data-tab="hr" id="hrTab" hidden>HR</span><span data-tab="arch" id="archTab" hidden>A.R.C.H.</span><span data-tab="announce" id="annTab" hidden>Announcements</span></div></div>
+<div class="bar" id="bar" hidden><div class="wrap"><span class="on" data-tab="tickets">Tickets</span><span data-tab="customers">Customers<i class="cnt" id="cntCust" hidden></i></span><span data-tab="providers">Providers<i class="cnt" id="cntProv" hidden></i></span><span data-tab="team" id="teamTab" hidden>Team</span><span data-tab="reports" id="repTab" hidden>Reports</span><span data-tab="payouts" id="payTab" hidden>Payouts</span><span data-tab="commission" id="commTab" hidden>Commission</span><span data-tab="ghost" id="ghostTab">Ghost</span><span data-tab="hr" id="hrTab" hidden>HR</span><span data-tab="arch" id="archTab" hidden>A.R.C.H.</span><span data-tab="announce" id="annTab" hidden>Announcements</span></div></div>
 
 <div class="wrap">
   <div class="card" id="signedOut" hidden>
@@ -924,6 +991,33 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
               <div><button type="submit" class="btn">Save</button></div>
             </form>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="viewGhost" hidden>
+      <div style="max-width:1240px;margin:0 auto">
+        <div class="gh-head">
+          <div><h2>Ghost — Prospect Pipeline</h2><p class="small" id="ghSub" style="margin:4px 0 0"></p></div>
+          <div class="gh-ctl">
+            <label class="gh-l" for="ghQ" style="margin:0 0 0 2px;align-self:center">Search all prospects</label><input class="gh-search" id="ghQ" aria-label="Search all prospects">
+            <select id="ghOwner" aria-label="Whose prospects"></select>
+            <select id="ghTagF" aria-label="Industry"></select>
+            <div class="gh-seg"><button type="button" id="ghList">List</button><button type="button" id="ghBoardBtn" class="on">Board</button></div>
+            <button type="button" class="gh-btn g" id="ghTagsBtn" hidden>Tags</button>
+            <button type="button" class="gh-btn" id="ghAdd">+ Add prospect</button>
+          </div>
+        </div>
+        <div class="gh-tags" id="ghTagsBox" hidden></div>
+        <div class="gh-appr" id="ghAppr" hidden></div>
+        <div class="gh-kpis" id="ghKpis"></div>
+        <div class="gh-stagebar" id="ghStages"></div>
+        <div class="gh-board" id="ghBoard"></div>
+        <div id="ghListWrap" hidden style="overflow-x:auto;background:#fff;border:1px solid var(--border)"><table class="t" id="ghTable"><thead><tr><th data-k="company">Company</th><th data-k="stage">Stage</th><th data-k="tag">Industry</th><th data-k="yearlySpend" class="cm-num">Yearly spend</th><th data-k="yearlyProfit" class="cm-num">Yearly profit</th><th data-k="expectedClose">Close</th><th data-k="ownerName">Owner</th></tr></thead><tbody></tbody></table></div>
+        <p class="small" style="margin:6px 2px"><a href="#" id="ghLostToggle">Show lost</a></p>
+        <div class="gh-bottom">
+          <div class="gh-pane"><h3>Activity log <span><button type="button" class="gh-pill on" data-f="all">All</button><button type="button" class="gh-pill" data-f="call">Calls</button><button type="button" class="gh-pill" data-f="email">Emails</button><button type="button" class="gh-pill" data-f="meeting">Meetings</button></span></h3><div class="gh-feed" id="ghFeed"></div></div>
+          <div class="gh-pane"><h3>Follow-up reminders</h3><div class="gh-rem" id="ghRem"></div></div>
         </div>
       </div>
     </div>
@@ -2241,6 +2335,7 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
     if (h === '#announcements' && me && me.canAnnounce) return loadAnnounce();
     if (h === '#commission' && me && (isMgr() || me.isAccountExec)) return loadCommission();
     if (h === '#hr' && me && me.canSendOffers) return loadHR();
+    if (h === '#ghost' && me) return loadGhost();
     if ((m = /^#ticket\/([0-9a-fA-F-]{36})$/.exec(h))) return openTicket(m[1]);
     if (h === '#new-ticket') return startWizard();
     return loadTickets();
@@ -2254,9 +2349,9 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
 
   // ---- tabs ----
   function view(name) {
-    ['viewTickets', 'viewWizard', 'viewTicket', 'viewCustomers', 'viewCustomer', 'viewProviders', 'viewProvider', 'viewTeam', 'viewReports', 'viewReportResult', 'viewPayouts', 'viewArch', 'viewAnnounce', 'viewCommission', 'viewHR'].forEach(function (v) { $(v).hidden = true; });
+    ['viewTickets', 'viewWizard', 'viewTicket', 'viewCustomers', 'viewCustomer', 'viewProviders', 'viewProvider', 'viewTeam', 'viewReports', 'viewReportResult', 'viewPayouts', 'viewArch', 'viewAnnounce', 'viewCommission', 'viewHR', 'viewGhost'].forEach(function (v) { $(v).hidden = true; });
     $(name).hidden = false; loadCounts(false);
-    var tab = ({viewTickets:'tickets', viewWizard:'tickets', viewTicket:'tickets', viewProviders:'providers', viewProvider:'providers', viewTeam:'team', viewReports:'reports', viewReportResult:'reports', viewPayouts:'payouts', viewArch:'arch', viewAnnounce:'announce', viewCommission:'commission', viewHR:'hr'})[name] || 'customers';
+    var tab = ({viewTickets:'tickets', viewWizard:'tickets', viewTicket:'tickets', viewProviders:'providers', viewProvider:'providers', viewTeam:'team', viewReports:'reports', viewReportResult:'reports', viewPayouts:'payouts', viewArch:'arch', viewAnnounce:'announce', viewCommission:'commission', viewHR:'hr', viewGhost:'ghost'})[name] || 'customers';
     document.querySelectorAll('.bar span[data-tab]').forEach(function (s) {
       s.className = (s.getAttribute('data-tab') === tab) ? 'on' : '';
     });
@@ -2277,7 +2372,7 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
     s.onclick = function () {
       if (stayToPost()) return;
       var t = s.getAttribute('data-tab');
-      if (t === 'customers') loadCustomers(); else if (t === 'providers') loadProviders(); else if (t === 'team') loadTeam(); else if (t === 'reports') loadReports(); else if (t === 'payouts') loadPayouts(); else if (t === 'arch') loadArch(); else if (t === 'announce') loadAnnounce(); else if (t === 'commission') loadCommission(); else if (t === 'hr') loadHR(); else loadTickets();
+      if (t === 'customers') loadCustomers(); else if (t === 'providers') loadProviders(); else if (t === 'team') loadTeam(); else if (t === 'reports') loadReports(); else if (t === 'payouts') loadPayouts(); else if (t === 'arch') loadArch(); else if (t === 'announce') loadAnnounce(); else if (t === 'commission') loadCommission(); else if (t === 'hr') loadHR(); else if (t === 'ghost') loadGhost(); else loadTickets();
     };
   });
 
@@ -5750,6 +5845,300 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
     } catch (e) { flash(e.message, false); }
   };
 
+  // ---- Ghost: prospect pipeline (v120). Everyone searches all prospects; only the owner (or a manager) can work one. ----
+  var gh = { d: null, view: 'board', owner: 'mine', tag: '', q: '', lost: false, feed: 'all', sort: 'company', dir: 1 };
+  var GH_STAGES = ['contacted', 'meeting', 'proposal', 'won'], GH_LBL = { contacted: 'Contacted', meeting: 'Meeting', proposal: 'Proposal', won: 'Won', lost: 'Lost' };
+  var GH_LOST = { price: 'Price', competitor: 'Went with a competitor', no_response: 'No response', timing: 'Timing', not_a_fit: 'Not a fit', other: 'Other' };
+  var GH_ICON = { call: '📞', email: '✉️', meeting: '🤝', note: '📝', stage: '➜' };
+  function ghMoney(n) { if (n == null) return '—'; return '$' + Math.round(Number(n)).toLocaleString('en-US'); }
+  function ghK(n) { n = Number(n || 0); return n >= 1000 ? '$' + Math.round(n / 1000) + 'K' : '$' + Math.round(n); }
+  function ghIni(n) { return String(n || '?').split(/\s+/).map(function (x) { return x[0] || ''; }).join('').slice(0, 3).toUpperCase(); }
+  function ghDate(d) { if (!d) return ''; var p = String(d).slice(0, 10).split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }); }
+  function ghWhen(d) { var x = new Date(d), now = new Date(), t = x.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); if (x.toDateString() === now.toDateString()) return 'Today ' + t; var y = new Date(now); y.setDate(now.getDate() - 1); if (x.toDateString() === y.toDateString()) return 'Yesterday ' + t; return x.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' ' + t; }
+  function ghToday() { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
+  function ghEl(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function ghBtn(label, cls, fn) { var b = ghEl('button', 'gh-btn ' + (cls || ''), label); b.type = 'button'; b.onclick = fn; return b; }
+  async function loadGhost(keepDrawer) {
+    setHash('#ghost');
+    view('viewGhost');
+    try { gh.d = await api('/staff/ghost'); } catch (e) { flash(e.message, false); return; }
+    if (!loadGhost.init) { loadGhost.init = true; gh.owner = gh.d.isMgr ? 'all' : 'mine'; }
+    ghDraw();
+  }
+  function ghVisible() {
+    var d = gh.d, q = gh.q.trim().toLowerCase();
+    return d.prospects.filter(function (p) {
+      if (q) return p.company.toLowerCase().indexOf(q) >= 0; // a search always covers every prospect, so AEs see who has it
+      if (!gh.lost && p.stage === 'lost') return false;
+      if (gh.lost && p.stage !== 'lost') return false;
+      if (gh.owner === 'mine' && p.ownerId.toLowerCase() !== d.me.id.toLowerCase()) return false;
+      if (gh.owner !== 'mine' && gh.owner !== 'all' && p.ownerId.toLowerCase() !== gh.owner.toLowerCase()) return false;
+      if (gh.tag && p.tagId !== gh.tag) return false;
+      return true;
+    });
+  }
+  function ghDraw() {
+    var d = gh.d;
+    $('ghSub').textContent = (gh.owner === 'mine' ? 'My pipeline · ' + d.me.name : gh.owner === 'all' ? 'All Account Executives' : 'Pipeline · ' + ((d.team.find(function (t) { return t.id === gh.owner; }) || {}).name || ''));
+    var os = $('ghOwner'); clear(os);
+    [['mine', 'My prospects'], ['all', 'Everyone']].concat(d.team.map(function (t) { return [t.id, t.name]; })).forEach(function (o) { var x = document.createElement('option'); x.value = o[0]; x.textContent = o[1]; os.appendChild(x); });
+    os.value = gh.owner;
+    var ts = $('ghTagF'); clear(ts); var t0 = document.createElement('option'); t0.value = ''; t0.textContent = 'All industries'; ts.appendChild(t0);
+    d.tags.forEach(function (t) { var x = document.createElement('option'); x.value = t.id; x.textContent = t.name; ts.appendChild(x); }); ts.value = gh.tag;
+    $('ghTagsBtn').hidden = !d.isOwner;
+    $('ghLostToggle').textContent = gh.lost ? 'Back to the pipeline' : 'Show lost (' + d.prospects.filter(function (p) { return p.stage === 'lost'; }).length + ')';
+    $('ghBoardBtn').className = gh.view === 'board' ? 'on' : ''; $('ghList').className = gh.view === 'list' ? 'on' : '';
+    // approvals (Owner)
+    var ap = $('ghAppr'); clear(ap); ap.hidden = !(d.isOwner && d.approvals.length);
+    if (!ap.hidden) {
+      var h = ghEl('div'); h.style.borderBottom = '0'; h.appendChild(ghEl('b', null, '🔔 Waiting on your approval: onboarding links (' + d.approvals.length + ')')); ap.appendChild(h);
+      d.approvals.forEach(function (a) {
+        var r = ghEl('div'), l = ghEl('div');
+        l.appendChild(ghEl('b', null, a.company)); l.appendChild(document.createTextNode(' — ' + a.ownerName + ' wants to send the onboarding link to ' + (a.contactName || '') + (a.contactTitle ? ', ' + a.contactTitle : '') + ' (' + (a.contactEmail || '') + ')'));
+        var sm = ghEl('small', null, 'Est. yearly spend ' + ghMoney(a.yearlySpend) + ' · profit ' + ghMoney(a.yearlyProfit) + (a.tag ? ' · ' + a.tag : '')); sm.style.display = 'block'; sm.style.color = 'var(--steel)'; l.appendChild(sm);
+        var b = ghEl('div'); b.style.whiteSpace = 'nowrap';
+        b.appendChild(ghBtn('Approve & send', 'sm', function () { ghDecide(a, true); }));
+        b.appendChild(ghBtn('Edit contact', 'g sm', function () { var n = window.prompt('Contact name', a.contactName || ''); if (n == null) return; var e = window.prompt('Contact email', a.contactEmail || ''); if (e == null) return; ghDecide(a, true, n, e); }));
+        b.appendChild(ghBtn('Decline', 'g sm', function () { var n = window.prompt('Why? (the AE sees this note)', ''); if (n == null) return; ghDecide(a, false, null, null, n); }));
+        r.appendChild(l); r.appendChild(b); ap.appendChild(r);
+      });
+    }
+    // KPIs
+    var k = d.kpis, kb = $('ghKpis'); clear(kb);
+    [['Pipeline — yearly spend', ghMoney(k.pipelineSpend), k.activeDeals + ' active deal' + (k.activeDeals === 1 ? '' : 's')], ['Pipeline — yearly profit', ghMoney(k.pipelineProfit), 'est. at 25% unless entered'],
+      ['Closing this month', ghMoney(k.closingSpend), k.closingCount + ' deal' + (k.closingCount === 1 ? '' : 's') + ' · spend'], ['Won this year', ghMoney(k.wonSpend), k.wonCount + ' account' + (k.wonCount === 1 ? '' : 's') + ' · ' + ghMoney(k.wonProfit) + ' profit'],
+      ['Follow-ups due', String(k.followUps), k.overdue ? k.overdue + ' overdue' : 'nothing overdue']].forEach(function (x, i) {
+      var c = ghEl('div', 'gh-k' + (i === 4 ? ' red' : '')), sp = ghEl('span', null, x[0]);
+      if (i === 4 && k.followUps) { sp.appendChild(document.createTextNode(' ')); sp.appendChild(ghEl('span', 'gh-dot', '●')); sp.lastChild.style.display = 'inline'; }
+      c.appendChild(sp); c.appendChild(ghEl('b', null, x[1])); c.appendChild(ghEl('i', null, x[2])); kb.appendChild(c);
+    });
+    var list = ghVisible();
+    // stage bar
+    var sb = $('ghStages'); clear(sb); sb.hidden = gh.lost && !gh.q;
+    GH_STAGES.forEach(function (st, i) {
+      var inSt = list.filter(function (p) { return p.stage === st; });
+      var c = ghEl('div', st === 'won' ? 'won' : ''); c.appendChild(document.createTextNode(['①', '②', '③', '④'][i] + ' ' + GH_LBL[st]));
+      c.appendChild(ghEl('b', null, inSt.length + ' · ' + ghK(inSt.reduce(function (a, p) { return a + (p.yearlySpend || 0); }, 0)))); sb.appendChild(c);
+    });
+    // board
+    var bd = $('ghBoard'); clear(bd); bd.hidden = gh.view !== 'board'; $('ghListWrap').hidden = gh.view !== 'list';
+    if (gh.view === 'board') {
+      var cols = gh.lost && !gh.q ? ['lost'] : GH_STAGES;
+      bd.style.gridTemplateColumns = cols.length === 1 ? '1fr' : '';
+      cols.forEach(function (st) {
+        var col = ghEl('div', 'gh-col'); col.dataset.stage = st;
+        list.filter(function (p) { return p.stage === st || (gh.q && st === 'won' && p.stage === 'lost'); }).forEach(function (p) { col.appendChild(ghCard(p)); });
+        if (st !== 'lost') {
+          col.addEventListener('dragover', function (e) { e.preventDefault(); col.classList.add('drop'); });
+          col.addEventListener('dragleave', function () { col.classList.remove('drop'); });
+          col.addEventListener('drop', function (e) { e.preventDefault(); col.classList.remove('drop'); var id = e.dataTransfer.getData('text/plain'); var p = gh.d.prospects.find(function (x) { return x.id === id; }); if (p && p.stage !== st) ghStage(p.id, st); });
+        }
+        bd.appendChild(col);
+      });
+    } else ghTableDraw(list);
+    // activity + reminders
+    var fd = $('ghFeed'); clear(fd);
+    var acts = d.activities.filter(function (a) { return gh.feed === 'all' || a.type === gh.feed; });
+    if (!acts.length) fd.appendChild(ghEl('p', 'small', 'No activity yet.'));
+    acts.slice(0, 15).forEach(function (a) {
+      var r = ghEl('div'), l = ghEl('span'); l.style.cursor = 'pointer'; l.onclick = function () { ghOpen(a.prospectId); };
+      l.appendChild(document.createTextNode((GH_ICON[a.type] || '') + ' ' + (a.type === 'stage' ? 'Update' : GH_LBL[a.type] || a.type.charAt(0).toUpperCase() + a.type.slice(1)) + ' — ' + a.company));
+      l.appendChild(ghEl('small', null, a.summary));
+      r.appendChild(l); r.appendChild(ghEl('span', 'small', ghWhen(a.at) + ' · ' + ghIni(a.by))); fd.appendChild(r);
+    });
+    var rm = $('ghRem'); clear(rm); var today = ghToday();
+    if (!d.reminders.length) rm.appendChild(ghEl('p', 'small', 'No follow-ups scheduled.'));
+    d.reminders.forEach(function (x) {
+      var r = ghEl('div'), l = ghEl('span', null, x.title + ' — ' + x.company); l.style.cursor = 'pointer'; l.onclick = function () { ghOpen(x.prospectId); };
+      var sm = ghEl('small', x.due < today ? 'gh-over' : '', (x.due < today ? 'Overdue · ' : x.due === today ? 'Due today · ' : 'Due ') + ghDate(x.due)); l.appendChild(sm);
+      var b = ghEl('span'); b.style.whiteSpace = 'nowrap';
+      b.appendChild(ghBtn('Snooze', 'g sm', async function () { try { await api('/staff/ghost/reminders/' + x.id, 'POST', { action: 'snooze' }); loadGhost(); } catch (e) { flash(e.message, false); } }));
+      b.appendChild(ghBtn('Log', 'sm', function () { ghOpen(x.prospectId, { reminderId: x.id }); }));
+      r.appendChild(l); r.appendChild(b); rm.appendChild(r);
+    });
+  }
+  function ghCard(p) {
+    var c = ghEl('div', 'gh-card'), idx = GH_STAGES.indexOf(p.stage);
+    var stale = !p.locked && p.stage !== 'won' && p.stage !== 'lost' && (Date.now() - new Date(p.lastActivityAt || p.stageChangedAt).getTime()) > 7 * 864e5;
+    if (p.locked) c.classList.add('lock'); if (stale) c.classList.add('stale');
+    var t = ghEl('div', 't'); t.appendChild(ghEl('span', null, p.company)); t.firstChild.style.whiteSpace = 'normal';
+    if (!p.locked) t.appendChild(ghEl('span', null, ghMoney(p.yearlySpend))); c.appendChild(t);
+    var meta = p.locked ? GH_LBL[p.stage] : p.stage === 'lost' ? 'Lost · ' + (GH_LOST[p.lostReason] || '') : p.convertStatus === 'pending' ? '⏳ Onboarding link waiting on Owner approval' : p.customerId ? 'Converted · onboarding sent' : p.convertStatus === 'declined' ? 'Owner declined the onboarding link' :
+      'Profit ' + ghMoney(p.yearlyProfit) + (stale ? ' · No activity ' + Math.floor((Date.now() - new Date(p.lastActivityAt || p.stageChangedAt).getTime()) / 864e5) + ' days' : p.expectedClose ? ' · Close ' + ghDate(p.expectedClose) : '');
+    c.appendChild(ghEl('div', 'm', meta));
+    var pr = ghEl('div', 'gh-prog'); for (var i = 0; i < 4; i++) pr.appendChild(ghEl('i', i <= idx ? 'on' : '')); c.appendChild(pr);
+    var row = ghEl('div', 'row'); row.appendChild(ghEl('span', 'gh-tag', p.tag || 'No industry'));
+    row.appendChild(p.locked ? ghEl('span', 'gh-lk', '🔒 ' + p.ownerName + ' has it') : ghEl('span', 'gh-av', ghIni(p.ownerName))); row.lastChild.title = p.ownerName;
+    c.appendChild(row);
+    if (!p.locked) { c.draggable = p.stage !== 'lost' && !p.customerId && p.convertStatus !== 'pending'; c.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', p.id); }); c.onclick = function () { ghOpen(p.id); }; }
+    else c.onclick = function () { ghLockedNote(p); };
+    return c;
+  }
+  function ghTableDraw(list) {
+    var tb = $('ghTable').tBodies[0]; clear(tb);
+    list = list.slice().sort(function (a, b) { var x = a[gh.sort], y = b[gh.sort]; if (x == null) x = ''; if (y == null) y = ''; return (x > y ? 1 : x < y ? -1 : 0) * gh.dir; });
+    list.forEach(function (p) {
+      var tr = document.createElement('tr'); tr.className = 'row';
+      [p.company, GH_LBL[p.stage], p.tag || '—', p.locked ? '—' : ghMoney(p.yearlySpend), p.locked ? '—' : ghMoney(p.yearlyProfit), p.expectedClose ? ghDate(p.expectedClose) : '—', (p.locked ? '🔒 ' : '') + p.ownerName].forEach(function (v, i) { var c = td(v); if (i === 3 || i === 4) c.className = 'cm-num'; tr.appendChild(c); });
+      tr.onclick = function () { p.locked ? ghLockedNote(p) : ghOpen(p.id); };
+      tb.appendChild(tr);
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#ghTable th'), function (th) { th.style.cursor = 'pointer'; th.onclick = function () { var k = th.dataset.k; gh.dir = gh.sort === k ? -gh.dir : 1; gh.sort = k; ghDraw(); }; });
+  function ghLockedNote(p) { flash('🔒 ' + p.company + ' is ' + p.ownerName + '\u2019s prospect (' + GH_LBL[p.stage] + '). You can see who owns it but can\u2019t edit it or add it again. Ask a manager to reassign it.', false); }
+  async function ghStage(id, st, reason, note) {
+    try { await api('/staff/ghost/' + id + '/stage', 'POST', { stage: st, lostReason: reason, lostNote: note }); await loadGhost(); if (gh.openId === id) ghOpen(id); } catch (e) { flash(e.message, false); }
+  }
+  async function ghDecide(a, approve, name, email, note) {
+    if (approve && !window.confirm('Create ' + a.company + ' as a customer, assign it to ' + a.ownerName + ', and email the onboarding link to ' + (email || a.contactEmail) + '?')) return;
+    try { var r = await api('/staff/ghost/' + a.id + '/convert/decide', 'POST', { approve: approve, name: name || undefined, email: email || undefined, note: note || undefined });
+      flash(approve ? (r.emailed ? 'Approved — onboarding link emailed.' : 'Approved, but the email didn\u2019t send. Use Customers → Onboarding to resend.') : 'Declined.', !!(r.emailed || !approve)); loadGhost(); } catch (e) { flash(e.message, false); }
+  }
+  function ghClose() { var s = document.getElementById('ghShade'), dr = document.getElementById('ghDrawer'); if (s) s.remove(); if (dr) dr.remove(); gh.openId = null; }
+  function ghShell(title, sub) {
+    ghClose();
+    var shade = ghEl('div', 'gh-shade'); shade.id = 'ghShade'; shade.onclick = ghClose; document.body.appendChild(shade);
+    var dr = ghEl('div', 'gh-drawer'); dr.id = 'ghDrawer'; dr.setAttribute('role', 'dialog');
+    var h = ghEl('div', 'gh-dh'), l = ghEl('div'); l.appendChild(ghEl('h3', null, title)); if (sub) l.appendChild(ghEl('p', null, sub));
+    var x = ghEl('button', null, '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = ghClose; h.appendChild(l); h.appendChild(x);
+    var b = ghEl('div', 'gh-db'); dr.appendChild(h); dr.appendChild(b); document.body.appendChild(dr);
+    return b;
+  }
+  function ghField(wrap, label, el) { var d = ghEl('div'); var l = ghEl('label', null, label); d.appendChild(l); d.appendChild(el); wrap.appendChild(d); return el; }
+  function ghInput(type, val) { var i = document.createElement('input'); i.type = type || 'text'; if (val != null) i.value = val; return i; }
+  function ghTagSelect(val) { var s = document.createElement('select'); var o = document.createElement('option'); o.value = ''; o.textContent = 'Pick an industry'; s.appendChild(o); gh.d.tags.forEach(function (t) { var x = document.createElement('option'); x.value = t.id; x.textContent = t.name; s.appendChild(x); }); s.value = val || ''; return s; }
+  function ghAddForm() {
+    var b = ghShell('Add prospect', 'Search first — a company can only be in Ghost once.');
+    var g = ghEl('div', 'gh-g2'); b.appendChild(g);
+    var co = ghField(g, 'Company', ghInput('text', gh.q)); var tag = ghField(g, 'Industry', ghTagSelect(''));
+    var sp = ghField(g, 'Est. yearly spend ($)', ghInput('number')); var pf = ghField(g, 'Est. yearly profit ($, blank = 25%)', ghInput('number'));
+    var cl = ghField(g, 'Expected close', ghInput('date')); var sn = ghField(g, 'Sites (e.g. 40 stores · OH, KY)', ghInput('text'));
+    var own = null;
+    if (gh.d.isMgr) { own = document.createElement('select'); gh.d.team.forEach(function (t) { var x = document.createElement('option'); x.value = t.id; x.textContent = t.name; own.appendChild(x); }); own.value = gh.d.me.id; ghField(g, 'Owner', own); }
+    b.appendChild(ghEl('div', 'gh-sec', 'Main contact (optional)'));
+    var g2 = ghEl('div', 'gh-g2'); b.appendChild(g2);
+    var cn = ghField(g2, 'Name', ghInput('text')), ct = ghField(g2, 'Title', ghInput('text')), ce = ghField(g2, 'Email', ghInput('email')), cp = ghField(g2, 'Phone', ghInput('tel'));
+    var go = ghBtn('Add to Ghost', '', async function () {
+      try {
+        var r = await api('/staff/ghost', 'POST', { company: co.value, tagId: tag.value || null, yearlySpend: sp.value, yearlyProfit: pf.value, expectedClose: cl.value || null, sitesNote: sn.value, ownerId: own ? own.value : undefined, contact: cn.value ? { name: cn.value, title: ct.value, email: ce.value, phone: cp.value } : null });
+        gh.q = ''; $('ghQ').value = ''; await loadGhost(); ghOpen(r.id);
+      } catch (e) { flash(e.message, false); }
+    }); go.style.marginTop = '14px'; go.style.width = '100%'; b.appendChild(go);
+    co.focus();
+  }
+  async function ghOpen(id, opts) {
+    opts = opts || {};
+    var r; try { r = await api('/staff/ghost/' + id); } catch (e) { flash(e.message, false); return; }
+    var p = r.prospect;
+    if (p.locked) return ghLockedNote(p);
+    gh.openId = id;
+    var b = ghShell(p.company, 'Owner: ' + p.ownerName + ' · ' + (p.tag || 'No industry') + (p.createdAt ? ' · Added ' + ghDate(p.createdAt) : ''));
+    // stage tracker
+    var st = ghEl('div', 'gh-step'), idx = GH_STAGES.indexOf(p.stage);
+    GH_STAGES.forEach(function (s, i) { st.appendChild(ghEl('div', p.stage === 'lost' ? '' : i < idx ? 'done' : i === idx ? 'cur' : '', (i < idx && p.stage !== 'lost' ? '✓ ' : '') + GH_LBL[s])); });
+    b.appendChild(st);
+    var days = Math.max(0, Math.floor((Date.now() - new Date(p.stageChangedAt).getTime()) / 864e5));
+    b.appendChild(ghEl('p', 'small', p.stage === 'lost' ? 'Lost · ' + (GH_LOST[p.lostReason] || '') + (p.lostNote ? ' — ' + p.lostNote : '') : 'In ' + GH_LBL[p.stage] + ' for ' + days + ' day' + (days === 1 ? '' : 's')));
+    var acts = ghEl('div'); acts.style.display = 'flex'; acts.style.gap = '8px'; acts.style.marginTop = '8px';
+    if (p.stage === 'lost') acts.appendChild(ghBtn('Reopen at Contacted', 'g', function () { ghStage(id, 'contacted'); }));
+    else if (p.stage !== 'won') {
+      var nx = GH_STAGES[idx + 1]; var mv = ghBtn('Move to ' + GH_LBL[nx] + ' →', '', function () { ghStage(id, nx); }); mv.style.flex = '2'; acts.appendChild(mv);
+      if (idx > 0) acts.appendChild(ghBtn('← Back', 'g', function () { ghStage(id, GH_STAGES[idx - 1]); }));
+      var lo = ghBtn('Mark lost', 'g', function () { lostBox.hidden = !lostBox.hidden; }); lo.style.flex = '1'; acts.appendChild(lo);
+    } else if (!p.customerId && p.convertStatus !== 'pending') acts.appendChild(ghBtn('← Back to Proposal', 'g', function () { ghStage(id, 'proposal'); }));
+    b.appendChild(acts);
+    var lostBox = ghEl('div', 'gh-note'); lostBox.hidden = true;
+    var lr = document.createElement('select'); lr.className = 'gh-in'; Object.keys(GH_LOST).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = GH_LOST[k]; lr.appendChild(o); });
+    var ln = ghInput('text'); ln.className = 'gh-in';
+    lostBox.appendChild(ghEl('span', 'gh-l', 'Why was it lost?')); lostBox.appendChild(lr); var lnl = ghEl('span', 'gh-l', 'Note'); lnl.style.marginTop = '6px'; lostBox.appendChild(lnl); lostBox.appendChild(ln);
+    var lg = ghBtn('Mark lost', 'sm', function () { ghStage(id, 'lost', lr.value, ln.value); }); lg.style.marginTop = '8px'; lostBox.appendChild(lg); b.appendChild(lostBox);
+    // won -> onboarding
+    if (p.stage === 'won') {
+      var wn = ghEl('div', 'gh-note');
+      if (p.customerId) wn.textContent = '✓ Converted. The customer account is assigned to ' + p.ownerName + ' and the onboarding link went out.';
+      else if (p.convertStatus === 'pending') wn.textContent = '⏳ Onboarding link requested. Waiting on the Owner\u2019s approval before it goes out.';
+      else {
+        if (p.convertStatus === 'declined') wn.appendChild(ghEl('p', null, 'The Owner declined the last request' + (p.convertNote ? ': ' + p.convertNote : '.')));
+        wn.appendChild(ghEl('b', null, 'Send the onboarding link'));
+        var cs = document.createElement('select'); cs.className = 'gh-in'; cs.style.margin = '6px 0';
+        r.contacts.filter(function (x) { return x.email; }).forEach(function (x) { var o = document.createElement('option'); o.value = x.id; o.textContent = x.name + (x.title ? ', ' + x.title : '') + ' — ' + x.email; cs.appendChild(o); });
+        if (!cs.options.length) wn.appendChild(ghEl('p', null, 'Add a contact with an email first.'));
+        else { wn.appendChild(cs); wn.appendChild(ghBtn('Request onboarding link (Owner approves)', 'sm', async function () { try { await api('/staff/ghost/' + id + '/convert', 'POST', { contactId: cs.value }); flash('Sent to the Owner for approval.', true); await loadGhost(); ghOpen(id); } catch (e) { flash(e.message, false); } })); }
+      }
+      b.appendChild(wn);
+    }
+    // deal fields
+    b.appendChild(ghEl('div', 'gh-sec', 'Deal'));
+    var g = ghEl('div', 'gh-g2'); b.appendChild(g);
+    var fCo = ghField(g, 'Company', ghInput('text', p.company)), fTag = ghField(g, 'Industry', ghTagSelect(p.tagId));
+    var fSp = ghField(g, 'Est. yearly spend ($)', ghInput('number', p.yearlySpend == null ? '' : p.yearlySpend));
+    var fPf = ghField(g, 'Est. yearly profit ($)' + (p.profitEntered || p.yearlyProfit == null ? '' : ' — 25% est. ' + ghMoney(p.yearlyProfit)), ghInput('number', p.profitEntered ? p.yearlyProfit : ''));
+    var fCl = ghField(g, 'Expected close', ghInput('date', p.expectedClose || '')), fSn = ghField(g, 'Sites', ghInput('text', p.sitesNote));
+    var sv = ghBtn('Save deal', 'g sm', async function () { try { await api('/staff/ghost/' + id, 'POST', { company: fCo.value, tagId: fTag.value || null, yearlySpend: fSp.value, yearlyProfit: fPf.value, expectedClose: fCl.value || null, sitesNote: fSn.value }); flash('Saved.', true); await loadGhost(); ghOpen(id); } catch (e) { flash(e.message, false); } });
+    sv.style.marginTop = '8px'; b.appendChild(sv);
+    if (gh.d.isMgr) {
+      var ra = document.createElement('select'); ra.className = 'gh-in'; ra.style.width = 'auto'; ra.style.marginLeft = '8px';
+      gh.d.team.forEach(function (t) { var o = document.createElement('option'); o.value = t.id; o.textContent = t.name; ra.appendChild(o); }); ra.value = p.ownerId;
+      b.appendChild(ra); b.appendChild(ghBtn('Reassign', 'g sm', async function () { if (ra.value === p.ownerId) return; try { await api('/staff/ghost/' + id + '/reassign', 'POST', { ownerId: ra.value }); flash('Reassigned.', true); await loadGhost(); ghOpen(id); } catch (e) { flash(e.message, false); } }));
+    }
+    // contacts
+    var csec = ghEl('div', 'gh-sec', 'Contacts'); csec.appendChild(ghBtn('+ Add', 'g sm', function () { cForm.hidden = !cForm.hidden; })); b.appendChild(csec);
+    r.contacts.forEach(function (x) {
+      var li = ghEl('div', 'gh-li'), l = ghEl('div'); l.appendChild(ghEl('b', null, x.name)); l.appendChild(document.createTextNode((x.title ? ' — ' + x.title : '') + (x.isMain ? ' (main contact)' : '')));
+      l.appendChild(ghEl('small', null, [x.email, x.phone ? x.phone + ' (' + x.name.split(' ')[0] + ')' : ''].filter(Boolean).join(' · ')));
+      li.appendChild(l); li.appendChild(ghBtn('Remove', 'g sm', async function () { if (!window.confirm('Remove ' + x.name + '?')) return; try { await api('/staff/ghost/' + id + '/contacts/' + x.id + '/delete', 'POST', {}); ghOpen(id); } catch (e) { flash(e.message, false); } }));
+      b.appendChild(li);
+    });
+    var cForm = ghEl('div', 'gh-g2'); cForm.hidden = !r.contacts.length ? false : true; cForm.style.marginTop = '8px';
+    var cn = ghField(cForm, 'Name', ghInput('text')), ct = ghField(cForm, 'Title', ghInput('text')), ce = ghField(cForm, 'Email', ghInput('email')), cp = ghField(cForm, 'Phone', ghInput('tel'));
+    var cm = ghEl('label'); var cmb = ghInput('checkbox'); cmb.style.width = 'auto'; cmb.checked = !r.contacts.length; cm.appendChild(cmb); cm.appendChild(document.createTextNode(' Main contact')); cForm.appendChild(cm);
+    cForm.appendChild(ghBtn('Save contact', 'sm', async function () { try { await api('/staff/ghost/' + id + '/contacts', 'POST', { name: cn.value, title: ct.value, email: ce.value, phone: cp.value, isMain: cmb.checked }); ghOpen(id); } catch (e) { flash(e.message, false); } }));
+    b.appendChild(cForm);
+    // log activity
+    b.appendChild(ghEl('div', 'gh-sec', 'Log activity'));
+    var qa = ghEl('div', 'gh-qa'), aType = opts.reminderId ? 'call' : null;
+    var logBox = ghEl('div'); logBox.hidden = !aType; logBox.style.marginTop = '8px';
+    ['call', 'email', 'meeting', 'note'].forEach(function (t) { var x = ghEl('button', aType === t ? 'on' : '', GH_ICON[t] + ' ' + t.charAt(0).toUpperCase() + t.slice(1)); x.type = 'button'; x.onclick = function () { aType = t; Array.prototype.forEach.call(qa.children, function (c) { c.className = ''; }); x.className = 'on'; logBox.hidden = false; sum.focus(); }; qa.appendChild(x); });
+    b.appendChild(qa);
+    var sum = document.createElement('textarea'); sum.className = 'gh-ta'; sum.maxLength = 1000; logBox.appendChild(ghEl('span', 'gh-l', 'What happened')); logBox.appendChild(sum);
+    var fg = ghEl('div', 'gh-g2'); fg.style.marginTop = '6px';
+    var fuT = ghField(fg, 'Next follow-up (optional)', ghInput('text')), fuD = ghField(fg, 'Follow-up date', ghInput('date'));
+    logBox.appendChild(fg);
+    logBox.appendChild(ghBtn('Save', 'sm', async function () { try { await api('/staff/ghost/' + id + '/activity', 'POST', { type: aType, summary: sum.value, followUpTitle: fuT.value, followUpDue: fuD.value, completeReminderId: opts.reminderId }); flash('Logged.', true); await loadGhost(); ghOpen(id); } catch (e) { flash(e.message, false); } }));
+    logBox.lastChild.style.marginTop = '8px'; b.appendChild(logBox);
+    // follow-ups
+    var fsec = ghEl('div', 'gh-sec', 'Follow-ups'); fsec.appendChild(ghBtn('+ Add', 'g sm', function () { rf.hidden = !rf.hidden; })); b.appendChild(fsec);
+    if (!r.reminders.length) b.appendChild(ghEl('p', 'small', 'None scheduled.'));
+    r.reminders.forEach(function (x) { var li = ghEl('div', 'gh-li'), l = ghEl('div', null, x.title); l.appendChild(ghEl('small', x.due < ghToday() ? 'gh-over' : '', (x.due < ghToday() ? 'Overdue · ' : 'Due ') + ghDate(x.due))); li.appendChild(l);
+      li.appendChild(ghBtn('Done', 'g sm', async function () { try { await api('/staff/ghost/reminders/' + x.id, 'POST', { action: 'done' }); await loadGhost(); ghOpen(id); } catch (e) { flash(e.message, false); } })); b.appendChild(li); });
+    var rf = ghEl('div', 'gh-g2'); rf.hidden = true; rf.style.marginTop = '8px';
+    var rT = ghField(rf, 'Follow up on', ghInput('text')), rD = ghField(rf, 'Date', ghInput('date'));
+    rf.appendChild(ghBtn('Add follow-up', 'sm', async function () { try { await api('/staff/ghost/' + id + '/reminders', 'POST', { title: rT.value, due: rD.value }); await loadGhost(); ghOpen(id); } catch (e) { flash(e.message, false); } }));
+    b.appendChild(rf);
+    // history
+    b.appendChild(ghEl('div', 'gh-sec', 'History'));
+    r.history.forEach(function (a) { var li = ghEl('div', 'gh-li'), l = ghEl('div', null, (GH_ICON[a.type] || '') + ' ' + a.summary); l.appendChild(ghEl('small', null, ghWhen(a.at) + ' · ' + a.by)); li.appendChild(l); b.appendChild(li); });
+    if (opts.reminderId) sum.focus();
+  }
+  function ghTagsDraw() {
+    var box = $('ghTagsBox'); clear(box);
+    box.appendChild(ghEl('b', null, 'Industry tags')); box.appendChild(document.createElement('br'));
+    gh.d.tags.forEach(function (t) { var s = ghEl('span', 'gh-tag', t.name); var x = ghEl('button', null, '✕'); x.type = 'button'; x.title = 'Remove ' + t.name;
+      x.onclick = async function () { if (!window.confirm('Remove the “' + t.name + '” tag? Prospects already tagged keep it.')) return; try { await api('/staff/ghost/tags/' + t.id + '/delete', 'POST', {}); await loadGhost(); ghTagsDraw(); } catch (e) { flash(e.message, false); } }; s.appendChild(x); box.appendChild(s); });
+    box.appendChild(ghEl('span', 'gh-l', 'New tag')); var inp = ghInput('text'); inp.className = 'gh-in'; inp.style.width = '180px'; inp.style.margin = '6px 6px 0 0';
+    box.appendChild(inp); box.appendChild(ghBtn('Add tag', 'sm', async function () { try { await api('/staff/ghost/tags', 'POST', { name: inp.value }); await loadGhost(); ghTagsDraw(); } catch (e) { flash(e.message, false); } }));
+  }
+  $('ghQ').addEventListener('input', function () { gh.q = $('ghQ').value; ghDraw(); });
+  $('ghOwner').onchange = function () { gh.owner = $('ghOwner').value; ghDraw(); };
+  $('ghTagF').onchange = function () { gh.tag = $('ghTagF').value; ghDraw(); };
+  $('ghBoardBtn').onclick = function () { gh.view = 'board'; ghDraw(); };
+  $('ghList').onclick = function () { gh.view = 'list'; ghDraw(); };
+  $('ghLostToggle').onclick = function (e) { e.preventDefault(); gh.lost = !gh.lost; ghDraw(); };
+  $('ghAdd').onclick = ghAddForm;
+  $('ghTagsBtn').onclick = function () { var b = $('ghTagsBox'); b.hidden = !b.hidden; if (!b.hidden) ghTagsDraw(); };
+  Array.prototype.forEach.call(document.querySelectorAll('#viewGhost .gh-pill'), function (b) { b.onclick = function () { gh.feed = b.dataset.f; Array.prototype.forEach.call(document.querySelectorAll('#viewGhost .gh-pill'), function (x) { x.classList.toggle('on', x === b); }); ghDraw(); }; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ghClose(); });
+
   // ---- start ----
   async function enter(acct) {
     account = acct;
@@ -5759,7 +6148,7 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
       $('teamTab').hidden = (me.role !== 'owner'); $('repTab').hidden = (me.role !== 'owner'); $('payTab').hidden = (me.role !== 'owner'); $('archTab').hidden = (me.role !== 'owner'); $('annTab').hidden = !me.canAnnounce; $('commTab').hidden = !(isMgr() || me.isAccountExec); $('hrTab').hidden = !me.canSendOffers;
       $('welcome').textContent = 'Welcome, ' + me.name;
       $('role').textContent = me.role;
-      if (!/^#(ticket|customer|provider)\/|^#(customers|providers|team|reports|announcements|commission|hr|new-ticket)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#tickets');
+      if (!/^#(ticket|customer|provider)\/|^#(customers|providers|team|reports|announcements|commission|hr|ghost|new-ticket)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#tickets');
       route(location.hash);
       show('home');
     } catch (e) {
