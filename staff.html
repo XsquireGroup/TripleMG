@@ -512,6 +512,7 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
 .gh-tags .gh-tag { margin:3px 4px 3px 0; padding:4px 9px; font-size:12px; }
 .gh-tags .gh-tag button { border:0; background:none; cursor:pointer; color:var(--steel); font-weight:700; margin-left:4px; }
 @media (max-width:900px) { .gh-kpis { grid-template-columns:1fr 1fr; } .gh-board, .gh-stagebar { grid-template-columns:1fr 1fr; } .gh-bottom { grid-template-columns:1fr; } .gh-search { width:100%; } }
+.hr-new { display:inline-block; margin-left:8px; background:#950606; color:#fff; font:700 10px/16px 'Inter',Arial,sans-serif; letter-spacing:.05em; text-transform:uppercase; padding:0 6px; vertical-align:middle; }
 </style>
 </head>
 <body>
@@ -519,7 +520,7 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
   <img src="tmg-logo.svg" alt="Triple Maintenance Group">
   <button class="linkbtn" id="signOut" hidden>Sign out</button>
 </div></div>
-<div class="bar" id="bar" hidden><div class="wrap"><span class="on" data-tab="tickets">Tickets</span><span data-tab="customers">Customers<i class="cnt" id="cntCust" hidden></i></span><span data-tab="providers">Providers<i class="cnt" id="cntProv" hidden></i></span><span data-tab="team" id="teamTab" hidden>Team</span><span data-tab="reports" id="repTab" hidden>Reports</span><span data-tab="payouts" id="payTab" hidden>Payouts</span><span data-tab="commission" id="commTab" hidden>Commission</span><span data-tab="ghost" id="ghostTab">Ghost</span><span data-tab="hr" id="hrTab" hidden>HR</span><span data-tab="arch" id="archTab" hidden>A.R.C.H.</span><span data-tab="announce" id="annTab" hidden>Announcements</span></div></div>
+<div class="bar" id="bar" hidden><div class="wrap"><span class="on" data-tab="tickets">Tickets</span><span data-tab="customers">Customers<i class="cnt" id="cntCust" hidden></i></span><span data-tab="providers">Providers<i class="cnt" id="cntProv" hidden></i></span><span data-tab="team" id="teamTab" hidden>Team</span><span data-tab="reports" id="repTab" hidden>Reports</span><span data-tab="payouts" id="payTab" hidden>Payouts</span><span data-tab="commission" id="commTab" hidden>Commission</span><span data-tab="ghost" id="ghostTab">Ghost</span><span data-tab="hr" id="hrTab" hidden>HR<i class="cnt" id="cntHr" hidden></i></span><span data-tab="arch" id="archTab" hidden>A.R.C.H.</span><span data-tab="announce" id="annTab" hidden>Announcements</span></div></div>
 
 <div class="wrap">
   <div class="card" id="signedOut" hidden>
@@ -2358,10 +2359,14 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
   }
   // red circles on the Providers and Customers tabs: things waiting for a manager or the Owner
   var cntAt = 0;
+  function setCnt(id, n) { var e = $(id); e.textContent = n > 99 ? '99+' : n; e.hidden = !(n > 0); e.title = n + ' waiting'; }
   async function loadCounts(force) {
-    if (typeof me === 'undefined' || !me || !isMgr()) return;
+    if (typeof me === 'undefined' || !me) return;
     if (!force && Date.now() - cntAt < 20000) return;
     cntAt = Date.now();
+    // HR circle: new hire paperwork that came back and nobody has opened the HR tab since
+    if (me.canSendOffers) api('/staff/hr/count').then(function (h) { setCnt('cntHr', location.hash === '#hr' ? 0 : h.returned); }).catch(function () { });
+    if (!isMgr()) return;
     try {
       var c = await api('/staff/pending-counts');
       [['cntProv', c.providers], ['cntCust', c.customers]].forEach(function (x) { var e = $(x[0]); e.textContent = x[1] > 99 ? '99+' : x[1]; e.hidden = !(x[1] > 0); e.title = x[1] + ' waiting'; });
@@ -5714,6 +5719,9 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
     view('viewHR');
     try { hr.d = await api('/staff/hr'); } catch (e) { flash(e.message, false); return; }
     hrDraw();
+    // opening the tab counts as seeing the returned paperwork: clear the circle (rows keep their New tag until you leave)
+    if (hr.d.offers.some(function (o) { return o.isNew; })) { try { await api('/staff/hr/reviewed', 'POST', {}); } catch (e) { } }
+    setCnt('cntHr', 0);
   }
   function hrForm() {
     var picked = Array.prototype.filter.call(document.querySelectorAll('#hrDocPick input'), function (c) { return c.checked; }).map(function (c) { return c.value; });
@@ -5757,7 +5765,8 @@ table.t tr.cm-total td { font-weight:700; border-top:2px solid var(--ink); }
     var ob = $('hrOffers').tBodies[0]; clear(ob); $('hrNoOffers').hidden = d.offers.length > 0;
     d.offers.forEach(function (o) {
       var tr = document.createElement('tr');
-      tr.appendChild(td(o.name)); tr.appendChild(td(o.role)); tr.appendChild(td(hrYmd(o.startDate))); tr.appendChild(td(hrDate(o.sentAt)));
+      var cn = td(o.name); if (o.isNew) { var nw = document.createElement('span'); nw.className = 'hr-new'; nw.textContent = 'New'; cn.appendChild(nw); }
+      tr.appendChild(cn); tr.appendChild(td(o.role)); tr.appendChild(td(hrYmd(o.startDate))); tr.appendChild(td(hrDate(o.sentAt)));
       var cs = document.createElement('td'), pl = document.createElement('span'); pl.className = 'hr-pill ' + o.status; pl.textContent = HR_ST[o.status] || o.status; cs.appendChild(pl); tr.appendChild(cs);
       var prog = o.status === 'completed' ? (o.docs + 1) + ' of ' + (o.docs + 1) + ' signed · ' + hrDate(o.completedAt)
         : o.offerSignedAt ? 'Offer ✓ · ' + o.signed + ' of ' + o.docs + ' signed' : o.status === 'viewed' ? 'Opened ' + hrDate(o.viewedAt) + ' · not signed' : o.status === 'canceled' ? 'Canceled ' + hrDate(o.canceledAt) : 'Not opened yet';
